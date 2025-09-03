@@ -8,7 +8,7 @@ public class AppController {
 
 	@GetMapping("/hello")
 	public String sayHello() {
-		return "Hello, World!";
+		return "Hello, World!\n Version 1.0";
 	}
 
 }

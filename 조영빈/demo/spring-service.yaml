@@ -4,10 +4,11 @@ kind: Service
 metadata:
   name: spring-service
 spec:
+  type: NodePort
   selector:
-    app: spring-app
+    app: backend-app
   ports:
     - protocol: TCP
       port: 8080
       targetPort: 8080
-  type: NodePort
+      nodePort: 30000
