@@ -1,13 +1,19 @@
-# Sample Hardhat Project
+# NFT 실습
+## 배포
+### 환경세팅
+```bash
+npm init -y
+npm install
+npm install @openzeppelin/contracts
+npm install dotenv
 
-This project demonstrates a basic Hardhat use case. It comes with a sample contract, a test for that contract, and a Hardhat Ignition module that deploys that contract.
+npx hardhat --init
+> hardhat-2
+> mocha-ethers-js
+```
 
-Try running some of the following tasks:
-
-```shell
-npx hardhat help
-npx hardhat test
-REPORT_GAS=true npx hardhat test
-npx hardhat node
-npx hardhat ignition deploy ./ignition/modules/Lock.js
+### 컨트랙트 배포 및 인증 (1회만)
+```bash
+npx hardhat run scripts/deploy.js --network amoy
+> 0xc40f75a7d1e7f98b4fa787b7c6396f9720bf51c7
 ```
