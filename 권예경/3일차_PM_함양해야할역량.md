@@ -1,5 +1,3 @@
-# PM 공부 노트
-
 ##  참고 자료
 
 * [프로덕트 vs 프로젝트, PM의 역할](https://www.youtube.com/watch?v=CDMle3LSce4)
