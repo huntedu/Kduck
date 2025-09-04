@@ -1,5 +1,5 @@
 require("@nomicfoundation/hardhat-toolbox");
-require('dotenv').config(); // .env 파일의 내용을 불러오기 위해 이 줄을 추가합니다.
+require('dotenv').config();
 
 /**
  * @dev .env 파일에서 환경 변수를 안전하게 불러옵니다.
@@ -21,7 +21,7 @@ module.exports = {
     },
   },
   etherscan: {
-    apiKey: process.env.ETHERSCAN_API_KEY,
+    apiKey: ETHERSCAN_API_KEY,
     customChains: [
       {
         network: "polygonAmoy",

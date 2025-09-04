@@ -12,29 +12,30 @@ npx hardhat --init
 > mocha-ethers-js
 ```
 
-### 컨트랙트 배포
+### 컨트랙트 배포 및 인증 (1회만)
 ```bash
-npx hardhat run {배포 코드 경로} --network amoy
+npx hardhat run scripts/deploy.js --network amoy
 > 0xc40f75a7d1e7f98b4fa787b7c6396f9720bf51c7
 ```
 
-### 컨트랙트 인증
+### 컨트랙트 인증 (1회만)
 ```javascript
 //hardhat.config.js의 module.exports에 아래 항목 추가
 etherscan: {
-    apiKey: process.env.ETHERSCAN_API_KEY,
-    customChains: \[
+  apiKey: process.env.ETHERSCAN_API_KEY,
+  customChains: [
     {
-        network: "polygonAmoy",
-        chainId: 80002,
-&nbsp;       urls: {
-&nbsp;         apiURL: "https://api.etherscan.io/v2",
-&nbsp;         browserURL: "https://amoy.polygonscan.com",
-&nbsp;       },
-&nbsp;     },
-&nbsp;   ],
-&nbsp; },
+      network: "polygonAmoy",
+      chainId: 80002,
+      urls: {
+        apiURL: "https://api.etherscan.io/v2",
+        browserURL: "https://amoy.polygonscan.com",
+      },
+    },
+  ],
+},
 ```
+
 ```bash
 npx hardhat verify --network amoy {Contract 주소}
 ```
