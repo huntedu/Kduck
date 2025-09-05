@@ -9,7 +9,7 @@ data:
   SPRING_PROFILES_ACTIVE: dev
 
 
-환경설정을 Pod 외부로 분리하여 관리
+환경설정을 Pod 외부로 분리하여 관리함
 
 DB URL, 실행 모드 등 변경이 잦은 설정을 저장
 
