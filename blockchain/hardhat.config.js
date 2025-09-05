@@ -1,25 +1,22 @@
 require("@nomicfoundation/hardhat-toolbox");
 require('dotenv').config();
 
-/**
- * @dev .env 파일에서 환경 변수를 안전하게 불러옵니다.
- */
-const AMOY_RPC_URL = process.env.AMOY_RPC_URL || "https://rpc-amoy.polygon.technology/";
+const AMOY_RPC_URL = process.env.AMOY_RPC_URL;
 const PRIVATE_KEY = process.env.PRIVATE_KEY;
-const ETHERSCAN_API_KEY = process.env.ETHERSCAN_API_KEY || ""; 
+const ETHERSCAN_API_KEY = process.env.ETHERSCAN_API_KEY; 
 const accounts = PRIVATE_KEY ? [PRIVATE_KEY] : [];
 
 
-/** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
   solidity: "0.8.28",
   networks: {
-    // amoy 테스트넷 설정을 추가합니다.
+    // amoy 테스트넷 설정
     amoy: {
       url: AMOY_RPC_URL,
       accounts: accounts,
     },
   },
+  // verify를 위한 etherscan 설정
   etherscan: {
     apiKey: ETHERSCAN_API_KEY,
     customChains: [

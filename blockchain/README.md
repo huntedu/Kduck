@@ -7,9 +7,19 @@ npm install
 npm install @openzeppelin/contracts
 npm install dotenv
 
+npx hardhat
+
+// 완전 처음부터 세팅이라면
 npx hardhat --init
 > hardhat-2
 > mocha-ethers-js
+```
+
+.env 파일 추가
+```env
+AMOY_RPC_URL = "https://rpc-amoy.polygon.technology"
+PRIVATE_KEY = {YOUR_WALLET_PRIVATE_KEY}
+ETHERSCAN_API_KEY = {YOUR_ETHERSCAN_API_KEY}
 ```
 
 ### 컨트랙트 배포 및 인증 (1회만)

@@ -2,13 +2,13 @@ const hre = require("hardhat");
 const { exec } = require('child_process');
 
 async function main() {
-  const Kollect = await hre.ethers.getContractFactory("Kollect");
-  const kollect = await Kollect.deploy();
+  const Moment = await hre.ethers.getContractFactory("Moment");
+  const moment = await Moment.deploy();
 
-  await kollect.waitForDeployment();
+  await moment.waitForDeployment();
 
-  const contractAddress = await kollect.getAddress();
-  console.log(`Kollect contract deployed to: ${contractAddress}`);
+  const contractAddress = await moment.getAddress();
+  console.log(`Moment contract deployed to: ${contractAddress}`);
 
   exec(`npx hardhat verify --network amoy ${contractAddress}`, (error, stdout, stderr) => {
     if (error) {
