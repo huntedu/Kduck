@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jenkins
+  namespace: soboro
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: jenkins } }
+  template:
+    metadata: { labels: { app: jenkins } }
+    spec:
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: jenkins
+          image: jenkins/jenkins:lts-jdk17
+          ports:
+            - containerPort: 8080
+            - containerPort: 50000
+          env:
+            - name: TZ
+              value: "Asia/Seoul"
+            - name: JENKINS_OPTS
+              value: "--prefix=/jenkins"
+          volumeMounts:
+            - name: jenkins-home
+              mountPath: /var/jenkins_home
+          resources:
+            requests: { cpu: "200m", memory: "512Mi" }
+            limits:   { cpu: "1",    memory: "2Gi" }
+      volumes:
+        - name: jenkins-home
+          persistentVolumeClaim: { claimName: jenkins-pvc }

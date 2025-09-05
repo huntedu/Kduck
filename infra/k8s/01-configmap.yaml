@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: soboro
+data:
+  # DB
+  POSTGRES_HOST: "postgres"
+  POSTGRES_DB: "soboro"
+  POSTGRES_USER: "soboro"
+  # Redis
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  # S3 (옵션)
+  S3_BUCKET: "your-s3-bucket"
+  S3_REGION: "ap-northeast-2"
+
+  # Analytics (클라이언트 노출)
+  NEXT_PUBLIC_GA4_MEASUREMENT_ID: "G-XXXXXXXX"
+
+  # Web3
+  WEB3_NETWORK: "ethereum"
+  # WEB3_RPC_URL → Secret으로 옮기는 것을 권장
+
+  # 프런트 API 베이스 (가장 단순)
+  NEXT_PUBLIC_API_BASE_URL: "/api"
