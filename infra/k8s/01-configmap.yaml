@@ -6,8 +6,8 @@ metadata:
 data:
   # DB
   POSTGRES_HOST: "postgres"
-  POSTGRES_DB: "soboro"
-  POSTGRES_USER: "soboro"
+  POSTGRES_DB: "example"
+  POSTGRES_USER: "example"
   # Redis
   REDIS_HOST: "redis"
   REDIS_PORT: "6379"
