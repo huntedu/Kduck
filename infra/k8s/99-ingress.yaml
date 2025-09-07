@@ -13,8 +13,7 @@ metadata:
     nginx.ingress.kubernetes.io/hsts-preload: "true"
 spec:
   tls:
-    - hosts:
-        - www.kduck.store
+    - hosts: ["www.kduck.store", "kduck.store"]
       secretName: soboro-tls
   rules:
     - host: www.kduck.store
