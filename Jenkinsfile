@@ -8,31 +8,28 @@ pipeline {
     buildDiscarder(logRotator(numToKeepStr: '30', daysToKeepStr: '14'))
   }
 
-  /* --- 필요 시 UI에서 쉽게 바꾸도록 파라미터화 --- */
+  // === UI에서 바로 쓰게 기본값을 '실제값'으로 교체 ===
   parameters {
-    string(name: 'REGISTRY_GROUP', defaultValue: '<your-gitlab-group>', description: 'GitLab 그룹/네임스페이스 (예: myteam)')
-    string(name: 'K8S_NAMESPACE',  defaultValue: 'soboro',              description: '배포 대상 네임스페이스')
-    string(name: 'BACKEND_DOCKERFILE', defaultValue: 'backend/Dockerfile',  description: '백엔드 Dockerfile 경로')
+    string(name: 'REGISTRY_GROUP',      defaultValue: 'soboro',              description: 'GitLab 그룹/네임스페이스 (예: soboro)')
+    string(name: 'K8S_NAMESPACE',       defaultValue: 'soboro',              description: '배포 대상 네임스페이스')
+    string(name: 'BACKEND_DOCKERFILE',  defaultValue: 'backend/Dockerfile',  description: '백엔드 Dockerfile 경로')
     string(name: 'FRONTEND_DOCKERFILE', defaultValue: 'frontend/Dockerfile', description: '프런트 Dockerfile 경로')
   }
 
   environment {
-    // ====== 프로젝트 / 레지스트리 기본값 ======
-    PROJECT_NAME    = 'S13P21B105'                          // 요청값 반영
-    REGISTRY        = 'registry.gitlab.com'
-    REGISTRY_NS     = "${params.REGISTRY_GROUP}/${env.PROJECT_NAME}"
+    // ====== 프로젝트 / 레지스트리 ======
+    PROJECT_NAME   = 'S13P21B105'
+    REGISTRY       = 'registry.gitlab.com'
+    REGISTRY_NS    = "${params.REGISTRY_GROUP}/${env.PROJECT_NAME}"
 
-    BACKEND_IMAGE   = "${env.REGISTRY}/${env.REGISTRY_NS}/backend"
-    FRONTEND_IMAGE  = "${env.REGISTRY}/${env.REGISTRY_NS}/frontend"
+    BACKEND_IMAGE  = "${env.REGISTRY}/${env.REGISTRY_NS}/backend"
+    FRONTEND_IMAGE = "${env.REGISTRY}/${env.REGISTRY_NS}/frontend"
 
-    // 커밋 해시 7자리 태그(Checkout 단계에서 보강)
-    IMAGE_TAG       = "${env.GIT_COMMIT?.take(7) ?: 'manual'}"
-
-    // k3s kubeconfig를 에이전트 컨테이너에 /kubeconfig 로 마운트해 두는 전제
-    KUBECONFIG_FILE = '/kubeconfig'
+    // 동적 계산은 stage에서 수행하므로 기본값만 둔다
+    IMAGE_TAG      = 'manual'
   }
 
-  // GitLab Plugin 사용 시: Push 이벤트로 자동 트리거
+  // GitLab 연동 시 Push 트리거
   triggers { gitlabPush() }
 
   stages {
@@ -59,7 +56,7 @@ pipeline {
     }
 
     stage('Build & Push - Backend') {
-      when { branch 'develop' }      // develop 브랜치에서만 빌드/푸시
+      when { branch 'develop' }
       agent { label 'docker' }
       steps {
         sh '''
@@ -88,37 +85,42 @@ pipeline {
       }
     }
 
-    stage('Deploy to k3s (develop → ${K8S_NAMESPACE})') {
+    stage("Deploy to k3s (develop → ${K8S_NAMESPACE})") { // ← 더블쿼트로 표시값 인터폴레이션
       when { branch 'develop' }
       agent { label 'docker' }
       steps {
         sh '''
           set -e
-          # backend 이미지 교체 & 롤아웃
-          docker run --rm -e KUBECONFIG=${KUBECONFIG_FILE} -v ${KUBECONFIG_FILE}:${KUBECONFIG_FILE}:ro \
-            bitnami/kubectl:1.29 \
-            kubectl -n ${K8S_NAMESPACE} set image deployment/backend backend=${BACKEND_IMAGE}:${IMAGE_TAG} --record
+          KUBE_DIR="$HOME/.kube"
+          test -f "$KUBE_DIR/config" || { echo "❌ kubeconfig가 $KUBE_DIR/config 에 없음"; exit 1; }
 
-          docker run --rm -e KUBECONFIG=${KUBECONFIG_FILE} -v ${KUBECONFIG_FILE}:${KUBECONFIG_FILE}:ro \
+          # backend
+          docker run --rm -v "$KUBE_DIR":/root/.kube:ro \
             bitnami/kubectl:1.29 \
-            kubectl -n ${K8S_NAMESPACE} rollout status deployment/backend --timeout=120s
+            kubectl -n ${K8S_NAMESPACE} set image deployment/backend backend=${BACKEND_IMAGE}:${IMAGE_TAG}
 
-          # frontend 이미지 교체 & 롤아웃
-          docker run --rm -e KUBECONFIG=${KUBECONFIG_FILE} -v ${KUBECONFIG_FILE}:${KUBECONFIG_FILE}:ro \
+          docker run --rm -v "$KUBE_DIR":/root/.kube:ro \
             bitnami/kubectl:1.29 \
-            kubectl -n ${K8S_NAMESPACE} set image deployment/frontend frontend=${FRONTEND_IMAGE}:${IMAGE_TAG} --record
+            kubectl -n ${K8S_NAMESPACE} rollout status deployment/backend --timeout=180s
 
-          docker run --rm -e KUBECONFIG=${KUBECONFIG_FILE} -v ${KUBECONFIG_FILE}:${KUBECONFIG_FILE}:ro \
+          # frontend
+          docker run --rm -v "$KUBE_DIR":/root/.kube:ro \
             bitnami/kubectl:1.29 \
-            kubectl -n ${K8S_NAMESPACE} rollout status deployment/frontend --timeout=120s
+            kubectl -n ${K8S_NAMESPACE} set image deployment/frontend frontend=${FRONTEND_IMAGE}:${IMAGE_TAG}
+
+          docker run --rm -v "$KUBE_DIR":/root/.kube:ro \
+            bitnami/kubectl:1.29 \
+            kubectl -n ${K8S_NAMESPACE} rollout status deployment/frontend --timeout=180s
         '''
       }
     }
-  }
+
+  } // ← 빠졌던 stages 닫는 중괄호
 
   post {
-    success { echo "✅ develop -> ${params.K8S_NAMESPACE} / tag=${env.IMAGE_TAG} 배포 성공" }
+    success { echo "develop -> ${params.K8S_NAMESPACE} / tag=${env.IMAGE_TAG} 배포 성공" }
     failure { echo "❌ 실패 (로그 확인)" }
     always  { cleanWs() }
   }
 }
+
