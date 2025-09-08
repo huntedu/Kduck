@@ -24,6 +24,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
     @Override
     @Transactional
     public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2AuthenticationException {
+
         OAuth2User raw = super.loadUser(userRequest);
         String registrationId = userRequest.getClientRegistration().getRegistrationId(); // google/kakao
 
@@ -35,38 +36,44 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
         OAuth2UserInfo info = toUserInfo(provider, raw.getAttributes());
 
-        // 이메일 없을 수 있음(Kakao). 저장 정책: 없으면 provider_id 기반 placeholder 이메일 생성
-        String email = info.getEmail();
+        // ✅ 이름/이메일 기본값 보강 (name은 절대 null 되지 않게)
+        String safeName = (info.getName() == null || info.getName().isBlank())
+                ? (provider.name().toLowerCase() + "_" + (info.getId() != null ? info.getId() : "user"))
+                : info.getName();
+
+        String email = info.getEmail(); // null일 수 있음
         User user = (email != null)
                 ? userRepository.findByEmailAndProvider(email, provider).orElseGet(() ->
                 User.builder()
-                        .name(info.getName())
+                        .name(safeName)           // ✅ NOT NULL 보장
                         .email(email)
                         .provider(provider)
                         .role(Role.USER)
                         .build())
                 : User.builder()
-                .name(info.getName())
+                .name(safeName)               // ✅ NOT NULL 보장
                 .email(provider.name().toLowerCase() + "_" + info.getId() + "@placeholder.local")
                 .provider(provider)
                 .role(Role.USER)
                 .build();
 
-        user.setName(info.getName() != null ? info.getName() : user.getName());
+        // 최신화(널/공백은 덮어쓰지 않음)
+        if (info.getName() != null && !info.getName().isBlank()) {
+            user.setName(info.getName());
+        }
         user = userRepository.save(user);
 
         var authorities = List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));
         var customOauth2User = new CustomOauth2User(info, raw.getAttributes(), authorities, provider);
-
-        // 컨트롤러/핸들러에서 쓰기 좋은 Principal 반환
         return new UserPrincipal(user.getId().toString(), user.getEmail(), user.getRole(), customOauth2User.getAttributes());
     }
+
 
     private OAuth2UserInfo toUserInfo(AuthProvider provider, Map<String, Object> attributes) {
         return switch (provider) {
             case GOOGLE -> new GoogleUserDetails(attributes);
-//            case KAKAO  -> new KakaoUserDetails(attributes);
-            case KAKAO -> null;
+            case KAKAO  -> new KakaoUserDetails(attributes);
+            default -> null;
         };
     }
 }

@@ -35,9 +35,9 @@ public class SecurityConfig {
                 .oauth2Login(oauth -> oauth
                                 .loginPage("/login")
                                 .userInfoEndpoint(userInfo -> userInfo.userService(customOAuth2UserService))
-                         .successHandler((request, response, authentication) ->
-                        response.sendRedirect("https://i13b205.p.ssafy.io/")
-                         )
+//                         .successHandler((request, response, authentication) ->
+//                        response.sendRedirect("https://i13b205.p.ssafy.io/")
+//                         )
                         // .failureHandler(...)
                 )
 
