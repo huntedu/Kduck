@@ -4,7 +4,7 @@ import java.util.Map;
 
 public interface OAuth2UserInfo {
     String getId();
-    String getEmail();     // 동의 안 하면 null 가능(Kakao)
-    String getName();      // 이름/닉네임
+    String getEmail();
+    String getName();
     Map<String, Object> getAttributes();
 }

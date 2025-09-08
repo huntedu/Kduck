@@ -7,8 +7,8 @@ import org.springframework.context.annotation.Configuration;
 public class EnvLoader {
     static {
         Dotenv dotenv = Dotenv.configure()
-                .filename(".env") // 기본값도 .env
-                .ignoreIfMissing() // 파일 없을 경우 무시
+                .filename(".env")
+                .ignoreIfMissing()
                 .load();
 
         dotenv.entries().forEach(entry ->
