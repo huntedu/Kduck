@@ -1,0 +1,36 @@
+expose:
+  type: ingress
+  tls:
+    enabled: true
+    certSource: secret
+    secret:
+      secretName: harbor-tls
+  ingress:
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: "letsencrypt-prod"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    hosts:
+      core: harbor.kduck.store
+
+externalURL: https://harbor.kduck.store
+harborAdminPassword: "ChangeMe_123!" # 설치 후 UI에서 즉시 변경
+
+# 단일 노드 환경 기본 PVC 사이즈 (필요시 증설)
+persistence:
+  persistentVolumeClaim:
+    registry: { size: 20Gi }
+    chartmuseum: { size: 5Gi } # (차트 사용 안하면 무시됨)
+    jobservice:
+      jobLog: { size: 2Gi }
+    database: { size: 5Gi }
+    redis: { size: 2Gi }
+    trivy: { size: 5Gi }
+
+notary:
+  enabled: false
+
+trivy:
+  enabled: true
+  ignoreUnfixed: true
+  vulnType: "os,library"
