@@ -3,17 +3,14 @@ kind: Deployment
 metadata:
   name: redis
   namespace: soboro
-  labels:
-    app: redis
+  labels: { app: redis }
 spec:
   replicas: 1
   selector:
-    matchLabels:
-      app: redis
+    matchLabels: { app: redis }
   template:
     metadata:
-      labels:
-        app: redis
+      labels: { app: redis }
     spec:
       containers:
         - name: redis
@@ -21,29 +18,29 @@ spec:
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 6379
+              name: redis
           env:
             - name: REDIS_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: app-secrets
                   key: REDIS_PASSWORD
+          # 셸을 통해 환경변수 치환해 --requirepass 적용
+          command: ["sh","-lc"]
           args:
-            - "--requirepass"
-            - "$(REDIS_PASSWORD)"
-            - "--appendonly"
-            - "yes"
+            - exec redis-server --appendonly yes --requirepass "$REDIS_PASSWORD"
           volumeMounts:
-            - name: data
+            - name: redis-data
               mountPath: /data
           readinessProbe:
             tcpSocket: { port: 6379 }
-            initialDelaySeconds: 5
-            periodSeconds: 10
+            initialDelaySeconds: 3
+            periodSeconds: 5
           livenessProbe:
             tcpSocket: { port: 6379 }
-            initialDelaySeconds: 20
-            periodSeconds: 20
+            initialDelaySeconds: 10
+            periodSeconds: 10
       volumes:
-        - name: data
+        - name: redis-data
           persistentVolumeClaim:
             claimName: redis-pvc

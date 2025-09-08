@@ -1,0 +1,47 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kaniko-build-frontend
+  namespace: soboro
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      initContainers:
+        - name: git-clone
+          image: alpine/git:2.45.2
+          envFrom:
+            - secretRef:
+                name: gitcred
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -e
+              git clone --depth=1 "https://${GIT_USERNAME}:${GIT_TOKEN}@lab.ssafy.com/s13-fintech-finance-sub1/S13P21B105.git" /workspace
+          volumeMounts:
+            - name: source-code
+              mountPath: /workspace
+      containers:
+        - name: kaniko
+          image: gcr.io/kaniko-project/executor:v1.23.2
+          args:
+            - "--context=/workspace/frontend"
+            - "--dockerfile=Dockerfile"
+            - "--destination=registry.gitlab.com/soboro/frontend:dev-123abc"
+            - "--cache=true"
+            - "--cache-repo=registry.gitlab.com/soboro/cache/frontend"
+          volumeMounts:
+            - name: source-code
+              mountPath: /workspace
+            - name: docker-config
+              mountPath: /kaniko/.docker
+      volumes:
+        - name: source-code
+          emptyDir: {}
+        - name: docker-config
+          secret:
+            secretName: regcred
+            items:
+              - key: .dockerconfigjson
+                path: config.json

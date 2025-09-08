@@ -1,3 +1,4 @@
+# rbac/jenkins-deployer.yaml
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -7,37 +8,35 @@ metadata:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  name: soboro-deploy-role
+  name: jenkins-deploy-role
   namespace: soboro
 rules:
-  - apiGroups:
-      ["", "apps", "batch", "networking.k8s.io", "autoscaling", "policy"]
-    resources:
-      [
-        "deployments",
-        "statefulsets",
-        "services",
-        "ingresses",
-        "configmaps",
-        "secrets",
-        "pods",
-        "pods/log",
-        "jobs",
-        "horizontalpodautoscalers",
-        "poddisruptionbudgets",
-      ]
+  - apiGroups: [""]
+    resources: ["pods", "pods/log", "pods/exec", "secrets", "configmaps", "services", "endpoints"]
+    verbs: ["get", "list", "watch", "create", "delete", "update", "patch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "statefulsets", "replicasets"]
     verbs: ["get", "list", "watch", "create", "update", "patch"]
+  - apiGroups: ["batch"]
+    resources: ["jobs", "cronjobs"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["list", "watch", "get"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: soboro-deploy-rb
+  name: jenkins-deploy-rb
   namespace: soboro
 subjects:
   - kind: ServiceAccount
     name: jenkins-deployer
     namespace: soboro
 roleRef:
-  kind: Role
-  name: soboro-deploy-role
   apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: jenkins-deploy-role
