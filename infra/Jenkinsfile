@@ -147,7 +147,9 @@ echo "[KANIKO] frontend done"
         container('kubectl') {
           withCredentials([file(credentialsId: 'kubeconfig-soboro', variable: 'KUBECONFIG')]) {
             sh '''
-set -euxo pipefail
+set -eu
+( set -o pipefail ) 2>/dev/null || true
+
 whoami; id
 echo "[KUBECONFIG] $KUBECONFIG"; ls -l "$KUBECONFIG"
 which kubectl
@@ -170,7 +172,9 @@ kubectl --kubeconfig="$KUBECONFIG" -n "$KNS" rollout status deployment/frontend 
       container('kubectl') {
         withCredentials([file(credentialsId: 'kubeconfig-soboro', variable: 'KUBECONFIG')]) {
           sh '''
-set -euxo pipefail
+set -eu
+( set -o pipefail ) 2>/dev/null || true
+
 echo "=== Debug: resources (deploy/pod) ==="
 kubectl --kubeconfig="$KUBECONFIG" -n "$KNS" get deploy,pod -o wide || true
 echo "=== Describe backend ==="
