@@ -42,7 +42,7 @@ public final class UserDtos {
     public record CreateUserRequest(
             @NotBlank String name,
             @NotBlank @Email String email,
-            @NotNull AuthProvider provider,
+            AuthProvider provider,
             String profileImageUrl
     ) {}
 
