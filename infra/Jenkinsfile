@@ -50,59 +50,76 @@ spec:
       steps { checkout scm }
     }
 
-    stage('Build & Push Backend (Kaniko)') {   // 2) 백엔드 빌드/푸시
-      steps {
-        container('kaniko') {
-          withCredentials([usernamePassword(
-            credentialsId: 'harbor-robot',     // Harbor 로봇크리덴셜
-            usernameVariable: 'HU',
-            passwordVariable: 'HP'
-          )]) {
-            sh '''
-              # Kaniko용 Docker config 작성 (Harbor 로그인 대체)
-              mkdir -p /kaniko/.docker
-              cat > /kaniko/.docker/config.json <<EOF
-              {"auths":{"$REGISTRY":{"username":"$HU","password":"$HP"}}}
-              EOF
+    stage('Build & Push Backend (Kaniko)') {
+  steps {
+    container('kaniko') {
+      withCredentials([usernamePassword(credentialsId: 'harbor-robot', usernameVariable: 'HU', passwordVariable: 'HP')]) {
+        sh '''
+          set -euo pipefail
 
-              # 컨텍스트는 backend 디렉터리
-              /kaniko/executor \
-                --context="$WORKSPACE/backend" \
-                --dockerfile="$WORKSPACE/backend/Dockerfile" \
-                --destination="$BACKEND:$TAG" \
-                --destination="$BACKEND:latest" \
-                --cache=true --cache-dir=/kaniko/cache --verbosity=info
-            '''
-          }
-        }
+          echo "[CHECK] WORKSPACE=$WORKSPACE"
+          ls -la "$WORKSPACE" || true
+          echo "[CHECK] backend dir"
+          test -d "$WORKSPACE/backend" && ls -la "$WORKSPACE/backend" || (echo "backend dir not found" && exit 2)
+          echo "[CHECK] backend Dockerfile"
+          test -f "$WORKSPACE/backend/Dockerfile" || (echo "backend/Dockerfile not found" && exit 3)
+
+          echo "[KANIKO] version:" && /kaniko/executor --version || true
+
+          mkdir -p /kaniko/.docker
+          cat > /kaniko/.docker/config.json <<EOF
+          {"auths":{"$REGISTRY":{"username":"$HU","password":"$HP"}}}
+          EOF
+
+          echo "[KANIKO] pushing $BACKEND:$TAG"
+          /kaniko/executor \
+            --context="$WORKSPACE/backend" \
+            --dockerfile="$WORKSPACE/backend/Dockerfile" \
+            --destination="$BACKEND:$TAG" \
+            --destination="$BACKEND:latest" \
+            --cache=true \
+            --cache-dir=/kaniko/cache \
+            --verbosity=debug
+          echo "[KANIKO] backend done"
+        '''
       }
     }
+  }
+}
 
-    stage('Build & Push Frontend (Kaniko)') {  // 3) 프론트 빌드/푸시
-      steps {
-        container('kaniko') {
-          withCredentials([usernamePassword(
-            credentialsId: 'harbor-robot',
-            usernameVariable: 'HU',
-            passwordVariable: 'HP'
-          )]) {
-            sh '''
-              mkdir -p /kaniko/.docker
-              cat > /kaniko/.docker/config.json <<EOF
-              {"auths":{"$REGISTRY":{"username":"$HU","password":"$HP"}}}
-              EOF
+stage('Build & Push Frontend (Kaniko)') {
+  steps {
+    container('kaniko') {
+      withCredentials([usernamePassword(credentialsId: 'harbor-robot', usernameVariable: 'HU', passwordVariable: 'HP')]) {
+        sh '''
+          set -euo pipefail
 
-              /kaniko/executor \
-                --context="$WORKSPACE/frontend" \
-                --dockerfile="$WORKSPACE/frontend/Dockerfile" \
-                --destination="$FRONTEND:$TAG" \
-                --destination="$FRONTEND:latest" \
-                --cache=true --cache-dir=/kaniko/cache --verbosity=info
-            '''
-          }
-        }
+          echo "[CHECK] frontend dir"
+          test -d "$WORKSPACE/frontend" && ls -la "$WORKSPACE/frontend" || (echo "frontend dir not found" && exit 2)
+          echo "[CHECK] frontend Dockerfile"
+          test -f "$WORKSPACE/frontend/Dockerfile" || (echo "frontend/Dockerfile not found" && exit 3)
+
+          mkdir -p /kaniko/.docker
+          cat > /kaniko/.docker/config.json <<EOF
+          {"auths":{"$REGISTRY":{"username":"$HU","password":"$HP"}}}
+          EOF
+
+          echo "[KANIKO] pushing $FRONTEND:$TAG"
+          /kaniko/executor \
+            --context="$WORKSPACE/frontend" \
+            --dockerfile="$WORKSPACE/frontend/Dockerfile" \
+            --destination="$FRONTEND:$TAG" \
+            --destination="$FRONTEND:latest" \
+            --cache=true \
+            --cache-dir=/kaniko/cache \
+            --verbosity=debug
+          echo "[KANIKO] frontend done"
+        '''
       }
     }
+  }
+}
+
 
     stage('Deploy to Kubernetes') {            // 4) 이미지 태그 교체 & 롤아웃
       steps {
