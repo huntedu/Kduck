@@ -24,6 +24,8 @@ ETHERSCAN_API_KEY = {YOUR_ETHERSCAN_API_KEY}
 
 ### 컨트랙트 배포 및 인증 (1회만)
 ```bash
-npx hardhat run scripts/deploy.js --network amoy
-> 0xc40f75a7d1e7f98b4fa787b7c6396f9720bf51c7
+npx hardhat run scripts/deploy_verify.js --network {network_type}
+> 0xAa01fC06ccc8A64E415f3B8672aef4f3D5523b50
+
+npx hardhat verify --network {network_type} {contract_address}
 ```

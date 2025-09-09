@@ -5,7 +5,7 @@ import com.ssafy.backend.enums.Role;
 import jakarta.persistence.*;
 import lombok.*;
 
-@Getter @Setter
+@Getter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -38,6 +38,6 @@ public class User extends BaseTimeEntity {
     private String profileImageUrl;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "provider", nullable = false, columnDefinition = "text")
+    @Column(name = "provider", columnDefinition = "text")
     private AuthProvider provider;
 }
