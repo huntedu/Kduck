@@ -12,7 +12,7 @@ spec:
   serviceAccountName: jenkins-deployer    # 권한 있는 SA 권장 (default -> jenkins-deployer)
   containers:
   - name: kaniko
-    image: gcr.io/kaniko-project/executor:v1.23.2
+    image: gcr.io/kaniko-project/executor:debug
     command: ["/busybox/cat"]             # ← 셸 대신 cat
     tty: true                             # ← 세션 유지
     volumeMounts:
