@@ -9,25 +9,26 @@ metadata:
   labels:
     jenkins: deploy
 spec:
-  serviceAccountName: default
+  serviceAccountName: jenkins-deployer    # 권한 있는 SA 권장 (default -> jenkins-deployer)
   containers:
   - name: kaniko
     image: gcr.io/kaniko-project/executor:v1.23.2
-    command: ["/busybox/sh"]
-    args: ["-c", "sleep infinity"]
+    command: ["/busybox/cat"]             # ← 셸 대신 cat
+    tty: true                             # ← 세션 유지
     volumeMounts:
     - name: kaniko-cache
       mountPath: /kaniko/cache
   - name: kubectl
     image: bitnami/kubectl:1.29
-    command: ["/bin/sh"]
-    args: ["-c", "sleep infinity"]
+    command: ["/bin/sh","-c"]             # 이 이미지는 /bin/sh 존재
+    args: ["sleep infinity"]
   volumes:
   - name: kaniko-cache
     emptyDir: {}
 """
   }
 }
+
 
   options {
     timestamps()
