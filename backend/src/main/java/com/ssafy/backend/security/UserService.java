@@ -73,4 +73,30 @@ public class UserService {
         }
         userRepository.deleteById(userId);
     }
+
+    public UserDtos.UserDetailResponse getUserDetail(Integer userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
+        return new UserDtos.UserDetailResponse(
+                user.getId(),
+                user.getName(),
+                user.getEmail(),
+                user.getProfileImageUrl(),
+                user.getRole() != null ? user.getRole().name() : null,
+                user.getProvider() != null ? user.getProvider().name() : null,
+                user.getCreatedAt()
+        );
+    }
+
+    public UserDtos.UserSummaryResponse getUserSummary(Integer userId) {
+        User u = userRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
+
+        return new UserDtos.UserSummaryResponse(
+                u.getId(),
+                u.getName(),
+                u.getEmail(),            // 필요 시 본인/ADMIN만 노출 로직 추가
+                u.getProfileImageUrl()
+        );
+    }
 }

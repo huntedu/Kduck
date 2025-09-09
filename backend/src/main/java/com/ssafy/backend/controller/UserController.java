@@ -15,16 +15,29 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
     private final UserService userService;
 
+    @GetMapping("/{userId}")
+    @Operation(summary = "유저 상세 정보")
+    public ResponseEntity<?> getUserDetail(@PathVariable Integer userId) {
+        return ResponseEntity.ok(userService.getUserDetail(userId));
+
+    }
+
+    @GetMapping("/{userId}/summary")
+    @Operation(summary = "모달용 유저 요약 정보")
+    public ResponseEntity<UserDtos.UserSummaryResponse> getUserSummary(@PathVariable Integer userId) {
+        return ResponseEntity.ok(userService.getUserSummary(userId));
+    }
+
     @PostMapping
     @Operation(summary = "유저 생성")
-    public ResponseEntity<UserDtos.UserResponse> create(@RequestBody UserDtos.CreateUserRequest request) {
+    public ResponseEntity<?> create(@RequestBody UserDtos.CreateUserRequest request) {
         UserDtos.UserResponse created = userService.create(request);
         return ResponseEntity.ok().body(created);
     }
 
     @PatchMapping("/{userId}")
     @Operation(summary = "유저 정보 수정")
-    public ResponseEntity<UserDtos.UserResponse> update(@PathVariable Integer userId, @RequestBody UserDtos.UpdateUserRequest request) {
+    public ResponseEntity<?> update(@PathVariable Integer userId, @RequestBody UserDtos.UpdateUserRequest request) {
         UserDtos.UserResponse updated = userService.update(userId, request);
         return ResponseEntity.ok().body(updated);
     }
