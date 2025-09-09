@@ -10,7 +10,7 @@ metadata:
   labels:
     jenkins: deploy
 spec:
-  serviceAccountName: jenkins   # 배포에 kubectl 쓸 권한이 있는 SA로 교체 가능
+  serviceAccountName: default   # 배포에 kubectl 쓸 권한이 있는 SA로 교체 가능
   containers:
   - name: kaniko
     image: gcr.io/kaniko-project/executor:v1.23.2
