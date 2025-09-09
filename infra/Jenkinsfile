@@ -1,34 +1,33 @@
 pipeline {
   // Jenkins Kubernetes Plugin이 필요합니다.
   agent {
-    kubernetes {
-      // Kaniko(빌드/푸시) + kubectl(배포) 컨테이너가 있는 Pod 템플릿
-      yaml """
+  kubernetes {
+    yaml """
 apiVersion: v1
 kind: Pod
 metadata:
   labels:
     jenkins: deploy
 spec:
-  serviceAccountName: default   # 배포에 kubectl 쓸 권한이 있는 SA로 교체 가능
+  serviceAccountName: default
   containers:
   - name: kaniko
     image: gcr.io/kaniko-project/executor:v1.23.2
-    command: ["cat"]
-    tty: true
+    command: ["/busybox/sh"]
+    args: ["-c", "sleep infinity"]
     volumeMounts:
     - name: kaniko-cache
       mountPath: /kaniko/cache
   - name: kubectl
     image: bitnami/kubectl:1.29
-    command: ["cat"]
-    tty: true
+    command: ["/bin/sh"]
+    args: ["-c", "sleep infinity"]
   volumes:
   - name: kaniko-cache
     emptyDir: {}
 """
-    }
   }
+}
 
   options {
     timestamps()
