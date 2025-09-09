@@ -145,23 +145,31 @@ echo "[KANIKO] frontend done"
     stage('Deploy to Kubernetes') {
       steps {
         container('kubectl') {
-          withCredentials([file(credentialsId: 'kubeconfig-soboro', variable: 'KUBECONFIG')]) {
-            sh '''
+          sh '''
 set -eu
 ( set -o pipefail ) 2>/dev/null || true
 
-whoami; id
-echo "[KUBECONFIG] $KUBECONFIG"; ls -l "$KUBECONFIG"
-which kubectl
-kubectl --kubeconfig="$KUBECONFIG" version --client
+API_SERVER="https://${KUBERNETES_SERVICE_HOST}:${KUBERNETES_SERVICE_PORT}"
+SA_TOKEN="$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)"
+CA_FILE="/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
 
-kubectl --kubeconfig="$KUBECONFIG" -n "$KNS" set image deployment/backend   backend=$BACKEND:$TAG
-kubectl --kubeconfig="$KUBECONFIG" -n "$KNS" set image deployment/frontend frontend=$FRONTEND:$TAG
+# 진단
+id || true
+echo "[API_SERVER] ${API_SERVER}"
+kubectl --server="${API_SERVER}" --certificate-authority="${CA_FILE}" --token="${SA_TOKEN}" version --client
 
-kubectl --kubeconfig="$KUBECONFIG" -n "$KNS" rollout status deployment/backend  --timeout=5m
-kubectl --kubeconfig="$KUBECONFIG" -n "$KNS" rollout status deployment/frontend --timeout=5m
+# 이미지 교체
+kubectl --server="${API_SERVER}" --certificate-authority="${CA_FILE}" --token="${SA_TOKEN}" \
+  -n "$KNS" set image deployment/backend   backend=$BACKEND:$TAG
+kubectl --server="${API_SERVER}" --certificate-authority="${CA_FILE}" --token="${SA_TOKEN}" \
+  -n "$KNS" set image deployment/frontend frontend=$FRONTEND:$TAG
+
+# 롤아웃 확인
+kubectl --server="${API_SERVER}" --certificate-authority="${CA_FILE}" --token="${SA_TOKEN}" \
+  -n "$KNS" rollout status deployment/backend  --timeout=5m
+kubectl --server="${API_SERVER}" --certificate-authority="${CA_FILE}" --token="${SA_TOKEN}" \
+  -n "$KNS" rollout status deployment/frontend --timeout=5m
 '''
-          }
         }
       }
     }
@@ -170,19 +178,26 @@ kubectl --kubeconfig="$KUBECONFIG" -n "$KNS" rollout status deployment/frontend 
   post {
     failure {
       container('kubectl') {
-        withCredentials([file(credentialsId: 'kubeconfig-soboro', variable: 'KUBECONFIG')]) {
-          sh '''
+        sh '''
 set -eu
 ( set -o pipefail ) 2>/dev/null || true
 
+API_SERVER="https://${KUBERNETES_SERVICE_HOST}:${KUBERNETES_SERVICE_PORT}"
+SA_TOKEN="$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)"
+CA_FILE="/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
+
 echo "=== Debug: resources (deploy/pod) ==="
-kubectl --kubeconfig="$KUBECONFIG" -n "$KNS" get deploy,pod -o wide || true
+kubectl --server="${API_SERVER}" --certificate-authority="${CA_FILE}" --token="${SA_TOKEN}" \
+  -n "$KNS" get deploy,pod -o wide || true
+
 echo "=== Describe backend ==="
-kubectl --kubeconfig="$KUBECONFIG" -n "$KNS" describe deploy backend || true
+kubectl --server="${API_SERVER}" --certificate-authority="${CA_FILE}" --token="${SA_TOKEN}" \
+  -n "$KNS" describe deploy backend || true
+
 echo "=== Describe frontend ==="
-kubectl --kubeconfig="$KUBECONFIG" -n "$KNS" describe deploy frontend || true
+kubectl --server="${API_SERVER}" --certificate-authority="${CA_FILE}" --token="${SA_TOKEN}" \
+  -n "$KNS" describe deploy frontend || true
 '''
-        }
       }
     }
   }
