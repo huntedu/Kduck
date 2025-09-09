@@ -1,0 +1,57 @@
+package com.ssafy.backend.controller;
+
+import com.ssafy.backend.dto.UserDtos;
+import com.ssafy.backend.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/user")
+@RequiredArgsConstructor
+@Tag(name="User Controller ", description = "User CRUD API 엔드포인트")
+public class UserController {
+    private final UserService userService;
+
+    @GetMapping("/{userId}")
+    @Operation(summary = "유저 상세 정보")
+    public ResponseEntity<?> getUserDetail(@PathVariable Integer userId) {
+        return ResponseEntity.ok(userService.getUserDetail(userId));
+
+    }
+
+    @GetMapping("/{userId}/summary")
+    @Operation(summary = "모달용 유저 요약 정보")
+    public ResponseEntity<UserDtos.UserSummaryResponse> getUserSummary(@PathVariable Integer userId) {
+        return ResponseEntity.ok(userService.getUserSummary(userId));
+    }
+
+    @GetMapping("/provider")
+    @Operation(summary = "기획사 정보 조회")
+    public ResponseEntity<?> getProviders() {
+        return ResponseEntity.ok(userService.getProviders());
+    }
+
+    @PostMapping
+    @Operation(summary = "유저 생성")
+    public ResponseEntity<?> create(@RequestBody UserDtos.CreateUserRequest request) {
+        UserDtos.UserResponse created = userService.create(request);
+        return ResponseEntity.ok().body(created);
+    }
+
+    @PatchMapping("/{userId}")
+    @Operation(summary = "유저 정보 수정")
+    public ResponseEntity<?> update(@PathVariable Integer userId, @RequestBody UserDtos.UpdateUserRequest request) {
+        UserDtos.UserResponse updated = userService.update(userId, request);
+        return ResponseEntity.ok().body(updated);
+    }
+
+    @DeleteMapping("/{userId}")
+    @Operation(summary = "유저 삭제")
+    public ResponseEntity<?> delete(@PathVariable Integer userId) {
+        userService.delete(userId);
+        return ResponseEntity.ok().build();
+    }
+}

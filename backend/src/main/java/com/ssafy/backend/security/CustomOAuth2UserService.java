@@ -36,31 +36,27 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
         OAuth2UserInfo info = toUserInfo(provider, raw.getAttributes());
 
-        // ✅ 이름/이메일 기본값 보강 (name은 절대 null 되지 않게)
         String safeName = (info.getName() == null || info.getName().isBlank())
                 ? (provider.name().toLowerCase() + "_" + (info.getId() != null ? info.getId() : "user"))
                 : info.getName();
 
-        String email = info.getEmail(); // null일 수 있음
+        String email = info.getEmail();
         User user = (email != null)
                 ? userRepository.findByEmailAndProvider(email, provider).orElseGet(() ->
                 User.builder()
-                        .name(safeName)           // ✅ NOT NULL 보장
+                        .name(safeName)
                         .email(email)
                         .provider(provider)
                         .role(Role.USER)
                         .build())
                 : User.builder()
-                .name(safeName)               // ✅ NOT NULL 보장
+                .name(safeName)
                 .email(provider.name().toLowerCase() + "_" + info.getId() + "@placeholder.local")
                 .provider(provider)
                 .role(Role.USER)
                 .build();
 
-        // 최신화(널/공백은 덮어쓰지 않음)
-        if (info.getName() != null && !info.getName().isBlank()) {
-            user.setName(info.getName());
-        }
+
         user = userRepository.save(user);
 
         var authorities = List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));
