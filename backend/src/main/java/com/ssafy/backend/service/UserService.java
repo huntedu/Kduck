@@ -1,4 +1,4 @@
-package com.ssafy.backend.security;
+package com.ssafy.backend.service;
 
 import com.ssafy.backend.domain.User;
 import com.ssafy.backend.dto.UserDtos;
@@ -64,6 +64,7 @@ public class UserService {
                 u.getRole() != null ? u.getRole().name() : null,
                 u.getProfileImageUrl(),
                 u.getProvider() != null ? u.getProvider().name() : null
+
         );
     }
 
@@ -98,5 +99,17 @@ public class UserService {
                 u.getEmail(),            // 필요 시 본인/ADMIN만 노출 로직 추가
                 u.getProfileImageUrl()
         );
+    }
+
+    public UserDtos.ProvidersResponse getProviders() {
+        var items = userRepository.findByRole(Role.PROVIDER).stream()
+                .map(u -> new UserDtos.ProvidersResponse.ProviderItem(
+                        u.getId(),
+                        u.getName(),
+                        u.getProfileImageUrl(),
+                        u.getCreatedAt()
+                ))
+                .toList();
+        return new UserDtos.ProvidersResponse(items);
     }
 }

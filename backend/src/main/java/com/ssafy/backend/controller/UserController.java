@@ -1,7 +1,7 @@
 package com.ssafy.backend.controller;
 
 import com.ssafy.backend.dto.UserDtos;
-import com.ssafy.backend.security.UserService;
+import com.ssafy.backend.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +26,12 @@ public class UserController {
     @Operation(summary = "모달용 유저 요약 정보")
     public ResponseEntity<UserDtos.UserSummaryResponse> getUserSummary(@PathVariable Integer userId) {
         return ResponseEntity.ok(userService.getUserSummary(userId));
+    }
+
+    @GetMapping("/provider")
+    @Operation(summary = "기획사 정보 조회")
+    public ResponseEntity<?> getProviders() {
+        return ResponseEntity.ok(userService.getProviders());
     }
 
     @PostMapping

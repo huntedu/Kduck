@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+import java.sql.Time;
 import java.sql.Timestamp;
 import java.util.List;
 
@@ -30,9 +31,7 @@ public final class UserDtos {
             // wallet 등은 이후 추가
     ) {}
 
-    public record ProvidersResponse(
-            List<ProviderItem> providers
-    ) {
+    public record ProvidersResponse(List<ProviderItem> providers) {
         public record ProviderItem(
                 Integer providerId,
                 String name,
@@ -40,7 +39,6 @@ public final class UserDtos {
                 Timestamp createdAt
         ) {}
     }
-
     public record CreateUserRequest(
             @NotBlank String name,
             @NotBlank @Email String email,
