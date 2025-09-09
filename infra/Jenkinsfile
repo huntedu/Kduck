@@ -49,29 +49,26 @@ spec:
     stage('Checkout') {                        // 1) GitLab에서 소스 받기
       steps { checkout scm }
     }
-
-    stage('Build & Push Backend (Kaniko)') {
+stage('Build & Push Backend (Kaniko)') {
   steps {
     container('kaniko') {
       withCredentials([usernamePassword(credentialsId: 'harbor-robot', usernameVariable: 'HU', passwordVariable: 'HP')]) {
         sh '''
-          set -euo pipefail
+          set -euxo pipefail
 
-          echo "[CHECK] WORKSPACE=$WORKSPACE"
-          ls -la "$WORKSPACE" || true
           echo "[CHECK] backend dir"
-          test -d "$WORKSPACE/backend" && ls -la "$WORKSPACE/backend" || (echo "backend dir not found" && exit 2)
-          echo "[CHECK] backend Dockerfile"
-          test -f "$WORKSPACE/backend/Dockerfile" || (echo "backend/Dockerfile not found" && exit 3)
+          test -d "$WORKSPACE/backend"
+          test -f "$WORKSPACE/backend/Dockerfile"
 
-          echo "[KANIKO] version:" && /kaniko/executor --version || true
+          echo "[KANIKO] version"
+          /kaniko/executor version || true
 
           mkdir -p /kaniko/.docker
           cat > /kaniko/.docker/config.json <<EOF
           {"auths":{"$REGISTRY":{"username":"$HU","password":"$HP"}}}
           EOF
 
-          echo "[KANIKO] pushing $BACKEND:$TAG"
+          echo "[KANIKO] build & push -> $BACKEND:$TAG and :latest"
           /kaniko/executor \
             --context="$WORKSPACE/backend" \
             --dockerfile="$WORKSPACE/backend/Dockerfile" \
@@ -92,19 +89,18 @@ stage('Build & Push Frontend (Kaniko)') {
     container('kaniko') {
       withCredentials([usernamePassword(credentialsId: 'harbor-robot', usernameVariable: 'HU', passwordVariable: 'HP')]) {
         sh '''
-          set -euo pipefail
+          set -euxo pipefail
 
           echo "[CHECK] frontend dir"
-          test -d "$WORKSPACE/frontend" && ls -la "$WORKSPACE/frontend" || (echo "frontend dir not found" && exit 2)
-          echo "[CHECK] frontend Dockerfile"
-          test -f "$WORKSPACE/frontend/Dockerfile" || (echo "frontend/Dockerfile not found" && exit 3)
+          test -d "$WORKSPACE/frontend"
+          test -f "$WORKSPACE/frontend/Dockerfile"
 
           mkdir -p /kaniko/.docker
           cat > /kaniko/.docker/config.json <<EOF
           {"auths":{"$REGISTRY":{"username":"$HU","password":"$HP"}}}
           EOF
 
-          echo "[KANIKO] pushing $FRONTEND:$TAG"
+          echo "[KANIKO] build & push -> $FRONTEND:$TAG and :latest"
           /kaniko/executor \
             --context="$WORKSPACE/frontend" \
             --dockerfile="$WORKSPACE/frontend/Dockerfile" \
