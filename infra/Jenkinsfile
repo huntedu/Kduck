@@ -56,17 +56,18 @@ stage('Build & Push Backend (Kaniko)') {
         sh '''
           set -euxo pipefail
 
-          echo "[CHECK] backend dir"
+          echo "[CHECK] backend dir & Dockerfile"
           test -d "$WORKSPACE/backend"
           test -f "$WORKSPACE/backend/Dockerfile"
 
           echo "[KANIKO] version"
           /kaniko/executor version || true
 
+          echo "[AUTH] write /kaniko/.docker/config.json"
           mkdir -p /kaniko/.docker
-          cat > /kaniko/.docker/config.json <<EOF
-          {"auths":{"$REGISTRY":{"username":"$HU","password":"$HP"}}}
-          EOF
+          printf '{"auths":{"%s":{"username":"%s","password":"%s"}}}\n' "$REGISTRY" "$HU" "$HP" > /kaniko/.docker/config.json
+          ls -l /kaniko/.docker/config.json
+          echo "[AUTH] content (server only) => $(jq -r ".auths | to_entries[0].key" /kaniko/.docker/config.json || true)"
 
           echo "[KANIKO] build & push -> $BACKEND:$TAG and :latest"
           /kaniko/executor \
@@ -76,7 +77,9 @@ stage('Build & Push Backend (Kaniko)') {
             --destination="$BACKEND:latest" \
             --cache=true \
             --cache-dir=/kaniko/cache \
+            --push-retry=3 \
             --verbosity=debug
+
           echo "[KANIKO] backend done"
         '''
       }
@@ -91,14 +94,15 @@ stage('Build & Push Frontend (Kaniko)') {
         sh '''
           set -euxo pipefail
 
-          echo "[CHECK] frontend dir"
+          echo "[CHECK] frontend dir & Dockerfile"
           test -d "$WORKSPACE/frontend"
           test -f "$WORKSPACE/frontend/Dockerfile"
 
+          echo "[AUTH] write /kaniko/.docker/config.json"
           mkdir -p /kaniko/.docker
-          cat > /kaniko/.docker/config.json <<EOF
-          {"auths":{"$REGISTRY":{"username":"$HU","password":"$HP"}}}
-          EOF
+          printf '{"auths":{"%s":{"username":"%s","password":"%s"}}}\n' "$REGISTRY" "$HU" "$HP" > /kaniko/.docker/config.json
+          ls -l /kaniko/.docker/config.json
+          echo "[AUTH] content (server only) => $(jq -r ".auths | to_entries[0].key" /kaniko/.docker/config.json || true)"
 
           echo "[KANIKO] build & push -> $FRONTEND:$TAG and :latest"
           /kaniko/executor \
@@ -108,13 +112,16 @@ stage('Build & Push Frontend (Kaniko)') {
             --destination="$FRONTEND:latest" \
             --cache=true \
             --cache-dir=/kaniko/cache \
+            --push-retry=3 \
             --verbosity=debug
+
           echo "[KANIKO] frontend done"
         '''
       }
     }
   }
 }
+
 
 
     stage('Deploy to Kubernetes') {            // 4) 이미지 태그 교체 & 롤아웃
