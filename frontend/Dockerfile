@@ -7,24 +7,26 @@ RUN npm ci
 # ---- build ----
 FROM node:20-alpine AS build
 WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-# 필요 시 환경변수(빌드타임) 주입: ARG NEXT_PUBLIC_API_BASE_URL
-RUN npm run build
+# public 폴더가 없어도 COPY 단계에서 실패하지 않도록 미리 만들어 둠
+RUN mkdir -p public \
+ && npm run build     # => .next/standalone, .next/static 생성 (output: 'standalone' 필요)
 
 # ---- run ----
 FROM node:20-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
-# 이미지 최적화(Sharp) 등 호환성 개선
+ENV HOST=0.0.0.0
+ENV PORT=3000
 RUN apk add --no-cache libc6-compat
 
-# 정적/standalone 산출물만 복사
-COPY package*.json ./
-COPY --from=build /app/.next ./.next
-# 프로덕션 의존성만 설치 (인터넷 필요)
-RUN npm ci --omit=dev
+# Next standalone 산출물만 복사
+# (build 단계에서 반드시 생성되도록 위에서 output: 'standalone' 보장)
+COPY --from=build /app/public ./public
+COPY --from=build /app/.next/standalone ./
+COPY --from=build /app/.next/static ./.next/static
 
-ENV PORT=3000
 EXPOSE 3000
-CMD ["npm","run","start"]
+CMD ["node","server.js"]
