@@ -1,0 +1,125 @@
+pipeline {
+  // Jenkins Kubernetes Plugin이 필요합니다.
+  agent {
+    kubernetes {
+      // Kaniko(빌드/푸시) + kubectl(배포) 컨테이너가 있는 Pod 템플릿
+      yaml """
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    jenkins: deploy
+spec:
+  serviceAccountName: jenkins   # 배포에 kubectl 쓸 권한이 있는 SA로 교체 가능
+  containers:
+  - name: kaniko
+    image: gcr.io/kaniko-project/executor:v1.23.2
+    command: ["cat"]
+    tty: true
+    volumeMounts:
+    - name: kaniko-cache
+      mountPath: /kaniko/cache
+  - name: kubectl
+    image: bitnami/kubectl:1.29
+    command: ["cat"]
+    tty: true
+  volumes:
+  - name: kaniko-cache
+    emptyDir: {}
+"""
+    }
+  }
+
+  options {
+    timestamps()
+    disableConcurrentBuilds()
+  }
+
+  environment {
+    REGISTRY   = "harbor.kduck.store"          // Harbor
+    PROJECT    = "soboro"
+    KNS        = "soboro"                      // 배포 네임스페이스
+    BACKEND    = "${REGISTRY}/${PROJECT}/backend"
+    FRONTEND   = "${REGISTRY}/${PROJECT}/frontend"
+    TAG        = "${env.GIT_COMMIT ? env.GIT_COMMIT.take(8) : env.BUILD_NUMBER}"
+  }
+
+  stages {
+
+    stage('Checkout') {                        // 1) GitLab에서 소스 받기
+      steps { checkout scm }
+    }
+
+    stage('Build & Push Backend (Kaniko)') {   // 2) 백엔드 빌드/푸시
+      steps {
+        container('kaniko') {
+          withCredentials([usernamePassword(
+            credentialsId: 'harbor-robot',     // Harbor 로봇크리덴셜
+            usernameVariable: 'HU',
+            passwordVariable: 'HP'
+          )]) {
+            sh '''
+              # Kaniko용 Docker config 작성 (Harbor 로그인 대체)
+              mkdir -p /kaniko/.docker
+              cat > /kaniko/.docker/config.json <<EOF
+              {"auths":{"$REGISTRY":{"username":"$HU","password":"$HP"}}}
+              EOF
+
+              # 컨텍스트는 backend 디렉터리
+              /kaniko/executor \
+                --context="$WORKSPACE/backend" \
+                --dockerfile="$WORKSPACE/backend/Dockerfile" \
+                --destination="$BACKEND:$TAG" \
+                --destination="$BACKEND:latest" \
+                --cache=true --cache-dir=/kaniko/cache
+            '''
+          }
+        }
+      }
+    }
+
+    stage('Build & Push Frontend (Kaniko)') {  // 3) 프론트 빌드/푸시
+      steps {
+        container('kaniko') {
+          withCredentials([usernamePassword(
+            credentialsId: 'harbor-robot',
+            usernameVariable: 'HU',
+            passwordVariable: 'HP'
+          )]) {
+            sh '''
+              mkdir -p /kaniko/.docker
+              cat > /kaniko/.docker/config.json <<EOF
+              {"auths":{"$REGISTRY":{"username":"$HU","password":"$HP"}}}
+              EOF
+
+              /kaniko/executor \
+                --context="$WORKSPACE/frontend" \
+                --dockerfile="$WORKSPACE/frontend/Dockerfile" \
+                --destination="$FRONTEND:$TAG" \
+                --destination="$FRONTEND:latest" \
+                --cache=true --cache-dir=/kaniko/cache
+            '''
+          }
+        }
+      }
+    }
+
+    stage('Deploy to Kubernetes') {            // 4) 이미지 태그 교체 & 롤아웃
+      steps {
+        container('kubectl') {
+          withCredentials([file(
+            credentialsId: 'kubeconfig-soboro', // Jenkins Credentials: Secret file 로 kubeconfig 업로드
+            variable: 'KUBECONFIG'
+          )]) {
+            sh '''
+              kubectl -n $KNS set image deployment/backend   backend=$BACKEND:$TAG
+              kubectl -n $KNS set image deployment/frontend frontend=$FRONTEND:$TAG
+              kubectl -n $KNS rollout status deployment/backend  --timeout=5m
+              kubectl -n $KNS rollout status deployment/frontend --timeout=5m
+            '''
+          }
+        }
+      }
+    }
+  }
+}
