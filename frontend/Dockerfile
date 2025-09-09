@@ -20,9 +20,10 @@ ENV NODE_ENV=production
 RUN apk add --no-cache libc6-compat
 
 # 정적/standalone 산출물만 복사
-COPY --from=build /app/public ./public
-COPY --from=build /app/.next/standalone ./
-COPY --from=build /app/.next/static ./.next/static
+COPY package*.json ./
+COPY --from=build /app/.next ./.next
+# 프로덕션 의존성만 설치 (인터넷 필요)
+RUN npm ci --omit=dev
 
 ENV PORT=3000
 EXPOSE 3000
