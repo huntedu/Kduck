@@ -13,8 +13,8 @@ spec:
   containers:
   - name: kaniko
     image: gcr.io/kaniko-project/executor:debug
-    command: ["/busybox/cat"]             # ← 셸 대신 cat
-    tty: true                             # ← 세션 유지
+    command: ["/busybox/sh","-c"]            
+    args: ["sleep infinity"]                       
     volumeMounts:
     - name: kaniko-cache
       mountPath: /kaniko/cache
@@ -71,7 +71,7 @@ spec:
                 --dockerfile="$WORKSPACE/backend/Dockerfile" \
                 --destination="$BACKEND:$TAG" \
                 --destination="$BACKEND:latest" \
-                --cache=true --cache-dir=/kaniko/cache
+                --cache=true --cache-dir=/kaniko/cache --verbosity=info
             '''
           }
         }
@@ -97,7 +97,7 @@ spec:
                 --dockerfile="$WORKSPACE/frontend/Dockerfile" \
                 --destination="$FRONTEND:$TAG" \
                 --destination="$FRONTEND:latest" \
-                --cache=true --cache-dir=/kaniko/cache
+                --cache=true --cache-dir=/kaniko/cache --verbosity=info
             '''
           }
         }
