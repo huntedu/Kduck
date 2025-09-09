@@ -19,6 +19,7 @@ spec:
       mountPath: /kaniko/cache
     - name: workspace-volume
       mountPath: /home/jenkins/agent
+
   - name: kaniko-fe
     image: gcr.io/kaniko-project/executor:debug
     command: ["/busybox/sh","-c"]
@@ -28,13 +29,20 @@ spec:
       mountPath: /kaniko/cache
     - name: workspace-volume
       mountPath: /home/jenkins/agent
+
   - name: kubectl
     image: bitnami/kubectl:1.29
     command: ["/bin/sh","-c"]
-    args: ["sleep infinity"]
+    args: ["cat"]                # exec 안정성 (tty + cat)
+    tty: true
+    securityContext:
+      runAsUser: 1000            # 워크스페이스(UID 1000)와 동일
+      runAsGroup: 1000
+      fsGroup: 1000
     volumeMounts:
     - name: workspace-volume
       mountPath: /home/jenkins/agent
+
   volumes:
   - name: kaniko-cache
     emptyDir: {}
@@ -56,7 +64,9 @@ spec:
   }
 
   stages {
-    stage('Checkout') { steps { checkout scm } }
+    stage('Checkout') {
+      steps { checkout scm }
+    }
 
     stage('Build & Push Backend (Kaniko)') {
       steps {
@@ -70,7 +80,7 @@ test -d "$WORKSPACE/backend"
 test -f "$WORKSPACE/backend/Dockerfile"
 
 echo "[KANIKO] version"
-(/kaniko/executor version || true)
+/kaniko/executor version || true
 
 echo "[AUTH] write /kaniko/.docker/config.json"
 mkdir -p /kaniko/.docker
@@ -106,6 +116,9 @@ echo "[CHECK] frontend dir & Dockerfile"
 test -d "$WORKSPACE/frontend"
 test -f "$WORKSPACE/frontend/Dockerfile"
 
+echo "[KANIKO] version"
+/kaniko/executor version || true
+
 echo "[AUTH] write /kaniko/.docker/config.json"
 mkdir -p /kaniko/.docker
 printf '{"auths":{"%s":{"username":"%s","password":"%s"}}}\n' "$REGISTRY" "$HU" "$HP" > /kaniko/.docker/config.json
@@ -135,10 +148,16 @@ echo "[KANIKO] frontend done"
           withCredentials([file(credentialsId: 'kubeconfig-soboro', variable: 'KUBECONFIG')]) {
             sh '''
 set -euxo pipefail
-kubectl -n $KNS set image deployment/backend   backend=$BACKEND:$TAG
-kubectl -n $KNS set image deployment/frontend frontend=$FRONTEND:$TAG
-kubectl -n $KNS rollout status deployment/backend  --timeout=5m
-kubectl -n $KNS rollout status deployment/frontend --timeout=5m
+whoami; id
+echo "[KUBECONFIG] $KUBECONFIG"; ls -l "$KUBECONFIG"
+which kubectl
+kubectl --kubeconfig="$KUBECONFIG" version --client
+
+kubectl --kubeconfig="$KUBECONFIG" -n "$KNS" set image deployment/backend   backend=$BACKEND:$TAG
+kubectl --kubeconfig="$KUBECONFIG" -n "$KNS" set image deployment/frontend frontend=$FRONTEND:$TAG
+
+kubectl --kubeconfig="$KUBECONFIG" -n "$KNS" rollout status deployment/backend  --timeout=5m
+kubectl --kubeconfig="$KUBECONFIG" -n "$KNS" rollout status deployment/frontend --timeout=5m
 '''
           }
         }
@@ -148,11 +167,19 @@ kubectl -n $KNS rollout status deployment/frontend --timeout=5m
 
   post {
     failure {
-      // 실패 시 디버깅 도움 로그
-      script {
-        echo "=== Debug: pod/containers ==="
+      container('kubectl') {
+        withCredentials([file(credentialsId: 'kubeconfig-soboro', variable: 'KUBECONFIG')]) {
+          sh '''
+set -euxo pipefail
+echo "=== Debug: resources (deploy/pod) ==="
+kubectl --kubeconfig="$KUBECONFIG" -n "$KNS" get deploy,pod -o wide || true
+echo "=== Describe backend ==="
+kubectl --kubeconfig="$KUBECONFIG" -n "$KNS" describe deploy backend || true
+echo "=== Describe frontend ==="
+kubectl --kubeconfig="$KUBECONFIG" -n "$KNS" describe deploy frontend || true
+'''
+        }
       }
-      sh 'kubectl -n soboro get pod -l jenkins=slave -o wide || true'
     }
   }
 }
