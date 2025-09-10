@@ -1,4 +1,4 @@
-// src/types/landing_api.ts
+// src/types/landingApi.ts
 export type SoboroAmount = number;
 
 export type Rank = { rank: number };

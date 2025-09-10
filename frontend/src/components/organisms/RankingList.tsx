@@ -1,5 +1,5 @@
 // src/components/organisms/RankingList.tsx
-import HeaderBar from "@/components/molecules/Land_HeaderBar";
+import LandHeaderBar from "@/components/molecules/LandHeaderBar";
 import RankingRow, { type RankingRowItem } from "@/components/molecules/RankingRow";
 
 export default function RankingList({
@@ -15,7 +15,7 @@ export default function RankingList({
 }) {
   return (
     <div className={`space-y-3 mt-2 ${className}`}>
-      <HeaderBar middleLabel={headerMiddle} rightLabel={headerRight} />
+      <LandHeaderBar middleLabel={headerMiddle} rightLabel={headerRight} />
       {items.map((it) => (
         <RankingRow key={`${it.rank}-${it.title}`} item={it} />
       ))}

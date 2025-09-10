@@ -1,4 +1,4 @@
-// src/components/atoms/Heading.tsx
+// src/components/atoms/RankingHeading.tsx
 import { cn } from "@/lib/utils"
 
 type TitleProps = React.HTMLAttributes<HTMLHeadingElement> & { as?: "h1"|"h2"|"h3" }
