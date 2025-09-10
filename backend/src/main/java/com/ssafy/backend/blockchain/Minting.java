@@ -31,8 +31,8 @@ public class Minting {
     // ==== 환경변수 ====
     @Value("${web3.rpc}")             private String rpc;
     @Value("${web3.pk}")              private String pk;
-    @Value("${moment.address}")       private String contractAddr;
-    @Value("${CHAIN_ID:80002}")       private long chainId;                // Polygon Amoy
+    @Value("${web3.momentAddress}")       private String contractAddr;
+    @Value("${web3.chainId}")       private long chainId;                // Polygon Amoy
 
     // ==== EIP-1559 기본값 ====
     @Value("${GAS_LIMIT:500000}")     private BigInteger gasLimit;
