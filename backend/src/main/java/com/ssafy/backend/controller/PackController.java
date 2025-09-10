@@ -3,8 +3,12 @@ package com.ssafy.backend.controller;
 import com.ssafy.backend.dto.PackDtos;
 import com.ssafy.backend.service.PackService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 
 @RestController
 @RequestMapping("/pack")
@@ -12,10 +16,13 @@ import org.springframework.web.bind.annotation.*;
 public class PackController {
     private final PackService packService;
 
-    @PostMapping
-    public ResponseEntity<?> create(@RequestBody PackDtos.CreatePackRequest request){
-        PackDtos.PackResponse response = packService.create(request);
-        return  ResponseEntity.ok(response);
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> create(
+            @RequestPart("meta") PackDtos.CreatePackRequest request,
+            @RequestPart(value = "cover", required = false) MultipartFile coverImage
+    ) throws IOException {
+        var response = packService.create(request, coverImage);
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping

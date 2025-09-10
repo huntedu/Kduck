@@ -31,8 +31,11 @@ public class Pack extends BaseTimeEntity {
     @Column(name="description", columnDefinition = "text")
     private String description;
 
-    @Column(name="cover_image_url", columnDefinition = "text")
-    private String coverImageUrl;
+    @Column(name="cover_image_bucket", length = 63)
+    private String coverImageBucket;
+
+    @Column(name="cover_image_key", columnDefinition = "text")
+    private String coverImageKey;
 
     @Column(name="starts_at")
     private Timestamp startsAt;

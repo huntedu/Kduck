@@ -3,11 +3,10 @@ package com.ssafy.backend.controller;
 import com.ssafy.backend.dto.CardDtos;
 import com.ssafy.backend.service.CardService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequiredArgsConstructor
@@ -15,9 +14,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class CardController {
     private final CardService cardService;
 
-    @PostMapping
-    public ResponseEntity<?> create(@RequestBody CardDtos.CreateCardRequest request) {
-        CardDtos.CardResponse response = cardService.create(request);
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> create(
+            @RequestPart("meta") CardDtos.CreateCardRequest request,
+            @RequestPart(value = "cover", required = false) MultipartFile coverImage,
+            @RequestPart(value = "video", required = false) MultipartFile video
+    ) throws Exception {
+        var response = cardService.create(request, coverImage, video);
         return ResponseEntity.ok(response);
     }
 }
