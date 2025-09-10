@@ -39,8 +39,8 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.5.0'
     implementation 'io.github.cdimascio:java-dotenv:5.2.2'
-    implementation 'org.web3j:crypto:5.0.0'
-    implementation 'org.web3j:core:5.0.0'
+    implementation 'org.web3j:crypto:4.10.3'
+    implementation 'org.web3j:core:4.10.3'
 }
 
 tasks.named('test') {

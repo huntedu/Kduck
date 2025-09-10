@@ -1,19 +1,18 @@
 // src/app/first-market/page.tsx: 1차 판매 페이지
 import RevealSection from "@/components/templates/RevealSection"
-import PackListSection from "@/components/templates/PackListSection"
+import PackMarketFilterBar from "@/components/organisms/PackMarketFilterBar"
+import PackGrid from "@/components/organisms/PackGrid"
+
+export const metadata = { title: "1차 팩 마켓" };
 
 export default function Page() {
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <h1>"1차 판매 페이지"</h1>
-      <div>
-        <h3>Reveal Section - templates</h3>
-        <RevealSection></RevealSection>
-      </div>
-      <div>
-        <h3>All Packs Section - templates</h3>
-        <PackListSection></PackListSection>
-      </div>
+    <div className="container mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+      <RevealSection />
+      <section className="space-y-8">
+        <PackMarketFilterBar />
+        <PackGrid />
+      </section>
     </div>
   )
 }
