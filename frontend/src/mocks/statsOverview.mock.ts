@@ -1,5 +1,5 @@
-// src/mocks/stats_overview.mock.ts
-import type { StatsOverview } from "@/types/stats_overview";
+// src/mocks/statsOverview.mock.ts
+import type { StatsOverview } from "@/types/statsOverview";
 
 export const statsOverviewMock: StatsOverview = {
   ongoingListingsCount: 42,   // 진행 중 경매

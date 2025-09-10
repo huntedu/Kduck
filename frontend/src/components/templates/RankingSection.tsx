@@ -4,12 +4,12 @@
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import RankingList from "@/components/organisms/RankingList";
 import type { RankingRowItem } from "@/components/molecules/RankingRow";
-
+import type { NftMaxItem, IdolSumItem, GroupSumItem, UsersSumItem } from "@/types/landingApi";
 import { nftMaxMock, idolSumMock, groupSumMock, usersSumMock } from "@/mocks/landing.mocks";
 
 export default function RankingSection() {
   // NFT: rank + nft.price, subtitle = 시리얼
-  const nft: RankingRowItem[] = nftMaxMock.items.map((x) => ({
+  const nft: RankingRowItem[] = nftMaxMock.items.map((x: NftMaxItem) => ({
     rank: x.rank,
     title: x.nft.name,
     subtitle: x.nft.serialNumber.toString(),      // "#123"
@@ -18,7 +18,7 @@ export default function RankingSection() {
   }));
 
   // 개인: rank + totalValue
-  const solo: RankingRowItem[] = idolSumMock.items.map((x) => ({
+  const solo: RankingRowItem[] = idolSumMock.items.map((x: IdolSumItem) => ({
     rank: x.rank,
     title: x.idol.name,
     thumb: x.idol.idolImageUrl,
@@ -26,7 +26,7 @@ export default function RankingSection() {
   }));
 
   // 그룹: rank + totalValue
-  const group: RankingRowItem[] = groupSumMock.items.map((x) => ({
+  const group: RankingRowItem[] = groupSumMock.items.map((x: GroupSumItem) => ({
     rank: x.rank,
     title: x.group.name,
     thumb: x.group.groupImageUrl,
@@ -34,7 +34,7 @@ export default function RankingSection() {
   }));
 
   // 구매자: rank + totalValue (subtitle = 보유 개수)
-  const buyer: RankingRowItem[] = usersSumMock.items.map((x) => ({
+  const buyer: RankingRowItem[] = usersSumMock.items.map((x: UsersSumItem) => ({
     rank: x.rank,
     title: x.user.name,
     subtitle: `보유 ${x.holdingCount.toLocaleString()}개`,

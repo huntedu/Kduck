@@ -1,7 +1,7 @@
 // src/components/organisms/KPISection.tsx
 "use client";
 import { MetricCard } from "@/components/molecules/MetricCard";
-import { statsOverviewMock } from "@/mocks/stats_overview.mock";  // ← 추가
+import { statsOverviewMock } from "@/mocks/statsOverview.mock";
 
 type MetricItem = { value: number | string; label: string };
 

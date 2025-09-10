@@ -1,7 +1,7 @@
-// src/mocks/landing.moks.ts
+// src/mocks/landing.mocks.ts
 import type {
   NftMaxResponse, IdolSumResponse, GroupSumResponse, UsersSumResponse
-} from "@/types/landing_api";
+} from "@/types/landingApi";
 
 const ph = "/placeholder.png";
 
