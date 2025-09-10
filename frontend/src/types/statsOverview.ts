@@ -1,4 +1,4 @@
-// src/types/stats_overview.ts
+// src/types/statsOverview.ts
 export type StatsOverview = {
     ongoingListingsCount: number;
     totalTradedVolume: number;
