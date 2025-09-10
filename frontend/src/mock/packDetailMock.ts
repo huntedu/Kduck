@@ -1,11 +1,13 @@
 // src/mock/packDetailMock.ts
-import { PackDetailApiResponse } from "../types/pack";
+import { PackDetailApiResponse } from "@/types/pack";
 
 export const packDetailMock: PackDetailApiResponse = {
   pack: {
     packId: 1,
     name: "한정판 NFT 팩",
+    description: "스페셜 NFT 카드를 포함한 한정판 팩입니다~!!!!",
     providerName: "아티스트 엔터",
+    purchaseLimit: 10,
     price: 29000,
     startsAt: "2025-09-02T09:00:00Z",
     endsAt: "2025-09-10T23:59:59Z",

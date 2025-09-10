@@ -1,0 +1,15 @@
+// src/components/molecules/PackPurchaseListTitleRow.tsx
+"use client";
+
+import React from "react";
+import { PackPurchaseUserLabel, PackPurchaseSerialLabel, PackPurchaseDateLabel } from "@/components/atoms";
+
+export function PackPurchaseListTitleRow() {
+  return (
+    <div className="grid grid-cols-12 items-center text-gray-500 text-sm sticky top-0 left-0 z-20 w-full bg-gray-50 px-6 py-4">
+      <div className="col-span-4"><PackPurchaseUserLabel /></div>
+      <div className="col-span-3"><PackPurchaseSerialLabel /></div>
+      <div className="col-span-5"><PackPurchaseDateLabel /></div>
+    </div>
+  );
+}

@@ -12,14 +12,14 @@ export default function Page() {
   const packData = {
     thumbnailUrl: data.pack.coverImageUrl,
     packName: data.pack.name,
-    description: "스페셜 NFT 카드 포함 한정판 팩입니다...",
+    description: data.pack.description,
     company: data.pack.providerName,
     saleDate: new Date(data.pack.startsAt).toLocaleDateString(),
     price: data.pack.price.toLocaleString(),
     stock: data.pack.remainingSlots,
     stockMax: data.pack.totalSlots,
     endsAt: data.pack.endsAt,
-    purchaseLimit: 10, // 명세서에 없으면 임의값
+    purchaseLimit: data.pack.purchaseLimit,
     onBuy: () => alert("구매 처리 로직"),
   };
 
