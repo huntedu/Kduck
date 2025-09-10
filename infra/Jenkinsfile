@@ -1,124 +1,203 @@
 pipeline {
-  // Jenkins Kubernetes Plugin이 필요합니다.
   agent {
-  kubernetes {
-    yaml """
+    kubernetes {
+      yaml """
 apiVersion: v1
 kind: Pod
 metadata:
   labels:
     jenkins: deploy
 spec:
-  serviceAccountName: jenkins-deployer    # 권한 있는 SA 권장 (default -> jenkins-deployer)
+  serviceAccountName: jenkins-deployer
   containers:
-  - name: kaniko
+  - name: kaniko-be
     image: gcr.io/kaniko-project/executor:debug
-    command: ["/busybox/sh","-c"]            
-    args: ["sleep infinity"]                       
+    command: ["/busybox/sh","-c"]
+    args: ["sleep infinity"]
     volumeMounts:
     - name: kaniko-cache
       mountPath: /kaniko/cache
+    - name: workspace-volume
+      mountPath: /home/jenkins/agent
+
+  - name: kaniko-fe
+    image: gcr.io/kaniko-project/executor:debug
+    command: ["/busybox/sh","-c"]
+    args: ["sleep infinity"]
+    volumeMounts:
+    - name: kaniko-cache
+      mountPath: /kaniko/cache
+    - name: workspace-volume
+      mountPath: /home/jenkins/agent
+
   - name: kubectl
     image: bitnami/kubectl:1.29
-    command: ["/bin/sh","-c"]             # 이 이미지는 /bin/sh 존재
-    args: ["sleep infinity"]
+    command: ["/bin/sh","-c"]
+    args: ["cat"]                # exec 안정성 (tty + cat)
+    tty: true
+    securityContext:
+      runAsUser: 1000            # 워크스페이스(UID 1000)와 동일
+      runAsGroup: 1000
+      fsGroup: 1000
+    volumeMounts:
+    - name: workspace-volume
+      mountPath: /home/jenkins/agent
+
   volumes:
   - name: kaniko-cache
     emptyDir: {}
+  - name: workspace-volume
+    emptyDir: {}
 """
+    }
   }
-}
 
-
-  options {
-    timestamps()
-    disableConcurrentBuilds()
-  }
+  options { timestamps(); disableConcurrentBuilds() }
 
   environment {
-    REGISTRY   = "harbor.kduck.store"          // Harbor
-    PROJECT    = "soboro"
-    KNS        = "soboro"                      // 배포 네임스페이스
-    BACKEND    = "${REGISTRY}/${PROJECT}/backend"
-    FRONTEND   = "${REGISTRY}/${PROJECT}/frontend"
-    TAG        = "${env.GIT_COMMIT ? env.GIT_COMMIT.take(8) : env.BUILD_NUMBER}"
+    REGISTRY = "harbor.kduck.store"
+    PROJECT  = "soboro"
+    KNS      = "soboro"
+    BACKEND  = "${REGISTRY}/${PROJECT}/backend"
+    FRONTEND = "${REGISTRY}/${PROJECT}/frontend"
+    TAG      = "${env.GIT_COMMIT ? env.GIT_COMMIT.take(8) : env.BUILD_NUMBER}"
   }
 
   stages {
-
-    stage('Checkout') {                        // 1) GitLab에서 소스 받기
+    stage('Checkout') {
       steps { checkout scm }
     }
 
-    stage('Build & Push Backend (Kaniko)') {   // 2) 백엔드 빌드/푸시
+    stage('Build & Push Backend (Kaniko)') {
       steps {
-        container('kaniko') {
-          withCredentials([usernamePassword(
-            credentialsId: 'harbor-robot',     // Harbor 로봇크리덴셜
-            usernameVariable: 'HU',
-            passwordVariable: 'HP'
-          )]) {
-            sh '''
-              # Kaniko용 Docker config 작성 (Harbor 로그인 대체)
-              mkdir -p /kaniko/.docker
-              cat > /kaniko/.docker/config.json <<EOF
-              {"auths":{"$REGISTRY":{"username":"$HU","password":"$HP"}}}
-              EOF
+        container('kaniko-be') {
+          withCredentials([usernamePassword(credentialsId: 'harbor-robot', usernameVariable: 'HU', passwordVariable: 'HP')]) {
+            sh '''#!/busybox/sh
+set -euxo pipefail
 
-              # 컨텍스트는 backend 디렉터리
-              /kaniko/executor \
-                --context="$WORKSPACE/backend" \
-                --dockerfile="$WORKSPACE/backend/Dockerfile" \
-                --destination="$BACKEND:$TAG" \
-                --destination="$BACKEND:latest" \
-                --cache=true --cache-dir=/kaniko/cache --verbosity=info
-            '''
+echo "[CHECK] backend dir & Dockerfile"
+test -d "$WORKSPACE/backend"
+test -f "$WORKSPACE/backend/Dockerfile"
+
+echo "[KANIKO] version"
+/kaniko/executor version || true
+
+echo "[AUTH] write /kaniko/.docker/config.json"
+mkdir -p /kaniko/.docker
+printf '{"auths":{"%s":{"username":"%s","password":"%s"}}}\n' "$REGISTRY" "$HU" "$HP" > /kaniko/.docker/config.json
+ls -l /kaniko/.docker/config.json || true
+
+echo "[KANIKO] build & push -> $BACKEND:$TAG and :latest"
+/kaniko/executor \
+  --context="$WORKSPACE/backend" \
+  --dockerfile="$WORKSPACE/backend/Dockerfile" \
+  --destination="$BACKEND:$TAG" \
+  --destination="$BACKEND:latest" \
+  --cache=true \
+  --cache-dir=/kaniko/cache \
+  --push-retry=3 \
+  --verbosity=debug
+
+echo "[KANIKO] backend done"
+'''
           }
         }
       }
     }
 
-    stage('Build & Push Frontend (Kaniko)') {  // 3) 프론트 빌드/푸시
+    stage('Build & Push Frontend (Kaniko)') {
       steps {
-        container('kaniko') {
-          withCredentials([usernamePassword(
-            credentialsId: 'harbor-robot',
-            usernameVariable: 'HU',
-            passwordVariable: 'HP'
-          )]) {
-            sh '''
-              mkdir -p /kaniko/.docker
-              cat > /kaniko/.docker/config.json <<EOF
-              {"auths":{"$REGISTRY":{"username":"$HU","password":"$HP"}}}
-              EOF
+        container('kaniko-fe') {
+          withCredentials([usernamePassword(credentialsId: 'harbor-robot', usernameVariable: 'HU', passwordVariable: 'HP')]) {
+            sh '''#!/busybox/sh
+set -euxo pipefail
 
-              /kaniko/executor \
-                --context="$WORKSPACE/frontend" \
-                --dockerfile="$WORKSPACE/frontend/Dockerfile" \
-                --destination="$FRONTEND:$TAG" \
-                --destination="$FRONTEND:latest" \
-                --cache=true --cache-dir=/kaniko/cache --verbosity=info
-            '''
+echo "[CHECK] frontend dir & Dockerfile"
+test -d "$WORKSPACE/frontend"
+test -f "$WORKSPACE/frontend/Dockerfile"
+
+echo "[KANIKO] version"
+/kaniko/executor version || true
+
+echo "[AUTH] write /kaniko/.docker/config.json"
+mkdir -p /kaniko/.docker
+printf '{"auths":{"%s":{"username":"%s","password":"%s"}}}\n' "$REGISTRY" "$HU" "$HP" > /kaniko/.docker/config.json
+ls -l /kaniko/.docker/config.json || true
+
+echo "[KANIKO] build & push -> $FRONTEND:$TAG and :latest"
+/kaniko/executor \
+  --context="$WORKSPACE/frontend" \
+  --dockerfile="$WORKSPACE/frontend/Dockerfile" \
+  --destination="$FRONTEND:$TAG" \
+  --destination="$FRONTEND:latest" \
+  --cache=true \
+  --cache-dir=/kaniko/cache \
+  --push-retry=3 \
+  --verbosity=debug
+
+echo "[KANIKO] frontend done"
+'''
           }
         }
       }
     }
 
-    stage('Deploy to Kubernetes') {            // 4) 이미지 태그 교체 & 롤아웃
+    stage('Deploy to Kubernetes') {
       steps {
         container('kubectl') {
-          withCredentials([file(
-            credentialsId: 'kubeconfig-soboro', // Jenkins Credentials: Secret file 로 kubeconfig 업로드
-            variable: 'KUBECONFIG'
-          )]) {
-            sh '''
-              kubectl -n $KNS set image deployment/backend   backend=$BACKEND:$TAG
-              kubectl -n $KNS set image deployment/frontend frontend=$FRONTEND:$TAG
-              kubectl -n $KNS rollout status deployment/backend  --timeout=5m
-              kubectl -n $KNS rollout status deployment/frontend --timeout=5m
-            '''
-          }
+          sh '''
+set -eu
+( set -o pipefail ) 2>/dev/null || true
+
+API_SERVER="https://${KUBERNETES_SERVICE_HOST}:${KUBERNETES_SERVICE_PORT}"
+SA_TOKEN="$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)"
+CA_FILE="/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
+
+# 진단
+id || true
+echo "[API_SERVER] ${API_SERVER}"
+kubectl --server="${API_SERVER}" --certificate-authority="${CA_FILE}" --token="${SA_TOKEN}" version --client
+
+# 이미지 교체
+kubectl --server="${API_SERVER}" --certificate-authority="${CA_FILE}" --token="${SA_TOKEN}" \
+  -n "$KNS" set image deployment/backend   backend=$BACKEND:$TAG
+kubectl --server="${API_SERVER}" --certificate-authority="${CA_FILE}" --token="${SA_TOKEN}" \
+  -n "$KNS" set image deployment/frontend frontend=$FRONTEND:$TAG
+
+# 롤아웃 확인
+kubectl --server="${API_SERVER}" --certificate-authority="${CA_FILE}" --token="${SA_TOKEN}" \
+  -n "$KNS" rollout status deployment/backend  --timeout=5m
+kubectl --server="${API_SERVER}" --certificate-authority="${CA_FILE}" --token="${SA_TOKEN}" \
+  -n "$KNS" rollout status deployment/frontend --timeout=5m
+'''
         }
+      }
+    }
+  }
+
+  post {
+    failure {
+      container('kubectl') {
+        sh '''
+set -eu
+( set -o pipefail ) 2>/dev/null || true
+
+API_SERVER="https://${KUBERNETES_SERVICE_HOST}:${KUBERNETES_SERVICE_PORT}"
+SA_TOKEN="$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)"
+CA_FILE="/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
+
+echo "=== Debug: resources (deploy/pod) ==="
+kubectl --server="${API_SERVER}" --certificate-authority="${CA_FILE}" --token="${SA_TOKEN}" \
+  -n "$KNS" get deploy,pod -o wide || true
+
+echo "=== Describe backend ==="
+kubectl --server="${API_SERVER}" --certificate-authority="${CA_FILE}" --token="${SA_TOKEN}" \
+  -n "$KNS" describe deploy backend || true
+
+echo "=== Describe frontend ==="
+kubectl --server="${API_SERVER}" --certificate-authority="${CA_FILE}" --token="${SA_TOKEN}" \
+  -n "$KNS" describe deploy frontend || true
+'''
       }
     }
   }

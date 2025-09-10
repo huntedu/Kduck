@@ -9,13 +9,6 @@ async function main() {
 
   const contractAddress = await moment.getAddress();
   console.log(`Moment contract deployed to: ${contractAddress}`);
-
-  exec(`npx hardhat verify --network amoy ${contractAddress}`, (error, stdout, stderr) => {
-    if (error) {
-      console.error(`Error during verification: ${error.message}`);
-      return;
-    }
-  });
 }
 
 main().catch((error) => {
