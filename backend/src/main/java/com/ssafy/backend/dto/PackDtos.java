@@ -7,6 +7,7 @@ public class PackDtos {
     private PackDtos(){}
     public record CreatePackRequest(
             Integer price,
+            String name,
             Integer slots,
             String description,
             String coverImageUrl,
@@ -25,6 +26,7 @@ public class PackDtos {
 
     public record PackResponse(
             Integer packId,
+            String name,
             Integer price,
             Integer slots,
             String description,
@@ -42,6 +44,20 @@ public class PackDtos {
                 Integer quantity,
                 Integer currentQuantity,
                 Integer probability
+        ) {}
+    }
+
+    public record PackListResponse(List<Item> packs) {
+        public record Item(
+                Integer packId,
+                String name,
+                String providerName,
+                Integer price,
+                Timestamp startsAt,
+                Timestamp endsAt,
+                Integer remainingSlots,
+                Integer totalSlots,
+                String coverImageUrl
         ) {}
     }
 }

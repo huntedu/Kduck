@@ -19,6 +19,9 @@ public class Pack extends BaseTimeEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    @Column(name="name")
+    private String name;
+
     @Column(name="price", nullable=false, precision = 38, scale = 18)
     private Integer price;
 

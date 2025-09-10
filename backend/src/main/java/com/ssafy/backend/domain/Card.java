@@ -30,6 +30,9 @@ public class Card extends BaseTimeEntity {
     @Column(name="quantity")
     private Integer quantity;
 
+    @Column(name="current_quantity")
+    private Integer currentQuantity;
+
     @Column(name="cover_image_url", columnDefinition = "text")
     private String coverImageUrl;
 

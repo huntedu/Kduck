@@ -11,6 +11,8 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.ArrayList;
 
 @Service
@@ -26,6 +28,7 @@ public class PackService {
         if (req.providerId() == null) throw new IllegalArgumentException("providerId required");
 
         Pack pack = Pack.builder()
+                .name(req.name())
                 .price(req.price())
                 .slots(req.slots())
                 .description(req.description())
@@ -71,6 +74,7 @@ public class PackService {
 
         return new PackDtos.PackResponse(
                 saved.getId(),
+                saved.getName(),
                 saved.getPrice(),
                 saved.getSlots(),
                 saved.getDescription(),
@@ -82,5 +86,30 @@ public class PackService {
                 saved.getCreatedAt(),
                 compDto
         );
+    }
+
+    @Transactional
+    public PackDtos.PackListResponse getPacks(String status, Integer limit) {
+        String s = (status == null || status.isBlank()) ? "public" : status.toLowerCase();
+        int l = (limit == null || limit <= 0 || limit > 100) ? 10 : limit;
+
+        Timestamp now = Timestamp.from(Instant.now());
+
+        var rows = packRepository.findPacksByStatus(s, now, l);
+        var items = rows.stream().map(r ->
+                new PackDtos.PackListResponse.Item(
+                        r.getPackId(),
+                        r.getPackName(),
+                        r.getProviderName(),
+                        r.getPrice(),
+                        r.getStartsAt(),
+                        r.getEndsAt(),
+                        r.getRemainingSlots(),
+                        r.getTotalSlots(),
+                        r.getCoverImageUrl()
+                )
+        ).toList();
+
+        return new PackDtos.PackListResponse(items);
     }
 }

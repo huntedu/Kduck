@@ -20,6 +20,7 @@ public class CardService {
                 .authorId(req.authorId())
                 .price(req.price())
                 .quantity(req.quantity())
+                .currentQuantity(req.quantity())
                 .coverImageUrl(req.coverImageUrl())
                 .build();
 
@@ -33,6 +34,7 @@ public class CardService {
                 saved.getAuthorId(),
                 saved.getPrice(),
                 saved.getQuantity(),
+                saved.getCurrentQuantity(),
                 saved.getCoverImageUrl(),
                 saved.getCreatedAt()
         );

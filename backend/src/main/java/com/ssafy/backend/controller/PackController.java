@@ -4,10 +4,7 @@ import com.ssafy.backend.dto.PackDtos;
 import com.ssafy.backend.service.PackService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/pack")
@@ -19,5 +16,11 @@ public class PackController {
     public ResponseEntity<?> create(@RequestBody PackDtos.CreatePackRequest request){
         PackDtos.PackResponse response = packService.create(request);
         return  ResponseEntity.ok(response);
+    }
+
+    @GetMapping
+    public ResponseEntity<?> getPacks(@RequestParam(required = false) String status,
+                                      @RequestParam(required = false) Integer limit){
+        return ResponseEntity.ok(packService.getPacks(status, limit));
     }
 }

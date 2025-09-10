@@ -23,6 +23,7 @@ public final class CardDtos {
             Integer authorId,
             Integer price,
             Integer quantity,
+            Integer currentQuantity,
             String coverImageUrl,
             Timestamp createdAt
     ) {}
