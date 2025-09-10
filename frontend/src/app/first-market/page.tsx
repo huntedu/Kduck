@@ -2,6 +2,10 @@
 import RevealSection from "@/components/templates/RevealSection"
 import PackMarketFilterBar from "@/components/organisms/PackMarketFilterBar"
 import PackGrid from "@/components/organisms/PackGrid"
+import PackPurchaseDialog from "@/components/organisms/PackPurchaseDialog";
+import PackPurchaseConfirm from "@/components/organisms/PackPurchaseConfirm";
+import PackPurchaseOpen from "@/components/organisms/PackPurchaseOpen";
+
 
 export const metadata = { title: "1차 팩 마켓" };
 
@@ -13,6 +17,11 @@ export default function Page() {
         <PackMarketFilterBar />
         <PackGrid />
       </section>
+
+      {/* 구매 모달: 전역 한 번만 렌더 */}
+      <PackPurchaseDialog />
+      <PackPurchaseConfirm />
+      <PackPurchaseOpen />      
     </div>
   )
 }

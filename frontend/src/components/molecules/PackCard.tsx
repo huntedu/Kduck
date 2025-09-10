@@ -7,6 +7,7 @@ import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import type { Pack } from '@/types/packMarket';
 import { cn } from '@/lib/utils';
+import { usePurchase } from '@/store/purchase';
 
 
 export default function PackCard({ pack }: { pack: Pack }) {
@@ -16,11 +17,11 @@ export default function PackCard({ pack }: { pack: Pack }) {
   const pct = Math.round((remaining / slots) * 100);
   const soldOut = pack.status === 'SOLDOUT';
   const onSale = pack.status === 'ONSALE';
+  const { openWith } = usePurchase();
 
   const onBuy = () => {
-    const authed = document.cookie.split('; ').some(v => v.startsWith('session='));
-    if (!authed) { window.location.href = '/login?next=/first-market'; return; }
-    // TODO: 구매 Dialog 오픈
+    // 항상 로그인된 것으로 가정 → 바로 구매 모달
+    openWith(pack);
   };
 
   return (
