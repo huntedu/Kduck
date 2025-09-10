@@ -4,11 +4,12 @@ import java.sql.Timestamp;
 import java.util.List;
 
 public class PackDtos {
-    private PackDtos(){}
+    private PackDtos() {
+    }
+
     public record CreatePackRequest(
             Integer price,
             String name,
-            Integer slots,
             String description,
             String coverImageUrl,
             Timestamp startsAt,
@@ -21,7 +22,8 @@ public class PackDtos {
                 Integer cardId,
                 Integer quantity,
                 Integer probability
-        ) {}
+        ) {
+        }
     }
 
     public record PackResponse(
@@ -44,7 +46,8 @@ public class PackDtos {
                 Integer quantity,
                 Integer currentQuantity,
                 Integer probability
-        ) {}
+        ) {
+        }
     }
 
     public record PackListResponse(List<Item> packs) {
@@ -58,6 +61,50 @@ public class PackDtos {
                 Integer remainingSlots,
                 Integer totalSlots,
                 String coverImageUrl
-        ) {}
+        ) {
+        }
+    }
+
+    public record PackDetailResponse(
+            PackHeader pack,
+            List<CompositionItem> composition,
+            Orders orders
+    ) {
+        public record PackHeader(
+                Integer packId,
+                String name,
+                String description,
+                String providerName,
+                Integer purchaseLimit,
+                Integer price,
+                Timestamp startsAt,
+                Timestamp endsAt,
+                Integer remainingSlots,
+                Integer totalSlots,
+                String coverImageUrl
+        ) {
+        }
+
+        public record CompositionItem(
+                Integer cardId,
+                String cardTitle,
+                String artistName,
+                String cardCoverImageUrl,
+                Integer quantity,
+                Integer currentQuantity
+        ) {
+        }
+
+        public record Orders(List<OrderItem> items) {
+            public record OrderItem(
+                    Integer orderId,
+                    Integer buyerId,
+                    String buyerName,
+                    String buyerProfileImageUrl,
+                    String nftSerialNumber,
+                    Timestamp purchasedAt
+            ) {
+            }
+        }
     }
 }

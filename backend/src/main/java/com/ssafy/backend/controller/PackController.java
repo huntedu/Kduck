@@ -23,4 +23,9 @@ public class PackController {
                                       @RequestParam(required = false) Integer limit){
         return ResponseEntity.ok(packService.getPacks(status, limit));
     }
+
+    @GetMapping("/{packId}")
+    public ResponseEntity<?> getPackDetail(@PathVariable("packId") Integer packId){
+        return ResponseEntity.ok(packService.getPackDetail(packId));
+    }
 }

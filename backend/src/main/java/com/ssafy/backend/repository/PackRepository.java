@@ -8,9 +8,12 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.Timestamp;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface PackRepository extends JpaRepository<Pack,Integer> {
+
+
 
     interface PackListProjection {
         Integer getPackId();
@@ -55,4 +58,64 @@ public interface PackRepository extends JpaRepository<Pack,Integer> {
             @Param("now") Timestamp now,
             @Param("limit") int limit
     );
+
+    interface PackHeaderProjection {
+        Integer getPackId();
+        String  getName();
+        String  getDescription();
+        String  getProviderName();
+        Integer getPurchaseLimit();
+        Integer getPrice();
+        java.sql.Timestamp getStartsAt();
+        java.sql.Timestamp getEndsAt();
+        Integer getRemainingSlots();
+        Integer getTotalSlots();
+        String  getCoverImageUrl();
+    }
+
+    interface CompositionProjection {
+        Integer getCardId();
+        String  getCardTitle();
+        String  getArtistName();
+        String  getCardCoverImageUrl();
+        Integer getQuantity();
+        Integer getCurrentQuantity();
+    }
+
+    @Query(value = """
+    SELECT
+      p.id                                  AS packId,
+      p.description                         AS name,        
+      p.description                         AS description,
+      prov.name                             AS providerName,
+      p.per_wallet_limit                    AS purchaseLimit,
+      p.price                               AS price,
+      p.starts_at                           AS startsAt,
+      p.ends_at                             AS endsAt,
+      COALESCE(SUM(COALESCE(pc.current_quantiity, pc.quantity)), p.slots) AS remainingSlots,
+      p.slots                               AS totalSlots,
+      p.cover_image_url                     AS coverImageUrl
+    FROM packs p
+    LEFT JOIN users prov ON prov.id = p.provider_id
+    LEFT JOIN pack_composition pc ON pc.pack_id = p.id
+    WHERE p.id = :packId
+    GROUP BY p.id, p.description, prov.name, p.per_wallet_limit, p.price, p.starts_at, p.ends_at, p.slots, p.cover_image_url
+    """, nativeQuery = true)
+    Optional<PackHeaderProjection> findPackHeader(@Param("packId") Integer packId);
+
+    @Query(value = """
+    SELECT
+      c.id                AS cardId,
+      c.title             AS cardTitle,
+      COALESCE(c.author_name, au.name) AS artistName,
+      c.cover_image_url   AS cardCoverImageUrl,
+      pc.quantity         AS quantity,
+      pc.current_quantiity AS currentQuantity
+    FROM pack_composition pc
+    JOIN cards c      ON c.id = pc.card_id
+    LEFT JOIN users au ON au.id = c.author_id
+    WHERE pc.pack_id = :packId
+    ORDER BY c.id
+    """, nativeQuery = true)
+    List<CompositionProjection> findComposition(@Param("packId") Integer packId);
 }

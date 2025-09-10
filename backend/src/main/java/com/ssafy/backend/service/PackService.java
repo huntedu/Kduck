@@ -24,13 +24,30 @@ public class PackService {
     @Transactional
     public PackDtos.PackResponse create(PackDtos.CreatePackRequest req) {
         if (req.price() == null) throw new IllegalArgumentException("price required");
-        if (req.slots() == null) throw new IllegalArgumentException("slots required");
         if (req.providerId() == null) throw new IllegalArgumentException("providerId required");
+        if (req.name() == null || req.name().isBlank()) throw new IllegalArgumentException("name required");
+
+        var compReqList = req.composition();
+        if (compReqList == null || compReqList.isEmpty()) {
+            throw new IllegalArgumentException("composition required");
+        }
+
+        int totalSlots = 0;
+        for (var it : compReqList) {
+            if (it.cardId() == null) throw new IllegalArgumentException("composition.cardId required");
+            if (it.quantity() == null) throw new IllegalArgumentException("composition.quantity required");
+            if (it.quantity() <= 0) throw new IllegalArgumentException("composition.quantity must be > 0");
+            totalSlots += it.quantity();
+        }
+
+        if (req.perWalletLimit() != null && req.perWalletLimit() > totalSlots) {
+            throw new IllegalArgumentException("perWalletLimit cannot exceed total slots");
+        }
 
         Pack pack = Pack.builder()
                 .name(req.name())
                 .price(req.price())
-                .slots(req.slots())
+                .slots(totalSlots)
                 .description(req.description())
                 .coverImageUrl(req.coverImageUrl())
                 .startsAt(req.startsAt())
@@ -39,24 +56,19 @@ public class PackService {
                 .providerId(req.providerId())
                 .build();
 
-        var items = new ArrayList<PackComposition>();
-        if (req.composition() != null) {
-            for (var it : req.composition()) {
-                if (it.cardId() == null) throw new IllegalArgumentException("composition.cardId required");
-                if (it.quantity() == null) throw new IllegalArgumentException("composition.quantity required");
+        var items = new java.util.ArrayList<PackComposition>(compReqList.size());
+        for (var it : compReqList) {
+            Card card = cardRepository.findById(it.cardId())
+                    .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Card not found: " + it.cardId()));
 
-                Card card = cardRepository.findById(it.cardId())
-                        .orElseThrow(() -> new EntityNotFoundException("Card not found: " + it.cardId()));
-
-                var pc = PackComposition.builder()
-                        .pack(pack)
-                        .card(card)
-                        .quantity(it.quantity())
-                        .currentQuantity(it.quantity())
-                        .probability(it.probability())
-                        .build();
-                items.add(pc);
-            }
+            var pc = PackComposition.builder()
+                    .pack(pack)
+                    .card(card)
+                    .quantity(it.quantity())
+                    .currentQuantity(it.quantity())
+                    .probability(it.probability())
+                    .build();
+            items.add(pc);
         }
         pack.getCompositionItems().addAll(items);
 
@@ -111,5 +123,38 @@ public class PackService {
         ).toList();
 
         return new PackDtos.PackListResponse(items);
+    }
+    @Transactional
+    public PackDtos.PackDetailResponse getPackDetail(Integer packId) {
+        var h = packRepository.findPackHeader(packId)
+                .orElseThrow(() -> new EntityNotFoundException("Pack not found: " + packId));
+
+        var comp = packRepository.findComposition(packId).stream()
+                .map(r -> new PackDtos.PackDetailResponse.CompositionItem(
+                        r.getCardId(),
+                        r.getCardTitle(),
+                        r.getArtistName(),
+                        r.getCardCoverImageUrl(),
+                        r.getQuantity(),
+                        r.getCurrentQuantity()
+                )).toList();
+
+        return new PackDtos.PackDetailResponse(
+                new PackDtos.PackDetailResponse.PackHeader(
+                        h.getPackId(),
+                        h.getName(),
+                        h.getDescription(),
+                        h.getProviderName(),
+                        h.getPurchaseLimit(),
+                        h.getPrice(),
+                        h.getStartsAt(),
+                        h.getEndsAt(),
+                        h.getRemainingSlots(),
+                        h.getTotalSlots(),
+                        h.getCoverImageUrl()
+                ),
+                comp,
+                new PackDtos.PackDetailResponse.Orders(java.util.List.of())
+        );
     }
 }
