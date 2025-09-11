@@ -7,10 +7,10 @@ export function RankingHeading({ as = "h1", className, ...props }: TitleProps) {
   return (
     <Tag
       className={cn(
-        as === "h1" && "text-5xl font-bold text-gray-900",
-        as === "h2" && "text-3xl font-semibold text-gray-900",
-        as === "h3" && "text-xl font-semibold text-gray-900",
-        "mb-3",
+        as === "h1" && "text-6xl md:text-7xl font-extrabold leading-tight tracking-tight",
+        as === "h2" && "text-4xl md:text-5xl font-bold",
+        as === "h3" && "text-2xl md:text-3xl font-semibold",
+        "mb-3 inline-block", // <-- gradient clip 안정화
         className
       )}
       {...props}

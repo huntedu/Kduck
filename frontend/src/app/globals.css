@@ -79,9 +79,9 @@
   --sidebar-ring: oklch(0.704 0.04 256.788);
   
   /* KDuck hologram */
-  --holo-from: rgb(184, 51, 243); /* magenta */
-  --holo-mid:  rgb(94, 0, 255); /* purple  */
-  --holo-to:   rgb(0, 177, 255); /* blue    */
+  --holo-from: rgb(184, 51, 243); 
+  --holo-mid:  rgb(94, 0, 255); 
+  --holo-to:   rgb(0, 177, 255); 
   --edge-white: oklch(0.98 0 0);
   --star-fill:  oklch(0.88 0.09 240);
 
@@ -180,6 +180,7 @@
     position:relative; color:#fff; background:var(--grad-holo-fill);
     box-shadow:0 10px 24px -10px color-mix(in oklab,var(--holo-mid) 45%, transparent);
     border-radius: var(--btn-radius, .75rem);
+    overflow:hidden; 
   }
 .btn::before,
 .btn::after{
@@ -196,7 +197,8 @@
 
   /* 리빌(비활성): 유리 아웃라인 */
   .btn-outline-glass{
-    position:relative; background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+    position:relative; 
+    background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
     color:oklch(0.55 0.02 250); backdrop-filter:blur(var(--glass-blur)); -webkit-backdrop-filter:blur(var(--glass-blur));
     border-radius: var(--btn-radius, .75rem);
   }
@@ -286,5 +288,18 @@
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+  }
+  /* TabsTrigger 활성 오버라이드 (컴포넌트 수정 불가 대응) */
+  [data-slot="tabs-trigger"][data-state="active"]{
+    background: var(--grad-holo-fill) !important; /* CTA와 동일 채움 */
+    color: #fff !important;
+    box-shadow: 0 12px 24px -14px color-mix(in oklab,var(--holo-mid) 45%, transparent);
+  }
+  /* 활성일 땐 아웃라인 가리기 (btn-outline-glass의 ::before) */
+  [data-slot="tabs-trigger"].btn-outline-glass[data-state="active"]::before{ opacity: 0; }
+
+  /* 비활성 기본 배경 회색 톤 제거(투명) – 원하면 유지해도 됨 */
+  [data-slot="tabs-trigger"].btn-outline-glass{
+    background: transparent;
   }
 }
