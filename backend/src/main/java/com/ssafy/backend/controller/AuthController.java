@@ -29,7 +29,7 @@ public class AuthController {
     @ResponseStatus(HttpStatus.FOUND)
     public ResponseEntity<?> loginGoogle(jakarta.servlet.http.HttpServletRequest req) {
         return ResponseEntity.status(HttpStatus.FOUND)
-                .header(HttpHeaders.LOCATION, req.getContextPath() + "/oauth2/authorization/google")
+                .header(HttpHeaders.LOCATION,  "/api/oauth2/authorization/google")
                 .build();
     }
 
@@ -38,7 +38,7 @@ public class AuthController {
     @ResponseStatus(HttpStatus.FOUND)
     public ResponseEntity<?> loginKakao(jakarta.servlet.http.HttpServletRequest req) {
         return ResponseEntity.status(HttpStatus.FOUND)
-                .header(HttpHeaders.LOCATION, req.getContextPath() +"/oauth2/authorization/kakao")
+                .header(HttpHeaders.LOCATION, "/api/oauth2/authorization/kakao")
                 .build();
     }
 
