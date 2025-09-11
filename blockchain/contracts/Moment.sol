@@ -7,16 +7,18 @@ import "@openzeppelin/contracts/token/ERC721/extensions/ERC721URIStorage.sol";
 
 contract Moment is ERC721, Ownable, ERC721URIStorage {
     uint256 private _nextTokenId;
-
+    mapping(uint256 => bytes32) public tokenHash;
+    
     constructor()
         ERC721("Moment", "MMT")
         Ownable(msg.sender)
     {}
 
-    function mint(address to, string memory uri) public onlyOwner {
+    function mint(address to, string memory uri, bytes32 metaHash) public onlyOwner {
         uint256 tokenId = _nextTokenId++;
         _safeMint(to, tokenId);
         _setTokenURI(tokenId, uri);
+        tokenHash[tokenId] = metaHash;
     }
 
     function tokenURI(uint256 tokenId)

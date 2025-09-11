@@ -1,6 +1,8 @@
 # NFT 실습
 ## 배포
 ### 환경세팅
+node.js 설치하고 console 창에서 진행
+
 ```bash
 npm init -y
 npm install
@@ -17,8 +19,8 @@ npx hardhat --init
 
 .env 파일 추가
 ```env
-AMOY_RPC_URL = "https://rpc-amoy.polygon.technology"
-PRIVATE_KEY = {YOUR_WALLET_PRIVATE_KEY}
+AMOY_PRIVATE_KEY = {TEST_WALLET_PRIVATE_KEY}
+MAIN_PRIVATE_KEY = {MAIN_WALLET_PRIVATE_KEY}
 ETHERSCAN_API_KEY = {YOUR_ETHERSCAN_API_KEY}
 ```
 
