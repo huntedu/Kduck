@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import org.web3j.abi.FunctionEncoder;
 import org.web3j.abi.datatypes.Address;
 import org.web3j.abi.datatypes.Utf8String;
+import org.web3j.abi.datatypes.generated.Bytes32;
 import org.web3j.crypto.Credentials;
 import org.web3j.crypto.Hash;
 import org.web3j.crypto.RawTransaction;
@@ -66,10 +67,11 @@ public class Minting {
     /** 단일 민팅 */
     @PostMapping
     public Map<String, Object> mintOne(@RequestParam(name="to") String to,
-                                       @RequestParam(name="uri") String uri) throws Exception {
+                                       @RequestParam(name="uri") String uri,
+                                       @RequestParam(name="metahash") String metahash) throws Exception {
         String data = FunctionEncoder.encode(new org.web3j.abi.datatypes.Function(
                 "mint",
-                List.of(new Address(to), new Utf8String(uri)),
+                List.of(new Address(to), new Utf8String(uri), new Bytes32(Numeric.hexStringToByteArray(metahash))),
                 List.of()
         ));
 
@@ -80,10 +82,10 @@ public class Minting {
         String txHash = sent.getTransactionHash();
         TransactionReceipt r = receipt.waitForTransactionReceipt(txHash);
         String tokenId = extractTokenIdFromReceipt(r).orElse("unknown");
-        return Map.of("ok", true, "txHash", txHash, "tokenId", tokenId, "to", to, "uri", uri);
+        return Map.of("ok", true, "txHash", txHash, "tokenId", tokenId, "to", to, "tokenUri", uri, "tokenHash", metahash);
     }
 
-    /** 배치 민팅 */
+    /* 배치 민팅 
     @PostMapping("/batch")
     public Map<String, Object> mintBatch(@RequestParam String to, @RequestBody List<String> uris) throws Exception {
         List<Map<String, Object>> results = new ArrayList<>();
@@ -92,7 +94,7 @@ public class Minting {
             TimeUnit.MILLISECONDS.sleep(300); // RPC rate limit 완화
         }
         return Map.of("count", results.size(), "results", results);
-    }
+    } */
 
     /** 전송 (safeTransferFrom) */
     @PostMapping("/transfer")
