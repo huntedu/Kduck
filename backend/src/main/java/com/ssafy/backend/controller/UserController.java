@@ -18,6 +18,12 @@ public class UserController {
     private final UserService userService;
     private final WalletGenerator walletGenerator;
 
+    @GetMapping
+    @Operation(summary = "전체 유저 조회")
+    public ResponseEntity<?> getUsers(){
+        return ResponseEntity.ok(userService.getAllUsers());
+    }
+
     @GetMapping("/{userId}")
     @Operation(summary = "유저 상세 정보")
     public ResponseEntity<?> getUserDetail(@PathVariable Integer userId) {
@@ -65,4 +71,13 @@ public class UserController {
     ) throws Exception {
         return ResponseEntity.ok(userService.updateProfileImage(userId, file));
     }
+
+    @PatchMapping("/{userId}/role-provider")
+    @Operation(summary = "유저 ROLE 변경 (→ PROVIDER)")
+    public ResponseEntity<UserDtos.UserResponse> changeRole(
+            @PathVariable Integer userId
+    ) {
+        return ResponseEntity.ok(userService.changeRole(userId));
+    }
+
 }
