@@ -16,6 +16,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -151,5 +153,38 @@ public class UserService {
 
         userRepository.save(updated);
         return toResponse(updated);
+    }
+
+    public List<UserDtos.UserResponse> getAllUsers() {
+        List<User> users = userRepository.findAll();
+
+        List<UserDtos.UserResponse> userDtos = new ArrayList<>();
+
+        users.forEach(user -> userDtos.add(new UserDtos.UserResponse(
+                user.getId(),
+                user.getName(),
+                user.getEmail(),
+                user.getRole() != null ? user.getRole().name() : null,
+                s3UrlService.presignedGet(user.getProfileImageBucket(), user.getProfileImageKey(), Duration.ofMinutes(30)),
+                user.getProvider() != null ? user.getProvider().name() : null,
+                user.getWalletAddress()
+                )));
+        return userDtos;
+    }
+
+    public UserDtos.UserResponse changeRole(Integer userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
+
+
+        if (user.getRole() == Role.PROVIDER) {
+            return toResponse(user);
+        }
+
+        User updated = userRepository.save(
+                user.toBuilder().role(Role.PROVIDER).build()
+        );
+        return toResponse(updated);
+
     }
 }

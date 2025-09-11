@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -61,4 +63,32 @@ public class CardService {
                 saved.getCreatedAt()
         );
     }
+
+    public List<CardDtos.CardResponse> getCards() {
+        List<Card> cards = cardRepository.findAll();
+        List<CardDtos.CardResponse> cardDtos = new ArrayList<>();
+
+
+        cards.forEach(card -> {
+            String presigned = s3Url.presignedGet(card.getCoverImageBucket(), card.getCoverImageKey(), Duration.ofMinutes(30));
+            String video_presigned = s3Url.presignedGet(card.getVideoBucket(), card.getVideoKey(), Duration.ofMinutes(30));
+
+            cardDtos.add(new CardDtos.CardResponse(
+                    card.getId(),
+                    card.getTitle(),
+                    card.getDescription(),
+                    card.getAuthorName(),
+                    card.getAuthorId(),
+                    card.getPrice(),
+                    card.getQuantity(),
+                    card.getCurrentQuantity(),
+                    presigned,
+                    video_presigned,
+                    card.getCreatedAt()
+            ));
+        });
+
+        return cardDtos;
+    }
+
 }

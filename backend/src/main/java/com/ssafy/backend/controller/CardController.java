@@ -23,4 +23,9 @@ public class CardController {
         var response = cardService.create(request, coverImage, video);
         return ResponseEntity.ok(response);
     }
+
+    @GetMapping
+    public ResponseEntity<?> getCards(){
+        return ResponseEntity.ok(cardService.getCards());
+    }
 }
