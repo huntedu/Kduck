@@ -53,7 +53,7 @@
             String coverBucket = null;
             String coverKey = null;
             if (coverImage != null && !coverImage.isEmpty()) {
-                var ref = s3Storage.uploadProfileImage(coverImage); // soboro-profile
+                var ref = s3Storage.uploadProfileImage(coverImage);
                 coverBucket = ref.bucket();
                 coverKey = ref.key();
             }
@@ -92,7 +92,6 @@
                             pc.getId(), pc.getCard().getId(), pc.getQuantity(), pc.getCurrentQuantity(), pc.getProbability()
                     )).toList();
 
-            // ★ 프리사인드 URL 생성(예: 10분)
             String presigned = s3Url.presignedGet(saved.getCoverImageBucket(), saved.getCoverImageKey(), Duration.ofMinutes(30));
 
             return new PackDtos.PackResponse(

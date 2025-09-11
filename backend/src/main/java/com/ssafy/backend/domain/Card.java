@@ -45,6 +45,9 @@ public class Card extends BaseTimeEntity {
     @Column(name="video_key", columnDefinition = "text")
     private String videoKey;
 
+    @Column(name="video_sha256", length = 64)
+    private String videoSha256;
+
     @Column(name="author_id", nullable=false)
     private Integer authorId;
 }

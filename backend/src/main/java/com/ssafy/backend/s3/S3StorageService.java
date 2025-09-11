@@ -27,6 +27,7 @@ public class S3StorageService {
     private String mediaBucket;
 
     public record S3Ref(String bucket, String key) {}
+    public record VideoUploadResult(S3Ref ref, String sha256) {}
 
     public S3Ref uploadProfileImage(MultipartFile file) throws IOException {
         if (file == null || file.isEmpty()) throw new IllegalArgumentException("빈 이미지 파일");
@@ -43,19 +44,39 @@ public class S3StorageService {
         return new S3Ref(profileBucket, key);
     }
 
-    public S3Ref uploadCardVideo(MultipartFile file) throws IOException {
+    public VideoUploadResult uploadCardVideo(MultipartFile file) throws IOException {
         if (file == null || file.isEmpty()) throw new IllegalArgumentException("빈 동영상 파일");
         if (file.getContentType() == null || !file.getContentType().startsWith("video/")) {
             throw new IllegalArgumentException("동영상 파일만 허용");
         }
+
+        String sha256 = sha256Hex(file);
+
         String key = buildKey("media", file.getOriginalFilename());
+
         PutObjectRequest put = PutObjectRequest.builder()
                 .bucket(mediaBucket)
                 .key(key)
                 .contentType(file.getContentType())
+                .metadata(java.util.Map.of("sha256", sha256))
                 .build();
         s3.putObject(put, RequestBody.fromInputStream(file.getInputStream(), file.getSize()));
-        return new S3Ref(mediaBucket, key);
+
+        return new VideoUploadResult(new S3Ref(mediaBucket, key), sha256);
+    }
+
+    private static String sha256Hex(MultipartFile file) throws IOException {
+        try (var in = new java.security.DigestInputStream(
+                file.getInputStream(), java.security.MessageDigest.getInstance("SHA-256"))) {
+            byte[] buf = new byte[8192];
+            while (in.read(buf) != -1) { /* drain */ }
+            byte[] digest = in.getMessageDigest().digest();
+            StringBuilder sb = new StringBuilder(digest.length * 2);
+            for (byte b : digest) sb.append(String.format("%02x", b));
+            return sb.toString();
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 not available", e);
+        }
     }
 
     private String buildKey(String prefix, String original) {

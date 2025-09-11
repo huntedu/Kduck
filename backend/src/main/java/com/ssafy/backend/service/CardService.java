@@ -21,7 +21,7 @@ public class CardService {
                 ? s3Storage.uploadProfileImage(coverImage)
                 : null;
 
-        var videoRef = (video != null && !video.isEmpty())
+        var videoUp = (video != null && !video.isEmpty())
                 ? s3Storage.uploadCardVideo(video)
                 : null;
 
@@ -35,8 +35,9 @@ public class CardService {
                 .currentQuantity(meta.quantity())
                 .coverImageBucket(imageRef != null ? imageRef.bucket() : null)
                 .coverImageKey(imageRef != null ? imageRef.key() : null)
-                .videoBucket(videoRef != null ? videoRef.bucket() : null)
-                .videoKey(videoRef != null ? videoRef.key() : null)
+                .videoBucket(videoUp != null ? videoUp.ref().bucket() : null)
+                .videoKey(videoUp != null ? videoUp.ref().key() : null)
+                .videoSha256(videoUp != null ? videoUp.sha256() : null)
                 .build();
 
         Card saved = cardRepository.save(card);
