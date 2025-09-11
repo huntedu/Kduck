@@ -27,18 +27,18 @@ public class AuthController {
     @Operation(summary = "구글 로그인 시작")
     @GetMapping("/login/google")
     @ResponseStatus(HttpStatus.FOUND)
-    public ResponseEntity<?> loginGoogle(@RequestHeader HttpHeaders headers) {
+    public ResponseEntity<?> loginGoogle(jakarta.servlet.http.HttpServletRequest req) {
         return ResponseEntity.status(HttpStatus.FOUND)
-                .header(HttpHeaders.LOCATION, "/oauth2/authorization/google")
+                .header(HttpHeaders.LOCATION, req.getContextPath() + "/oauth2/authorization/google")
                 .build();
     }
 
     @Operation(summary = "카카오 로그인 시작")
     @GetMapping("/login/kakao")
     @ResponseStatus(HttpStatus.FOUND)
-    public ResponseEntity<?> loginKakao(@RequestHeader HttpHeaders headers) {
+    public ResponseEntity<?> loginKakao(jakarta.servlet.http.HttpServletRequest req) {
         return ResponseEntity.status(HttpStatus.FOUND)
-                .header(HttpHeaders.LOCATION, "/oauth2/authorization/kakao")
+                .header(HttpHeaders.LOCATION, req.getContextPath() +"/oauth2/authorization/kakao")
                 .build();
     }
 
