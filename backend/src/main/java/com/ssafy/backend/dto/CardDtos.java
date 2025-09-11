@@ -23,6 +23,8 @@ public final class CardDtos {
             Integer price,
             Integer quantity,
             Integer currentQuantity,
+            String coverImageUrl,
+            String videoUrl,
             Timestamp createdAt
     ) {}
 

@@ -4,6 +4,7 @@
     import com.ssafy.backend.domain.Pack;
     import com.ssafy.backend.domain.PackComposition;
     import com.ssafy.backend.dto.PackDtos;
+    import com.ssafy.backend.enums.PackStatus;
     import com.ssafy.backend.repository.CardRepository;
     import com.ssafy.backend.repository.PackRepository;
     import com.ssafy.backend.s3.S3StorageService;
@@ -94,13 +95,16 @@
 
             String presigned = s3Url.presignedGet(saved.getCoverImageBucket(), saved.getCoverImageKey(), Duration.ofMinutes(30));
 
+            var status = deriveStatus(saved.getStartsAt(), saved.getEndsAt(), saved.getSlots());
+
             return new PackDtos.PackResponse(
                     saved.getId(),
                     saved.getName(),
                     saved.getPrice(),
                     saved.getSlots(),
                     saved.getDescription(),
-                    new PackDtos.ImageRef(saved.getCoverImageBucket(), saved.getCoverImageKey(), presigned),
+                    presigned,
+                    status,
                     saved.getStartsAt(),
                     saved.getEndsAt(),
                     saved.getPerWalletLimit(),
@@ -129,7 +133,8 @@
                         r.getEndsAt(),
                         r.getRemainingSlots(),
                         r.getTotalSlots(),
-                        new PackDtos.ImageRef(r.getCoverImageBucket(), r.getCoverImageKey(), signed)
+                        signed,
+                        PackStatus.valueOf(r.getStatus())
                 );
             }).toList();
 
@@ -138,7 +143,8 @@
 
         @Transactional
         public PackDtos.PackDetailResponse getPackDetail(Integer packId) {
-            var h = packRepository.findPackHeader(packId)
+            Timestamp now = Timestamp.from(Instant.now());
+            var h = packRepository.findPackHeader(packId, now)
                     .orElseThrow(() -> new EntityNotFoundException("Pack not found: " + packId));
 
             var comp = packRepository.findComposition(packId).stream()
@@ -161,9 +167,18 @@
                     h.getPackId(), h.getName(), h.getDescription(), h.getProviderName(),
                     h.getPurchaseLimit(), h.getPrice(), h.getStartsAt(), h.getEndsAt(),
                     h.getRemainingSlots(), h.getTotalSlots(),
-                    new PackDtos.ImageRef(h.getCoverImageBucket(), h.getCoverImageKey(), signed)
+                    signed,
+                    PackStatus.valueOf(h.getStatus())
             );
 
             return new PackDtos.PackDetailResponse(header, comp, new PackDtos.PackDetailResponse.Orders(java.util.List.of()));
+        }
+
+        private PackStatus deriveStatus(Timestamp startsAt, Timestamp endsAt, int remainingSlots) {
+            Instant now = Instant.now();
+            if (startsAt != null && startsAt.toInstant().isAfter(now)) return PackStatus.UPCOMING;
+            if (endsAt != null && !endsAt.toInstant().isAfter(now))   return PackStatus.ENDED;
+            if (remainingSlots <= 0)                                   return PackStatus.SOLD_OUT;
+            return PackStatus.PUBLIC;
         }
     }
