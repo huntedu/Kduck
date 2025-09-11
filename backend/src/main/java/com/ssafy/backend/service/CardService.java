@@ -4,15 +4,19 @@ import com.ssafy.backend.domain.Card;
 import com.ssafy.backend.dto.CardDtos;
 import com.ssafy.backend.repository.CardRepository;
 import com.ssafy.backend.s3.S3StorageService;
+import com.ssafy.backend.s3.S3UrlService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.time.Duration;
 
 @Service
 @RequiredArgsConstructor
 public class CardService {
     private final CardRepository cardRepository;
     private final S3StorageService s3Storage;
+    private final S3UrlService s3Url;
     public CardDtos.CardResponse create(CardDtos.CreateCardRequest meta,
                                         MultipartFile coverImage,
                                         MultipartFile video) throws Exception {
@@ -41,7 +45,8 @@ public class CardService {
                 .build();
 
         Card saved = cardRepository.save(card);
-
+        String presigned = s3Url.presignedGet(saved.getCoverImageBucket(), saved.getCoverImageKey(), Duration.ofMinutes(30));
+        String video_presigned = s3Url.presignedGet(saved.getVideoBucket(), saved.getVideoKey(), Duration.ofMinutes(30));
         return new CardDtos.CardResponse(
                 saved.getId(),
                 saved.getTitle(),
@@ -51,6 +56,8 @@ public class CardService {
                 saved.getPrice(),
                 saved.getQuantity(),
                 saved.getCurrentQuantity(),
+                presigned,
+                video_presigned,
                 saved.getCreatedAt()
         );
     }

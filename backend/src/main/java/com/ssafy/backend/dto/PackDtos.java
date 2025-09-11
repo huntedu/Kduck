@@ -1,5 +1,7 @@
 package com.ssafy.backend.dto;
 
+import com.ssafy.backend.enums.PackStatus;
+
 import java.sql.Timestamp;
 import java.util.List;
 
@@ -23,7 +25,8 @@ public class PackDtos {
 
     public record PackResponse(
             Integer packId, String name, Integer price, Integer slots, String description,
-            ImageRef coverImage,
+            String coverImageUrl,
+            PackStatus status,
             Timestamp startsAt, Timestamp endsAt, Integer perWalletLimit, Integer providerId,
             Timestamp createdAt, List<PackCompositionItem> composition
     ) {
@@ -34,7 +37,7 @@ public class PackDtos {
         public record Item(
                 Integer packId, String name, String providerName, Integer price,
                 Timestamp startsAt, Timestamp endsAt, Integer remainingSlots, Integer totalSlots,
-                ImageRef coverImage
+                String coverImageUrl, PackStatus status
         ) {}
     }
 
@@ -43,7 +46,7 @@ public class PackDtos {
                 Integer packId, String name, String description, String providerName,
                 Integer purchaseLimit, Integer price, Timestamp startsAt, Timestamp endsAt,
                 Integer remainingSlots, Integer totalSlots,
-                ImageRef coverImage
+                String coverImageUrl, PackStatus status
         ) {}
         public record CompositionItem(Integer cardId, String cardTitle, String artistName, String cardCoverImageUrl, Integer quantity, Integer currentQuantity) {}
         public record Orders(List<OrderItem> items) {
