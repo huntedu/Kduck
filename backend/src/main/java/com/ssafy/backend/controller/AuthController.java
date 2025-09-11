@@ -1,11 +1,14 @@
 package com.ssafy.backend.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/login")
+@Tag(name="Auth Controller ", description = "로그인 API 엔드포인트")
 public class AuthController {
      // 예시 정적 페이지
 //    @GetMapping
@@ -24,12 +27,14 @@ public class AuthController {
 
     @GetMapping("/google")
     @ResponseStatus(HttpStatus.FOUND)
+    @Operation(summary = "구글 로그인")
     public void google(@RequestHeader HttpHeaders headers) {
         headers.add(HttpHeaders.LOCATION, "/oauth2/authorization/google");
     }
 
     @GetMapping("/kakao")
     @ResponseStatus(HttpStatus.FOUND)
+    @Operation(summary = "카카오 로그인")
     public void kakao(@RequestHeader HttpHeaders headers) {
         headers.add(HttpHeaders.LOCATION, "/oauth2/authorization/kakao");
     }

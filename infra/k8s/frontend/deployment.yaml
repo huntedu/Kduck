@@ -21,7 +21,7 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: frontend
-          image: your-registry/frontend:latest
+          image: harbor.kduck.store/soboro/frontend:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 3000

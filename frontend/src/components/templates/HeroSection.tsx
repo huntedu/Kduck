@@ -1,12 +1,17 @@
 // src/components/templates/HeroSection.tsx
+'use client'
 
-export default function HeroSection() {
+import { LandSection } from "@/components/atoms/LandSection"
+import { HeroHeader } from "@/components/organisms/HeroHeader"
+import { KPISection } from "@/components/organisms/KPISection"
+import { CtaGroup } from "@/components/molecules/CtaGroup"
+
+export default function HeroSectionAtomic() {
   return (
-    <div className="border rounded-xl p-5">
-      <h1>서비스명</h1>
-      <h3>CTA</h3>
-      <h3>1차 마켓/ 2차 마켓 페이지 이동 버튼</h3>
-      <h3>KPIs</h3>
-    </div>
+    <LandSection>
+      <HeroHeader />
+      <KPISection />
+      <CtaGroup />
+    </LandSection>
   )
 }
