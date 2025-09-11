@@ -18,9 +18,9 @@ export default async function RevealSection() {
     .slice(0, 12);
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-6 mt-8">
       <div className="text-center space-y-2">
-        <h2 className="text-4xl font-extrabold tracking-tight">리빌 섹션</h2>
+        <h2 className="text-4xl font-extrabold tracking-tight text-holo-hero inline-block">리빌 섹션</h2>
         <p className="text-base text-muted-foreground">엔터사 프로모션 섹션 느낌</p>
       </div>
       <RevealCarousel items={results} />

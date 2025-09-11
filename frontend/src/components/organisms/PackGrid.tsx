@@ -44,7 +44,10 @@ export default function PackGrid() {
         {filtered.slice(0, limit).map(p => <PackCard key={p.id} pack={p} />)}
       </div>
       {remaining > 0 && (
-        <button className="mx-auto block rounded-md border px-4 py-2 text-sm" onClick={() => setLimit(v => v + PAGE_SIZE)}>
+        <button 
+          className="mx-auto block rounded-full px-4 py-2 text-sm btn-outline-glass" 
+          onClick={() => setLimit(v => v + PAGE_SIZE)}
+        >
           {Math.min(remaining, PAGE_SIZE)}개 더보기
         </button>
       )}
