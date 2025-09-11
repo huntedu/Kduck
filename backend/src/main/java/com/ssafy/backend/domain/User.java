@@ -6,7 +6,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Getter
-@Builder
+@Builder(toBuilder = true)
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
@@ -34,10 +34,19 @@ public class User extends BaseTimeEntity {
     @Builder.Default
     private Role role = Role.USER;
 
-    @Column(name = "profile_image_url", columnDefinition = "text")
-    private String profileImageUrl;
+    @Column(name = "profile_image_bucket", columnDefinition = "text")
+    private String profileImageBucket;
+
+    @Column(name = "profile_image_key", columnDefinition = "text")
+    private String profileImageKey;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "provider", columnDefinition = "text")
     private AuthProvider provider;
+
+    @Column(name = "wallet_address", columnDefinition = "text")
+    private String walletAddress;
+
+    @Column(name = "wallet_private_key", columnDefinition = "text")
+    private String walletPrivateKey;
 }

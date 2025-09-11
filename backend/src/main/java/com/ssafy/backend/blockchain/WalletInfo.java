@@ -1,5 +1,8 @@
 package com.ssafy.backend.blockchain;
 
+import lombok.Getter;
+
+@Getter
 public class WalletInfo {
     private final String address;
     private final String privateKey;

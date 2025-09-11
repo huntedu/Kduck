@@ -1,41 +1,71 @@
 package com.ssafy.backend.controller;
 
+import com.ssafy.backend.domain.User;
+import com.ssafy.backend.dto.UserDtos;
+import com.ssafy.backend.repository.UserRepository;
+import com.ssafy.backend.s3.S3UrlService;
+import com.ssafy.backend.security.UserPrincipal;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-@RestController
-@RequestMapping("/login")
-@Tag(name="Auth Controller ", description = "로그인 API 엔드포인트")
-public class AuthController {
-     // 예시 정적 페이지
-//    @GetMapping
-//    public String loginPage() {
-//        return """
-//            <html><body style="font-family: sans-serif; margin: 40px;">
-//              <h2>소셜 로그인</h2>
-//              <p>로그인 방법을 선택하세요.</p>
-//              <div style="display:flex; gap:12px;">
-//                <a href="/oauth2/authorization/google" style="padding:10px 16px; background:#4285F4; color:#fff; text-decoration:none; border-radius:6px;">Google로 로그인</a>
-//                <a href="/oauth2/authorization/kakao"  style="padding:10px 16px; background:#FEE500; color:#000; text-decoration:none; border-radius:6px;">Kakao로 로그인</a>
-//              </div>
-//            </body></html>
-//            """;
-//    }
+import java.time.Duration;
 
-    @GetMapping("/google")
+@RestController
+@RequestMapping("/auth")
+@RequiredArgsConstructor
+@Tag(name="Auth Controller", description="세션 기반 소셜 로그인/로그아웃/사용자 정보")
+public class AuthController {
+    private final UserRepository userRepository;
+    private final S3UrlService s3UrlService;
+    @Operation(summary = "구글 로그인 시작")
+    @GetMapping("/login/google")
     @ResponseStatus(HttpStatus.FOUND)
-    @Operation(summary = "구글 로그인")
-    public void google(@RequestHeader HttpHeaders headers) {
-        headers.add(HttpHeaders.LOCATION, "/oauth2/authorization/google");
+    public ResponseEntity<?> loginGoogle(@RequestHeader HttpHeaders headers) {
+        return ResponseEntity.status(HttpStatus.FOUND)
+                .header(HttpHeaders.LOCATION, "/oauth2/authorization/google")
+                .build();
     }
 
-    @GetMapping("/kakao")
+    @Operation(summary = "카카오 로그인 시작")
+    @GetMapping("/login/kakao")
     @ResponseStatus(HttpStatus.FOUND)
-    @Operation(summary = "카카오 로그인")
-    public void kakao(@RequestHeader HttpHeaders headers) {
-        headers.add(HttpHeaders.LOCATION, "/oauth2/authorization/kakao");
+    public ResponseEntity<?> loginKakao(@RequestHeader HttpHeaders headers) {
+        return ResponseEntity.status(HttpStatus.FOUND)
+                .header(HttpHeaders.LOCATION, "/oauth2/authorization/kakao")
+                .build();
+    }
+
+    @Operation(summary = "현재 로그인한 사용자 정보")
+    @GetMapping("/me")
+    public ResponseEntity<?> me(@AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(java.util.Map.of("message", "Unauthenticated"));
+        }
+
+        Integer userId = Integer.valueOf(principal.getUserId());
+        User u = userRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
+
+        String profileUrl = s3UrlService.presignedGet(u.getProfileImageBucket(), u.getProfileImageKey(), Duration.ofMinutes(30));
+
+        UserDtos.UserResponse res = new UserDtos.UserResponse(
+                u.getId(),
+                u.getName(),
+                u.getEmail(),
+                u.getRole() != null ? u.getRole().name() : null,
+                profileUrl,
+                u.getProvider() != null ? u.getProvider().name() : null,
+                u.getWalletAddress()
+        );
+
+        return ResponseEntity.ok(res);
     }
 }
