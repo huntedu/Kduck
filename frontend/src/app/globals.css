@@ -6,8 +6,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: 'Pretendard Variable', Pretendard, ui-sans-serif, system-ui,
+               -apple-system, 'Segoe UI', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -84,6 +85,19 @@
   --edge-white: oklch(0.98 0 0);
   --star-fill:  oklch(0.88 0.09 240);
 
+  /* 버튼 공용 */
+  --btn-ring: 2px;
+  --btn-radius: 9999px;
+
+  /* 그라데이션 토큰(채움/파스텔 아웃라인 통일) */
+  --grad-holo-fill: linear-gradient(135deg,var(--holo-from) 0%,var(--holo-mid) 52%,var(--holo-to) 100%);
+  --grad-holo-outline: linear-gradient(
+    135deg,
+    color-mix(in oklab,var(--holo-from) 70%, white),
+    color-mix(in oklab,var(--holo-mid) 70%, white),
+    color-mix(in oklab,var(--holo-to) 70%, white)
+  );
+
   /* glass */
   --glass-blur: 14px;
 }
@@ -133,8 +147,11 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html { 
+    font-family: var(--font-sans);
+  }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
   }
 }
 
@@ -153,129 +170,111 @@
   }
   .animate-holo { animation: holo-shimmer 2.2s ease-in-out infinite; }
 
-  /* button presets */
-  .btn { @apply inline-flex items-center justify-center rounded-xl px-4 py-2 font-semibold select-none; }
-  .btn-buy {
-    @apply relative text-white;
-    background:
-      radial-gradient(120% 120% at 0% 0%, var(--holo-from), transparent 60%),
-      radial-gradient(120% 120% at 100% 100%, var(--holo-to), transparent 60%),
-      linear-gradient(135deg,var(--holo-from),var(--holo-mid),var(--holo-to));
-  }
-  .btn-buy::before {
-    content:""; position:absolute; inset:0; border-radius:inherit; padding:2px;
-    background: linear-gradient(135deg,var(--holo-from),var(--holo-mid),var(--holo-to));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor; mask-composite: exclude;
-  }
-  .btn-buy:hover { filter: brightness(1.1); }
-  .btn-buy-glow { animation: holo-shimmer 1.8s ease-in-out infinite; }
-
-  .btn-soldout { @apply relative text-neutral-900 dark:text-white bg-transparent; }
-  .btn-soldout::before {
-    content:""; position:absolute; inset:0; border-radius:inherit; padding:2px;
-    background: var(--edge-white);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor; mask-composite: exclude;
-    opacity:.9;
-  }
-  .btn-soldout::after {
-    content:""; position:absolute; inset:2px; border-radius:inherit;
-    background: color-mix(in oklab, var(--star-fill) 70%, transparent);
-    opacity:.25;
+  /* ===== Buttons (공용 프리셋) ===== */
+  .btn{ @apply inline-flex items-center justify-center font-semibold select-none; 
+    border-radius: var(--btn-radius, .75rem); 
   }
 
-  /* progress helpers */
+  /* 구매 가능: 파스텔 채움 + 그라데이션 링 */
+  .btn-holo-fill{
+    position:relative; color:#fff; background:var(--grad-holo-fill);
+    box-shadow:0 10px 24px -10px color-mix(in oklab,var(--holo-mid) 45%, transparent);
+    border-radius: var(--btn-radius, .75rem);
+  }
+.btn::before,
+.btn::after{
+  border-radius: inherit; /* 아웃라인/글로우도 같이 둥글게 */
+}
+  .btn-holo-fill::before{
+    content:""; position:absolute; inset:0; padding:var(--btn-ring); 
+    border-radius:inherit;
+    background:var(--grad-holo-fill);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none;
+  }
+  .btn-holo-fill:hover{ filter:brightness(1.04); }
+
+  /* 리빌(비활성): 유리 아웃라인 */
+  .btn-outline-glass{
+    position:relative; background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+    color:oklch(0.55 0.02 250); backdrop-filter:blur(var(--glass-blur)); -webkit-backdrop-filter:blur(var(--glass-blur));
+    border-radius: var(--btn-radius, .75rem);
+  }
+  .btn-outline-glass::before{
+    content:""; position:absolute; inset:0; padding:var(--btn-ring); 
+    border-radius:inherit;
+    background:var(--grad-holo-outline);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none; opacity:.95;
+  }
+
+  /* 품절: 유리 아웃라인 + 네온 텍스트 */
+  .btn-soldout-glass{
+    position:relative; background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
+    border-radius: var(--btn-radius, .75rem);
+    text-shadow:0 0 4px color-mix(in oklab,var(--edge-white) 45%, transparent),
+                0 0 10px color-mix(in oklab,var(--holo-mid) 35%, transparent);
+    backdrop-filter:blur(var(--glass-blur)); -webkit-backdrop-filter:blur(var(--glass-blur));
+  }
+  .btn-soldout-glass::before{
+    content:""; position:absolute; inset:0; padding:var(--btn-ring); 
+    border-radius:inherit;
+    background:linear-gradient(90deg,#fff,rgba(255,255,255,.65));
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none;
+  }
+
+  /* ===== Progress ===== */
   .progress-track { background: color-mix(in oklab, var(--holo-mid) 15%, transparent); }
   .progress-indicator { background: linear-gradient(90deg,var(--holo-from),var(--holo-mid),var(--holo-to)); }
 
-  /* ===== Glass styling scoped to Card ===== */
-  /* track as frosted glass */
+  /* Card 안의 Progress 유리 효과 */
   .bg-card .bg-muted,
-  .bg-card .bg-rose-100 {
-    position: relative;
-    border-radius: 9999px;
-    background: color-mix(in oklab, var(--holo-mid) 10%, transparent);
-    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
-    box-shadow:
-      inset 0 1px 0 rgba(255,255,255,.08),
-      inset 0 -1px 0 rgba(0,0,0,.25);
+  .bg-card .bg-rose-100{
+    position:relative; border-radius:9999px;
+    background:color-mix(in oklab,var(--holo-mid) 10%, transparent);
+    backdrop-filter:blur(var(--glass-blur)) saturate(140%);
+    -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(140%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08), inset 0 -1px 0 rgba(0,0,0,.25);
   }
   .bg-card .bg-muted::before,
-  .bg-card .bg-rose-100::before {
+  .bg-card .bg-rose-100::before{
     content:""; position:absolute; inset:0; border-radius:inherit; padding:1px;
-    background: linear-gradient(90deg,var(--holo-from),var(--holo-mid),var(--holo-to));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor; mask-composite: exclude;
-    opacity:.55; pointer-events:none;
+    background:linear-gradient(90deg,var(--holo-from),var(--holo-mid),var(--holo-to));
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor; mask-composite:exclude; opacity:.55; pointer-events:none;
   }
-
-  /* progress indicator child */
   .bg-card .bg-muted > div{
-    background: linear-gradient(90deg,var(--holo-from),var(--holo-mid),var(--holo-to));
-    box-shadow: 0 0 14px 2px color-mix(in oklab,var(--holo-mid) 40%, transparent);
+    background:linear-gradient(90deg,var(--holo-from),var(--holo-mid),var(--holo-to));
+    box-shadow:0 0 14px 2px color-mix(in oklab,var(--holo-mid) 40%, transparent);
   }
   .bg-card .bg-rose-100 > div{
-    background: linear-gradient(90deg, oklch(0.95 0.08 25), oklch(0.94 0.04 25));
-    box-shadow: 0 0 8px rgba(255,120,120,.35);
+    background:linear-gradient(90deg,oklch(0.95 0.08 25),oklch(0.94 0.04 25));
+    box-shadow:0 0 8px rgba(255,120,120,.35);
   }
 
-  /* button glass (on-sale) */
-  .bg-card .bg-black {
-    position: relative;
-    color: white;
-    border-radius: 0.75rem;
-    background:
-      linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)),
-      linear-gradient(135deg,var(--holo-from),var(--holo-mid),var(--holo-to));
-    box-shadow:
-      0 10px 24px -10px color-mix(in oklab,var(--holo-mid) 60%, transparent),
-      inset 0 0 0 1px rgba(255,255,255,.08);
+  /* ===== Outlines ===== */
+  .card-holo-outline{
+    position:relative; background:var(--card); isolation:isolate; --outline-w:1.5px;
   }
-  .bg-card .bg-black::before {
-    content:""; position:absolute; inset:0; padding:2px; border-radius:inherit;
-    background: linear-gradient(135deg,var(--holo-from),var(--holo-mid),var(--holo-to));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor; mask-composite: exclude;
-  }
-  .bg-card .bg-black::after {
-    content:""; position:absolute; inset:1px; border-radius:inherit;
-    background: linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,0) 35%);
-    pointer-events:none;
-  }
-  .bg-card .hover\:bg-black\/90:hover { filter: brightness(1.06) saturate(108%); }
-
-  /* SOLDOUT glass + visible neon text */
-  .bg-card .bg-rose-100.text-rose-700{
-    position: relative;
-    border-radius: 0.75rem;
-    background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
-    color: inherit; /* 'text-rose-700' 유지 */
-    backdrop-filter: blur(var(--glass-blur));
-    -webkit-backdrop-filter: blur(var(--glass-blur));
-    text-shadow:
-      0 0 4px color-mix(in oklab, var(--edge-white) 45%, transparent),
-      0 0 10px color-mix(in oklab, var(--holo-mid) 35%, transparent);
-  }
-  .bg-card .bg-rose-100.text-rose-700::before{
-    z-index: 0; pointer-events: none;
-  }
-
-  /* 리빌 비활성 버튼: 유리+그라데이션 테두리 */
-  .btn-outline-glass{
-    position:relative;border-radius:9999px;
-    background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
-    color:oklch(0.55 0.02 250);
-    backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));
-  }
-  .btn-outline-glass::before{
-    content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;
+  .card-holo-outline::before{
+    content:""; position:absolute; inset:0; border-radius:inherit; padding:var(--outline-w);
     background:linear-gradient(135deg,var(--holo-from),var(--holo-mid),var(--holo-to));
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-    -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.9;
+    -webkit-mask-composite:xor; mask-composite:exclude; opacity:.95; pointer-events:none; z-index:1;
   }
-  
+
+  .panel-holo-outline{ position:relative; border-radius:1rem; background:var(--card); }
+  .panel-holo-outline::before{
+    content:""; position:absolute; inset:0; border-radius:inherit; padding:1.5px;
+    background:linear-gradient(135deg,var(--holo-from),var(--holo-mid),var(--holo-to));
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor; mask-composite:exclude; opacity:.95; pointer-events:none;
+  }
+  .panel-glass{
+    background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+    backdrop-filter:blur(var(--glass-blur)); -webkit-backdrop-filter:blur(var(--glass-blur));
+  }
   /* 헤드라인용 파스텔 그라데이션 */
   .text-holo-hero{
     background: linear-gradient(
@@ -288,23 +287,4 @@
     background-clip: text;
     color: transparent;
   }
-
-  /* 카드/패널 외곽 그라데이션 */
-  .card-holo-outline{position:relative;border-radius:1rem;background:var(--card);isolation:isolate;}
-  .card-holo-outline::before{
-    content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;
-    background:linear-gradient(135deg,var(--holo-from),var(--holo-mid),var(--holo-to));
-    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-    -webkit-mask-composite:xor;mask-composite:exclude;opacity:.95;pointer-events:none;z-index:1;
-  }
-  /* 필터바 전체 테두리 */
-  .panel-holo-outline{position:relative;border-radius:1rem;background:var(--card);}
-  .panel-holo-outline::before{
-    content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;
-    background:linear-gradient(135deg,var(--holo-from),var(--holo-mid),var(--holo-to));
-    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-    -webkit-mask-composite:xor;mask-composite:exclude;opacity:.95;pointer-events:none;
-  }
-  /* 패널 내부 살짝 유리 느낌 */
-  .panel-glass{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));}  
 }

@@ -13,7 +13,7 @@ export default function RevealCard({ pack }: { pack: Pack }) {
   const kst = formatKst(pack.starts_at);
 
   return (
-    <Card className="group overflow-hidden p-0 gap-2 card-holo-outline">
+    <Card className="group overflow-hidden p-0 gap-2 rounded-xl border-none card-holo-outline">
       {/* 상단 이미지 꽉 차게 */}
       <div className="relative z-0 w-full aspect-[4/3] rounded-t-[inherit] overflow-hidden">
         <Image
@@ -46,9 +46,8 @@ export default function RevealCard({ pack }: { pack: Pack }) {
 
         {/* 알림 버튼: 현재는 비활성 */}
         <Button
-          variant="outline"
           disabled
-          className="w-full btn-outline-glass"
+          className="btn btn-outline-glass w-full disabled:pointer-events-none disabled:opacity-100"
         >
           {dday} 남은시간 or 알림받기
         </Button>

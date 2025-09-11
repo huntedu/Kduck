@@ -26,7 +26,7 @@ export default function PackCard({ pack }: { pack: Pack }) {
   };
 
   return (
-    <Card className="overflow-hidden p-0 gap-2 card-holo-outline">
+    <Card className="overflow-hidden p-0 gap-2 rounded-xl border-none card-holo-outline">
       {/* 상세로 이동: 이미지 클릭 */}
       <Link href={`/pack/detail/${pack.id}`} className="group block" aria-label={`${pack.name} 상세로 이동`}>
         <div className="relative z-0 w-full aspect-[4/3] cursor-pointer rounded-t-[inherit] overflow-hidden">
@@ -71,12 +71,11 @@ export default function PackCard({ pack }: { pack: Pack }) {
         <Button
           onClick={onBuy}
           disabled={!onSale}
-          variant={soldOut ? "outline" : "default"}
           className={cn(
-            "w-full rounded-xl",
-            onSale && "bg-black hover:bg-black/90",                    // 판매중: glass hologram
+            "btn w-full",
+            onSale && "btn-holo-fill",                    // 판매중: glass hologram
             onSale && (lowStock ? "animate-holo" : ""),                // 재고 낮음: 미세 반짝
-            soldOut && "bg-rose-100 text-rose-700 cursor-not-allowed"  // 품절: 흰 엣지 glass
+            soldOut && "btn-soldout-glass cursor-not-allowed"  // 품절: 흰 엣지 glass
           )}
           aria-disabled={!onSale}
         >
