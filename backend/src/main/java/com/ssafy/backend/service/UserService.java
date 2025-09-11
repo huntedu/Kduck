@@ -6,12 +6,14 @@ import com.ssafy.backend.domain.User;
 import com.ssafy.backend.dto.UserDtos;
 import com.ssafy.backend.enums.Role;
 import com.ssafy.backend.repository.UserRepository;
+import com.ssafy.backend.s3.S3StorageService;
 import com.ssafy.backend.s3.S3UrlService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Duration;
 
@@ -20,6 +22,7 @@ import java.time.Duration;
 public class UserService {
     private final UserRepository userRepository;
     private final WalletGenerator walletGenerator;
+    private final S3StorageService s3StorageService;
     private final S3UrlService s3UrlService;
 
 
@@ -133,4 +136,20 @@ public class UserService {
         return new UserDtos.ProvidersResponse(items);
     }
 
+
+    @Transactional
+    public UserDtos.UserResponse updateProfileImage(Integer userId, MultipartFile file) throws Exception {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
+
+        var ref = s3StorageService.uploadProfileImage(file);
+
+        User updated = user.toBuilder()
+                .profileImageBucket(ref.bucket())
+                .profileImageKey(ref.key())
+                .build();
+
+        userRepository.save(updated);
+        return toResponse(updated);
+    }
 }

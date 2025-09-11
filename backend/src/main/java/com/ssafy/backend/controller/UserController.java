@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/user")
@@ -54,5 +55,14 @@ public class UserController {
     public ResponseEntity<?> delete(@PathVariable Integer userId) {
         userService.delete(userId);
         return ResponseEntity.ok().build();
+    }
+
+    @PatchMapping(value = "/{userId}/profile-image")
+    @Operation(summary = "프로필 이미지 교체(S3 업로드 후 유저 이미지 정보만 업데이트)")
+    public ResponseEntity<UserDtos.UserResponse> replaceProfileImage(
+            @PathVariable Integer userId,
+            @RequestParam("file") MultipartFile file
+    ) throws Exception {
+        return ResponseEntity.ok(userService.updateProfileImage(userId, file));
     }
 }
