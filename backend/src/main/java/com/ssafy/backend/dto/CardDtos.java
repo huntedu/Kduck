@@ -11,8 +11,7 @@ public final class CardDtos {
             String authorName,
             Integer authorId,
             Integer price,
-            Integer quantity,
-            String coverImageUrl
+            Integer quantity
     ) {}
 
     public record CardResponse(
@@ -24,7 +23,6 @@ public final class CardDtos {
             Integer price,
             Integer quantity,
             Integer currentQuantity,
-            String coverImageUrl,
             Timestamp createdAt
     ) {}
 

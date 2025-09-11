@@ -13,8 +13,6 @@ import java.util.Optional;
 @Repository
 public interface PackRepository extends JpaRepository<Pack,Integer> {
 
-
-
     interface PackListProjection {
         Integer getPackId();
         String  getPackName();
@@ -24,20 +22,22 @@ public interface PackRepository extends JpaRepository<Pack,Integer> {
         Timestamp getEndsAt();
         Integer getRemainingSlots();
         Integer getTotalSlots();
-        String  getCoverImageUrl();
+        String  getCoverImageBucket();
+        String  getCoverImageKey();
     }
 
     @Query(value = """
     SELECT
-      p.id                         AS packId,
-      p.name                       AS packName,
-      prov.name                    AS providerName,
-      p.price                      AS price,
-      p.starts_at                  AS startsAt,
-      p.ends_at                    AS endsAt,
-      p.slots AS remainingSlots,
-      p.slots                      AS totalSlots,
-      p.cover_image_url            AS coverImageUrl
+      p.id                 AS packId,
+      p.name               AS packName,
+      prov.name            AS providerName,
+      p.price              AS price,
+      p.starts_at          AS startsAt,
+      p.ends_at            AS endsAt,
+      p.slots              AS remainingSlots,
+      p.slots              AS totalSlots,
+      p.cover_image_bucket AS coverImageBucket,
+      p.cover_image_key    AS coverImageKey
     FROM packs p
     JOIN users prov ON prov.id = p.provider_id
     LEFT JOIN pack_composition pc ON pc.pack_id = p.id
@@ -49,15 +49,14 @@ public interface PackRepository extends JpaRepository<Pack,Integer> {
       OR ( :status = 'unpublic' AND p.starts_at > :now )
       OR ( :status = 'all' )
     GROUP BY
-      p.id, p.description, prov.name, p.price, p.starts_at, p.ends_at, p.slots, p.cover_image_url
+      p.id, p.name, prov.name, p.price, p.starts_at, p.ends_at, p.slots,
+      p.cover_image_bucket, p.cover_image_key
     ORDER BY p.starts_at DESC NULLS LAST, p.id DESC
     LIMIT :limit
     """, nativeQuery = true)
-    List<PackListProjection> findPacksByStatus(
-            @Param("status") String status,
-            @Param("now") Timestamp now,
-            @Param("limit") int limit
-    );
+    List<PackListProjection> findPacksByStatus(@Param("status") String status,
+                                               @Param("now") Timestamp now,
+                                               @Param("limit") int limit);
 
     interface PackHeaderProjection {
         Integer getPackId();
@@ -66,26 +65,18 @@ public interface PackRepository extends JpaRepository<Pack,Integer> {
         String  getProviderName();
         Integer getPurchaseLimit();
         Integer getPrice();
-        java.sql.Timestamp getStartsAt();
-        java.sql.Timestamp getEndsAt();
+        Timestamp getStartsAt();
+        Timestamp getEndsAt();
         Integer getRemainingSlots();
         Integer getTotalSlots();
-        String  getCoverImageUrl();
-    }
-
-    interface CompositionProjection {
-        Integer getCardId();
-        String  getCardTitle();
-        String  getArtistName();
-        String  getCardCoverImageUrl();
-        Integer getQuantity();
-        Integer getCurrentQuantity();
+        String  getCoverImageBucket();
+        String  getCoverImageKey();
     }
 
     @Query(value = """
     SELECT
       p.id                                  AS packId,
-      p.description                         AS name,        
+      p.name                                AS name,
       p.description                         AS description,
       prov.name                             AS providerName,
       p.per_wallet_limit                    AS purchaseLimit,
@@ -94,25 +85,40 @@ public interface PackRepository extends JpaRepository<Pack,Integer> {
       p.ends_at                             AS endsAt,
       COALESCE(SUM(COALESCE(pc.current_quantiity, pc.quantity)), p.slots) AS remainingSlots,
       p.slots                               AS totalSlots,
-      p.cover_image_url                     AS coverImageUrl
+      p.cover_image_bucket                  AS coverImageBucket,
+      p.cover_image_key                     AS coverImageKey
     FROM packs p
     LEFT JOIN users prov ON prov.id = p.provider_id
     LEFT JOIN pack_composition pc ON pc.pack_id = p.id
     WHERE p.id = :packId
-    GROUP BY p.id, p.description, prov.name, p.per_wallet_limit, p.price, p.starts_at, p.ends_at, p.slots, p.cover_image_url
+    GROUP BY
+      p.id, p.name, p.description, prov.name, p.per_wallet_limit, p.price,
+      p.starts_at, p.ends_at, p.slots,
+      p.cover_image_bucket, p.cover_image_key
     """, nativeQuery = true)
     Optional<PackHeaderProjection> findPackHeader(@Param("packId") Integer packId);
 
+    interface CompositionProjection {
+        Integer getCardId();
+        String  getCardTitle();
+        String  getArtistName();
+        String  getCardCoverImageBucket();
+        String  getCardCoverImageKey();
+        Integer getQuantity();
+        Integer getCurrentQuantity();
+    }
+
     @Query(value = """
     SELECT
-      c.id                AS cardId,
-      c.title             AS cardTitle,
+      c.id                  AS cardId,
+      c.title               AS cardTitle,
       COALESCE(c.author_name, au.name) AS artistName,
-      c.cover_image_url   AS cardCoverImageUrl,
-      pc.quantity         AS quantity,
-      pc.current_quantiity AS currentQuantity
+      c.cover_image_bucket  AS cardCoverImageBucket,
+      c.cover_image_key     AS cardCoverImageKey,
+      pc.quantity           AS quantity,
+      pc.current_quantiity  AS currentQuantity
     FROM pack_composition pc
-    JOIN cards c      ON c.id = pc.card_id
+    JOIN cards c       ON c.id = pc.card_id
     LEFT JOIN users au ON au.id = c.author_id
     WHERE pc.pack_id = :packId
     ORDER BY c.id
