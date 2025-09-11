@@ -1,5 +1,7 @@
 package com.ssafy.backend.security;
 
+import com.ssafy.backend.blockchain.WalletGenerator;
+import com.ssafy.backend.blockchain.WalletInfo;
 import com.ssafy.backend.domain.User;
 import com.ssafy.backend.enums.AuthProvider;
 import com.ssafy.backend.enums.Role;
@@ -20,6 +22,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class CustomOAuth2UserService extends DefaultOAuth2UserService {
     private final UserRepository userRepository;
+    private final WalletGenerator walletGenerator;
 
     @Override
     @Transactional
@@ -39,23 +42,40 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         String safeName = (info.getName() == null || info.getName().isBlank())
                 ? (provider.name().toLowerCase() + "_" + (info.getId() != null ? info.getId() : "user"))
                 : info.getName();
-
         String email = info.getEmail();
-        User user = (email != null)
-                ? userRepository.findByEmailAndProvider(email, provider).orElseGet(() ->
-                User.builder()
+
+        User user;
+        if (email != null) {
+            user = userRepository.findByEmailAndProvider(email, provider).orElseGet(() -> {
+                // ★ 신규 생성 시 지갑 생성
+                WalletInfo wallet;
+                try { wallet = walletGenerator.createWallet(); }
+                catch (Exception e) { throw new IllegalStateException("지갑 생성 실패", e); }
+
+                return User.builder()
                         .name(safeName)
                         .email(email)
                         .provider(provider)
                         .role(Role.USER)
-                        .build())
-                : User.builder()
-                .name(safeName)
-                .email(provider.name().toLowerCase() + "_" + info.getId() + "@placeholder.local")
-                .provider(provider)
-                .role(Role.USER)
-                .build();
+                        .walletAddress(wallet.getAddress())
+                        .walletPrivateKey(wallet.getPrivateKey())
+                        .build();
+            });
+        } else {
+            // 이메일 없는 프로바이더 대비: placeholder
+            WalletInfo wallet;
+            try { wallet = walletGenerator.createWallet(); }
+            catch (Exception e) { throw new IllegalStateException("지갑 생성 실패", e); }
 
+            user = User.builder()
+                    .name(safeName)
+                    .email(provider.name().toLowerCase() + "_" + info.getId() + "@placeholder.local")
+                    .provider(provider)
+                    .role(Role.USER)
+                    .walletAddress(wallet.getAddress())
+                    .walletPrivateKey(wallet.getPrivateKey())
+                    .build();
+        }
 
         user = userRepository.save(user);
 

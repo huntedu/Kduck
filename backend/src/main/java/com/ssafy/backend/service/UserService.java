@@ -1,35 +1,53 @@
 package com.ssafy.backend.service;
 
+import com.ssafy.backend.blockchain.WalletGenerator;
+import com.ssafy.backend.blockchain.WalletInfo;
 import com.ssafy.backend.domain.User;
 import com.ssafy.backend.dto.UserDtos;
 import com.ssafy.backend.enums.Role;
 import com.ssafy.backend.repository.UserRepository;
+import com.ssafy.backend.s3.S3UrlService;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+
+import java.time.Duration;
 
 @Service
 @RequiredArgsConstructor
 public class UserService {
     private final UserRepository userRepository;
+    private final WalletGenerator walletGenerator;
+    private final S3UrlService s3UrlService;
 
 
+    @Transactional
     public UserDtos.UserResponse create(UserDtos.CreateUserRequest request) {
-        if(userRepository.existsByEmailAndProvider(request.email(), request.provider())){
+        if (userRepository.existsByEmailAndProvider(request.email(), request.provider())) {
             throw new DataIntegrityViolationException("Email or Provider already exists");
         }
-        User user = User.builder()
+
+        WalletInfo wallet;
+        try { wallet = walletGenerator.createWallet(); }
+        catch (Exception e) { throw new IllegalStateException("지갑 생성 실패", e); }
+
+        User saved = userRepository.save(User.builder()
                 .name(request.name())
                 .email(request.email())
                 .provider(request.provider())
-                .profileImageUrl(request.profileImageUrl())
                 .role(Role.USER)
-                .build();
-        User saved= userRepository.save(user);
+                .profileImageBucket(null)
+                .profileImageKey(null)
+                .walletAddress(wallet.getAddress())
+                .walletPrivateKey(wallet.getPrivateKey())
+                .build());
+
         return toResponse(saved);
     }
 
+    @Transactional
     public UserDtos.UserResponse update(Integer userId, UserDtos.UpdateUserRequest req) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
@@ -42,29 +60,28 @@ public class UserService {
             }
         }
 
-        User updateUser = User.builder()
-                .id(userId)
-                .name(req.name())
+        User updated = User.builder()
+                .name(req.name() != null ? req.name() : user.getName())
                 .email(newEmail)
                 .provider(newProvider)
-                .profileImageUrl(req.profileImageUrl())
-                .role(Role.USER)
+                .profileImageBucket(req.profileImageBucket() != null ? req.profileImageBucket() : user.getProfileImageBucket())
+                .profileImageKey(req.profileImageKey() != null ? req.profileImageKey() : user.getProfileImageKey())
                 .build();
 
-        userRepository.save(updateUser);
-
-        return toResponse(updateUser);
+        userRepository.save(updated);
+        return toResponse(updated);
     }
 
-    private static UserDtos.UserResponse toResponse(User u) {
+
+    private UserDtos.UserResponse toResponse(User u) {
         return new UserDtos.UserResponse(
                 u.getId(),
                 u.getName(),
                 u.getEmail(),
                 u.getRole() != null ? u.getRole().name() : null,
-                u.getProfileImageUrl(),
-                u.getProvider() != null ? u.getProvider().name() : null
-
+                s3UrlService.presignedGet(u.getProfileImageBucket(), u.getProfileImageKey(), Duration.ofMinutes(30)),
+                u.getProvider() != null ? u.getProvider().name() : null,
+                u.getWalletAddress()
         );
     }
 
@@ -75,41 +92,45 @@ public class UserService {
         userRepository.deleteById(userId);
     }
 
+    @Transactional
     public UserDtos.UserDetailResponse getUserDetail(Integer userId) {
-        User user = userRepository.findById(userId)
+        User u = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
         return new UserDtos.UserDetailResponse(
-                user.getId(),
-                user.getName(),
-                user.getEmail(),
-                user.getProfileImageUrl(),
-                user.getRole() != null ? user.getRole().name() : null,
-                user.getProvider() != null ? user.getProvider().name() : null,
-                user.getCreatedAt()
+                u.getId(),
+                u.getName(),
+                u.getEmail(),
+                s3UrlService.presignedGet(u.getProfileImageBucket(), u.getProfileImageKey(), Duration.ofMinutes(30)),
+                u.getRole() != null ? u.getRole().name() : null,
+                u.getProvider() != null ? u.getProvider().name() : null,
+                u.getWalletAddress(),
+                u.getCreatedAt()
         );
     }
 
+    @Transactional
     public UserDtos.UserSummaryResponse getUserSummary(Integer userId) {
         User u = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
-
         return new UserDtos.UserSummaryResponse(
                 u.getId(),
                 u.getName(),
-                u.getEmail(),            // 필요 시 본인/ADMIN만 노출 로직 추가
-                u.getProfileImageUrl()
+                u.getEmail(),
+                s3UrlService.presignedGet(u.getProfileImageBucket(), u.getProfileImageKey(), Duration.ofMinutes(30))
         );
     }
 
+    @Transactional
     public UserDtos.ProvidersResponse getProviders() {
         var items = userRepository.findByRole(Role.PROVIDER).stream()
                 .map(u -> new UserDtos.ProvidersResponse.ProviderItem(
                         u.getId(),
                         u.getName(),
-                        u.getProfileImageUrl(),
+                        s3UrlService.presignedGet(u.getProfileImageBucket(), u.getProfileImageKey(), Duration.ofMinutes(30)),
                         u.getCreatedAt()
                 ))
                 .toList();
         return new UserDtos.ProvidersResponse(items);
     }
+
 }

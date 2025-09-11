@@ -1,7 +1,6 @@
 package com.ssafy.backend.controller;
 
 import com.ssafy.backend.blockchain.WalletGenerator;
-import com.ssafy.backend.blockchain.WalletInfo;
 import com.ssafy.backend.dto.UserDtos;
 import com.ssafy.backend.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -55,11 +54,5 @@ public class UserController {
     public ResponseEntity<?> delete(@PathVariable Integer userId) {
         userService.delete(userId);
         return ResponseEntity.ok().build();
-    }
-    
-    @PostMapping("/wallet")
-    public ResponseEntity<WalletInfo> createWallet() throws Exception {
-        WalletInfo wallet = walletGenerator.createWallet();
-        return ResponseEntity.ok(wallet);
     }
 }
