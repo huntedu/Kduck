@@ -1,23 +1,33 @@
-// src/pack/detail/[packId]/page.tsx: 팩 상세 페이지
+// src/app/pack/detail/[packId]/page.tsx: 팩 상세 페이지
+"use client";
+
+import { PackDetailInfoSection } from "@/components/templates/PackDetailInfoSection";
+import { PackCompositionCardListSection } from "@/components/templates/PackCompositionCardListSection";
+import { PackPurchaseListSection } from "@/components/templates/PackPurchaseListSection";
+import { packDetailMock } from "@/mock/packDetailMock";
 
 export default function Page() {
+  const data = packDetailMock;
+
+  const packData = {
+    thumbnailUrl: data.pack.coverImageUrl,
+    packName: data.pack.name,
+    description: data.pack.description,
+    company: data.pack.providerName,
+    saleDate: new Date(data.pack.startsAt).toLocaleDateString(),
+    price: data.pack.price.toLocaleString(),
+    stock: data.pack.remainingSlots,
+    stockMax: data.pack.totalSlots,
+    endsAt: data.pack.endsAt,
+    purchaseLimit: data.pack.purchaseLimit,
+    onBuy: () => alert("구매 처리 로직"),
+  };
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <h1>"팩 상세 페이지"</h1>
-      <div className="border rounded-xl p-5">
-        <h3>Pack Detail Header - templates</h3>
-        <h5>팩 썸네일 이미지</h5>
-        <h5>팩 정보 영역</h5>
-        <h5>팩 구매 영역</h5>
-      </div>
-      <div className="border rounded-xl p-5">
-        <h3>Pack Detail 가운데 - templates? organisms?</h3>
-        <h5>Pack Composition(팩에 포함된 카드 목록)</h5>
-      </div>
-      <div className="border rounded-xl p-5">
-        <h3>Pack Detail footer - templates? organisms?</h3>
-        <h5>Recent Purchase Section</h5>
-      </div>
+    <div className="container mx-auto px-8 py-8">
+      <PackDetailInfoSection {...packData} />
+      <PackCompositionCardListSection composition={data.composition} />
+      <PackPurchaseListSection orders={packDetailMock.orders.items} />
     </div>
-  )
+  );
 }
