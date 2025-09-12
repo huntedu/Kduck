@@ -1,0 +1,15 @@
+package com.ssafy.backend.repository;
+
+import com.ssafy.backend.domain.PackOrder;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.*;
+import org.springframework.data.repository.query.Param;
+
+import java.util.Optional;
+
+public interface PackOrderRepository extends JpaRepository<PackOrder, Long> {
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select o from PackOrder o where o.id = :id")
+    Optional<PackOrder> findByIdForUpdate(@Param("id") Long id);
+}
