@@ -6,6 +6,8 @@ import RankingList from "@/components/organisms/RankingList";
 import type { RankingRowItem } from "@/components/molecules/RankingRow";
 import type { NftMaxItem, IdolSumItem, GroupSumItem, UsersSumItem } from "@/types/landingApi";
 import { nftMaxMock, idolSumMock, groupSumMock, usersSumMock } from "@/mocks/landing.mocks";
+import { Crown } from "lucide-react";
+
 
 export default function RankingSection() {
   // NFT: rank + nft.price, subtitle = 시리얼
@@ -46,21 +48,39 @@ export default function RankingSection() {
     <section className="bg-gray-100 py-12 px-6">
       <div className="max-w-6xl mx-auto">
         <div className="flex items-center justify-between mb-8">
-          <h2 className="text-3xl font-bold text-gray-900">랭킹</h2>
+          <h2 className="text-3xl font-bold text-gray-900">
+            랭킹
+          </h2>
         </div>
 
         <Tabs defaultValue="nft" className="w-full">
+          {/* 리스트 래퍼: 개별 버튼으로 나열 */}
           <div className="w-full flex justify-center">
-            <TabsList className="grid w-full max-w-xl grid-cols-4 mb-2 rounded-lg">
-              <TabsTrigger value="nft">개별 NFT</TabsTrigger>
-              <TabsTrigger value="solo">개인 아티스트</TabsTrigger>
-              <TabsTrigger value="group">그룹 아티스트</TabsTrigger>
-              <TabsTrigger value="buyer">구매자</TabsTrigger>
+            {/* 회색 바탕 없애고 개별 칩으로 */}
+            <TabsList className="bg-transparent p-0 h-auto flex gap-4">
+              {[
+                { v:'nft',   label:'개별 NFT' },
+                { v:'solo',  label:'개인 아티스트' },
+                { v:'group', label:'그룹 아티스트' },
+                { v:'buyer', label:'구매자' },
+              ].map(t => (
+                <TabsTrigger
+                  key={t.v}
+                  value={t.v}
+                  className="
+                    btn btn-outline-glass h-10 px-6 text-sm text-gray-600
+                    data-[state=active]:btn-holo-fill
+                    data-[state=active]:text-white
+                  "
+                >
+                  {t.label}
+                </TabsTrigger>
+              ))}
             </TabsList>
           </div>
 
           <TabsContent value="nft">
-            <RankingList headerMiddle={"제목\n시리얼번호"} headerRight="최고가" items={nft} />
+            <RankingList headerMiddle={"제목 | 시리얼번호"} headerRight="최고가" items={nft} />
           </TabsContent>
 
           <TabsContent value="solo">

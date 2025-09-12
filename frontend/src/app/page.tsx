@@ -4,7 +4,7 @@ import RankingSection from "@/components/templates/RankingSection"
 
 export default function Home() {
   return (
-    <div className="font-sans flex flex-col items-center min-h-screen p-8 sm:p-20">
+    <div className="flex flex-col items-center min-h-screen p-8 sm:p-20">
       <div className="w-full">
         <HeroSection></HeroSection>
       </div>
