@@ -14,7 +14,7 @@ type Props = {
 export function Navbar({ currentUser }: Props) {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-white/80 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
+      <div className="mx-auto flex h-14 md:h-16 max-w-6xl items-center justify-between px-4">
         <div className="flex items-center gap-4">
           <AppLogo />
         </div>

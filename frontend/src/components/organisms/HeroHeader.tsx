@@ -6,9 +6,14 @@ import { RouteLink } from "@/components/atoms/RouteLink"
 export function HeroHeader() {
   return (
     <div className="relative z-10 text-center mb-10">
-      <RankingHeading as="h1">Kduck</RankingHeading>
+      <RankingHeading 
+        as="h1"
+        className="text-holo-hero"
+      >
+        Kduck
+      </RankingHeading>
       <LandSubtext className="mb-1">팬덤 NFT 마켓플레이스</LandSubtext>
-      <RouteLink href="/first-market">NFT 구경하러 가기↗</RouteLink>
+      {/* <RouteLink href="/first-market">NFT 구경하러 가기↗</RouteLink> */}
     </div>
   )
 }
