@@ -21,59 +21,63 @@ export default function PackMarketFilterBar() {
   }, [packs]);  
 
   return (
-    <div className="grid grid-cols-1 gap-2 sm:[grid-template-columns:5fr_3fr_2fr_2fr_auto]">
-      <div>
-        <Input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="NFT, 아티스트 검색"
-          className="w-full"
-        />
-      </div>
-      
-      <div>
-        <Select value={provider ?? 'all'} onValueChange={(v)=>setProvider(v === 'all' ? null : v)}>
-          <SelectTrigger className="w-full">
-            <SelectValue placeholder="엔터사 전체" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">엔터사 전체</SelectItem>
-            {providers.map((name) => (
-              <SelectItem key={name} value={name}>{name}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+    <div className="panel-holo-outline panel-glass p-3 sm:p-4">
+      <div className="grid grid-cols-1 gap-2 sm:[grid-template-columns:5fr_3fr_2fr_2fr_auto]">
+        <div>
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="NFT, 아티스트 검색"
+            className="w-full"
+          />
+        </div>
+        
+        <div>
+          <Select value={provider ?? 'all'} onValueChange={(v)=>setProvider(v === 'all' ? null : v)}>
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="엔터사 전체" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">엔터사 전체</SelectItem>
+              {providers.map((name) => (
+                <SelectItem key={name} value={name}>{name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
 
-      <div>
-        <Select value={sort} onValueChange={(v) => setSort(v as any)}>
-          <SelectTrigger className="w-full">
-            <SelectValue placeholder="정렬" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="latest">최신순</SelectItem>
-            <SelectItem value="price_desc">가격높은순</SelectItem>
-            <SelectItem value="price_asc">가격낮은순</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+        <div>
+          <Select value={sort} onValueChange={(v) => setSort(v as any)}>
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="정렬" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="latest">최신순</SelectItem>
+              <SelectItem value="price_desc">가격높은순</SelectItem>
+              <SelectItem value="price_asc">가격낮은순</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-      <div>
-        <Select value={sale} onValueChange={(v) => setSale(v as any)}>
-          <SelectTrigger className="w-full">
-            <SelectValue placeholder="판매상태" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">전체</SelectItem>
-            <SelectItem value="onsale">판매중</SelectItem>
-            <SelectItem value="soldout">품절</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+        <div>
+          <Select value={sale} onValueChange={(v) => setSale(v as any)}>
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="판매상태" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">전체</SelectItem>
+              <SelectItem value="onsale">판매중</SelectItem>
+              <SelectItem value="soldout">품절</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-      <div className="sm:justify-self-end">
-        <Button variant="outline" onClick={reset} className="w-full sm:w-auto">초기화</Button>
+        <div className="sm:justify-self-end">
+          <Button variant="outline" onClick={reset} className="w-full sm:w-auto">초기화</Button>
+        </div>
       </div>
     </div>
+    
+
   );
 }

@@ -3,6 +3,7 @@ import { RankNumber } from "@/components/atoms/RankNumber";
 import Thumb from "@/components/atoms/Thumb";
 import SoboroText from "@/components/atoms/SoboroText";
 import { Card } from "@/components/ui/card";
+import SoboroIcon from "@/components/atoms/SoboroIcon";
 
 const COLS = "grid-cols-[72px_minmax(0,1fr)_180px]";
 
@@ -17,7 +18,7 @@ export type RankingRowItem = {
 
 export default function RankingRow({ item }: { item: RankingRowItem }) {
   return (
-    <Card className="bg-white shadow-sm">
+    <Card className="bg-white shadow-sm card-holo-outline">
       <div className={`grid items-center gap-3 pr-4 grid-rows-[64px] ${COLS}`}>
         {/* 1) 순위 */}
         <RankNumber value={item.rank} />
@@ -35,7 +36,8 @@ export default function RankingRow({ item }: { item: RankingRowItem }) {
 
         {/* 3) 값(소보로) */}
         <div className="text-right">
-          <SoboroText value={item.value} />
+          {/* <SoboroText value={item.value} /> */}
+          <SoboroIcon value={item.value} size={50} />
         </div>
       </div>
     </Card>

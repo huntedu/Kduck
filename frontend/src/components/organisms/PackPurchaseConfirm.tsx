@@ -1,0 +1,34 @@
+// src/components/organisms/PackPurchaseConfirm.tsx
+'use client';
+import { toast } from 'sonner';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { usePurchase } from '@/store/purchase';
+
+export default function PackPurchaseConfirm() {
+  const { status, buy } = usePurchase();
+  const open = status === 'confirm';
+
+  return (
+    <AlertDialog open={open}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>구매 확인</AlertDialogTitle>
+        </AlertDialogHeader>
+        <p className="text-sm text-muted-foreground">
+          구매하시겠습니까? 완료된 거래는 취소할 수 없습니다.
+        </p>
+        <AlertDialogFooter>
+          <AlertDialogCancel onClick={() => usePurchase.setState({ status: 'idle' })}>취소</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={async () => {
+              await buy();                // 처리중 → 닫힘
+              toast.success('구매가 완료되었습니다'); // 완료 토스트만 표시
+            }}
+          >
+            예, 구매합니다
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}

@@ -7,6 +7,7 @@ import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import type { Pack } from '@/types/packMarket';
 import { cn } from '@/lib/utils';
+import { usePurchase } from '@/store/purchase';
 
 
 export default function PackCard({ pack }: { pack: Pack }) {
@@ -16,18 +17,19 @@ export default function PackCard({ pack }: { pack: Pack }) {
   const pct = Math.round((remaining / slots) * 100);
   const soldOut = pack.status === 'SOLDOUT';
   const onSale = pack.status === 'ONSALE';
+   const lowStock = onSale && remaining <= Math.max(1, Math.floor(slots * 0.1))
+  const { openWith } = usePurchase();
 
   const onBuy = () => {
-    const authed = document.cookie.split('; ').some(v => v.startsWith('session='));
-    if (!authed) { window.location.href = '/login?next=/first-market'; return; }
-    // TODO: 구매 Dialog 오픈
+    // 항상 로그인된 것으로 가정 → 바로 구매 모달
+    openWith(pack);
   };
 
   return (
-    <Card className="overflow-hidden p-0 gap-2">
+    <Card className="overflow-hidden p-0 gap-2 rounded-xl border-none card-holo-outline">
       {/* 상세로 이동: 이미지 클릭 */}
       <Link href={`/pack/detail/${pack.id}`} className="group block" aria-label={`${pack.name} 상세로 이동`}>
-        <div className="relative w-full aspect-[4/3] cursor-pointer">
+        <div className="relative z-0 w-full aspect-[4/3] cursor-pointer rounded-t-[inherit] overflow-hidden">
           <Image
             src={pack.cover_image_url ?? '/placeholder.png'}
             alt={pack.name}
@@ -39,7 +41,7 @@ export default function PackCard({ pack }: { pack: Pack }) {
       </Link>
 
       {/* 본문만 패딩 적용 */}      
-      <CardContent className="px-3 pb-3 pt-0 space-y-3">
+      <CardContent className="px-5 pb-5 pt-0 space-y-3">
         <div className="text-base font-semibold leading-tight">{pack.name}</div>
         <div className="text-xs text-muted-foreground">{pack.provider_name}</div>
 
@@ -56,27 +58,28 @@ export default function PackCard({ pack }: { pack: Pack }) {
           <span className="text-sm text-muted-foreground">남은 수량</span>
           <span className="text-base font-semibold">{remaining} / {slots}</span>
         </div>
+        {/* Progress: 트랙/인디케이터 색 */}
         <Progress
           value={pct}
           className={cn(
-            // 트랙 색
-            soldOut ? 'bg-rose-100' : 'bg-muted',
-            // 인디케이터 색 (shadcn Progress는 자식 div에 배경색이 들어감)
-            soldOut ? '[&>div]:bg-rose-300' : '[&>div]:bg-black'
+            "h-2 rounded-full overflow-hidden",
+            soldOut ? "bg-rose-100" : "bg-muted" // 끝. 자식 bg-* 제거
           )}
         />
-
+        
+        {/* Button: 상태별 */}
         <Button
-          className={cn(
-            'w-full',
-            onSale && 'bg-black text-white hover:bg-black/90',
-            soldOut && 'border-rose-300 bg-rose-100 text-rose-700 hover:bg-rose-100'
-          )}
-          variant={soldOut ? 'outline' : 'default'}
-          disabled={!onSale}
           onClick={onBuy}
+          disabled={!onSale}
+          className={cn(
+            "btn w-full",
+            onSale && "btn-holo-fill",                    // 판매중: glass hologram
+            onSale && (lowStock ? "animate-holo" : ""),                // 재고 낮음: 미세 반짝
+            soldOut && "btn-soldout-glass cursor-not-allowed"  // 품절: 흰 엣지 glass
+          )}
+          aria-disabled={!onSale}
         >
-          {soldOut ? '품절' : '구매 가능'}
+          {soldOut ? "품절" : "구매 가능"}
         </Button>
       </CardContent>
     </Card>
