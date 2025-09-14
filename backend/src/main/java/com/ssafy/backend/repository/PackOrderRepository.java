@@ -12,4 +12,11 @@ public interface PackOrderRepository extends JpaRepository<PackOrder, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select o from PackOrder o where o.id = :id")
     Optional<PackOrder> findByIdForUpdate(@Param("id") Long id);
+
+    Optional<PackOrder> findByIdempotencyKey(String idempotencyKey);
+
+    @Query("select coalesce(sum(o.quantity),0) from PackOrder o " +
+       "where o.packId = :packId and o.buyerId = :buyerId " +
+       "and o.status = com.ssafy.backend.enums.PackOrderStatus.PAID")
+    int sumPaidQuantityByBuyer(@Param("packId") Long packId, @Param("buyerId") Long buyerId);
 }

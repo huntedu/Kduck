@@ -24,6 +24,9 @@ public class PackRevealItem {
     @Column(name = "nft_id")
     private Long nftId; 
 
+    @Column(name = "card_id", nullable = false)   
+    private Long cardId;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "pack_reveal_id", nullable = false)
     private PackReveal packReveal;    

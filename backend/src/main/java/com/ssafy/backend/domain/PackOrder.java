@@ -48,14 +48,15 @@ public class PackOrder {
     @Column(name = "refunded_at")
     private LocalDateTime refundedAt;
 
-    // 다른 테이블(packs/buyers)과의 실제 연관을 만들지 않고 FK만 보유
     @Column(name = "pack_id", nullable = false)
     private Long packId;
 
     @Column(name = "buyer_id", nullable = false)
     private Long buyerId;
 
-    // ===== 편의 메서드(원하면 삭제 가능) =====
+    @Column(name = "idempotency_key", unique = true, length = 100)
+    private String idempotencyKey;
+
     public boolean isPaid() {
         return this.status == PackOrderStatus.PAID;
     }    
