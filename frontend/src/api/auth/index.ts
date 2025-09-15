@@ -13,9 +13,3 @@ export function loginWithProvider(provider: 'google' | 'kakao'): void {
 export async function logout(): Promise<void> {
   await axiosInstance.post('/logout');
 }
-
-// 내 정보 조회(로그인 유저)
-export async function getMe(): Promise<AuthUser> {
-  const response = await axiosInstance.get('/auth/me');
-  return response.data;
-}

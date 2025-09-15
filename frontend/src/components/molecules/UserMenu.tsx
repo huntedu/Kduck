@@ -10,12 +10,13 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import type { UserSummary } from '@/api/user/types'
-import { logout } from '@/api/auth/index';
+import { useAuthStore } from '@/store/auth';
 import Link from 'next/link'
 
 type Props = { user: UserSummary }
 
 export function UserMenu({ user }: Props) {
+  const logout = useAuthStore((s) => s.logout)
   const initials = user.name?.slice(0, 2) || 'U'
   const balance = (user.wallet?.balance ?? 0).toLocaleString('ko-KR')
 
@@ -64,11 +65,8 @@ export function UserMenu({ user }: Props) {
           <button
             className="w-full rounded-md px-2 py-1.5 text-left hover:bg-gray-100"
             onClick={async () => {
-              try {
-                await logout();
-              } finally {
-                window.location.href = '/';
-              }
+              await logout();
+              window.location.href = '/';
             }}
           >
             로그아웃

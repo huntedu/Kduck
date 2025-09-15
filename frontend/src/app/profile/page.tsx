@@ -1,21 +1,23 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
-import { getMe } from '@/api/user';
+import { useEffect } from 'react';
+import { useAuthStore } from '@/store/auth';
 import { LoginButton } from '@/components/molecules/LoginButton';
 
 export default function ProfilePage() {
-    const { data, isLoading, isError } = useQuery({
-        queryKey: ['me'],
-        queryFn: getMe,
-        retry: (count, err: any) => {
-          // 401 등 인증 실패는 재시도하지 않음
-          return !String(err?.message ?? '').includes('401') && count < 1
-        },
-    });
-    
-    if (isLoading) return <div className="mx-auto max-w-3xl p-6">로딩...</div>;
-    if (isError || !data) {
+    const user = useAuthStore((s) => s.user)
+    const loading = useAuthStore((s) => s.loading)
+    const hydrate = useAuthStore((s) => s.hydrate)
+
+    useEffect(() => {
+      // 탭 전환 등으로 초기 하이드레이션이 누락되었을 때 보강
+      if (user == null && !loading) {
+        hydrate()
+      }
+    }, [user, loading, hydrate])
+
+    if (loading) return <div className="mx-auto max-w-3xl p-6">로딩...</div>;
+    if (!user) {
         return (
             <div className="mx-auto max-w-3xl p-6">
                 <h1 className="mb-3 text-2xl font-semibold">마이페이지</h1>
@@ -30,9 +32,9 @@ export default function ProfilePage() {
       <h1 className="mb-3 text-2xl font-semibold">마이페이지</h1>
       <div className="rounded-xl border p-4">
         <div className="mb-1 text-sm text-gray-500">이름</div>
-        <div className="mb-3">{data.name}</div>
+        <div className="mb-3">{user.name}</div>
         <div className="mb-1 text-sm text-gray-500">이메일</div>
-        <div className="mb-3">{data.email}</div>
+        <div className="mb-3">{user.email}</div>
       </div>
     </div>
   );

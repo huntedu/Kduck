@@ -5,13 +5,10 @@ import { AppLogo } from '@/components/atoms/AppLogo'
 import { MainNav } from '@/components/molecules/MainNav'
 import { LoginButton } from '@/components/molecules/LoginButton'
 import { UserMenu } from '@/components/molecules/UserMenu'
-import type { UserSummary } from '@/api/user/types'
+import { useAuthStore } from '@/store/auth'
 
-type Props = {
-  currentUser?: UserSummary | null
-}
-
-export function Navbar({ currentUser }: Props) {
+export function Navbar() {
+    const user = useAuthStore((s) => s.user)
     return (
     <header className="sticky top-0 z-50 w-full border-b bg-white/80 backdrop-blur">
       <div className="mx-auto flex h-14 md:h-16 max-w-6xl items-center justify-between px-4">
@@ -24,7 +21,13 @@ export function Navbar({ currentUser }: Props) {
           </div>
         </div>
         <div className="flex items-center gap-3">
-        {currentUser ? <UserMenu user={currentUser} /> : <LoginButton />}
+        {user ? <UserMenu user={{
+          userId: user.userId,
+          name: user.name,
+          email: user.email,
+          profileImageUrl: user.profileImageUrl,
+          wallet: { balance: 0 },
+        }} /> : <LoginButton />}
         </div>
       </div>
     </header>
