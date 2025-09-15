@@ -54,6 +54,24 @@ public class PackDtos {
         }
     }
 
+    public record PackOpenResponse(
+        Long packOrderId,
+        Long packRevealId,
+        String contractAddress,
+        long chainId,
+        java.util.List<Item> items
+    ) {
+        public record Item(
+            Long revealItemId,
+            Long cardId,
+            String cardTitle,
+            Boolean success,
+            String errorMessage,
+            String tokenId,
+            String transactionHash
+        ) {}        
+    }
+
 }
 
 
