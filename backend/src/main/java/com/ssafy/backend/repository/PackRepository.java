@@ -1,11 +1,16 @@
 package com.ssafy.backend.repository;
 
 import com.ssafy.backend.domain.Pack;
+
+import jakarta.persistence.LockModeType;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import jakarta.persistence.LockModeType;
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.Optional;
@@ -141,4 +146,8 @@ GROUP BY
     ORDER BY c.id
     """, nativeQuery = true)
     List<CompositionProjection> findComposition(@Param("packId") Integer packId);
+
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("select p from Pack p where p.id = :id")
+  Optional<Pack> findByIdForUpdate(@Param("id") Integer id);
 }

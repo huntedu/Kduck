@@ -18,5 +18,5 @@ public interface PackOrderRepository extends JpaRepository<PackOrder, Long> {
     @Query("select coalesce(sum(o.quantity),0) from PackOrder o " +
        "where o.packId = :packId and o.buyerId = :buyerId " +
        "and o.status = com.ssafy.backend.enums.PackOrderStatus.PAID")
-    int sumPaidQuantityByBuyer(@Param("packId") Long packId, @Param("buyerId") Long buyerId);
+    int sumPaidQuantityByBuyer(@Param("packId") Integer packId, @Param("buyerId") Integer buyerId);
 }

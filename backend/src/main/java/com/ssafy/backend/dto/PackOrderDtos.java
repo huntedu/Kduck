@@ -19,7 +19,7 @@ public final class PackOrderDtos {
     public static record BuyRevealResponse(
             Long orderId,
             Long packId,
-            Long buyerId,
+            int buyerId,
             int quantity,
             BigDecimal unitPrice,
             BigDecimal totalPrice,

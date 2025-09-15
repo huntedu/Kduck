@@ -19,9 +19,9 @@ public class PackReveal {
     private Long id;
 
     @Column(name = "buyer_id", nullable = false)
-    private Long buyerId;
+    private Integer buyerId;
 
-    @Column(name = "slots", nullable = false)
+    @Column(name = "slots")
     private Integer slots;
 
     @Column(name = "vrf_request_id")

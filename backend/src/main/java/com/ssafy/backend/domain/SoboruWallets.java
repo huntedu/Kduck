@@ -11,16 +11,19 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @Builder
 @Entity
-@Table(name = "wallets")
-public class Wallet {
+@Table(
+  name = "soboruwallets",
+  uniqueConstraints = @UniqueConstraint(name = "uk_soboruwallets_user", columnNames = "user_id")
+)
+public class SoboruWallets {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Integer id;
 
     @Column(nullable = false, precision = 38, scale = 18)
     private BigDecimal balance;
 
     @Column(name = "user_id", nullable = false)
-    private Long userId;
+    private Integer userId;
 }

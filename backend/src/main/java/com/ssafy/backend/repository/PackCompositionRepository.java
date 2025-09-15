@@ -20,7 +20,7 @@ public interface PackCompositionRepository extends JpaRepository<PackComposition
     @Query("select c from PackComposition c where c.pack.id = :packId")
     List<PackComposition> findAllByPackIdForUpdate(@Param("packId") Long packId);
 
-    @Query("select coalesce(sum(c.currentQuantity),0) from PackComposition c where c.packId = :packId")
+    @Query("select coalesce(sum(c.currentQuantity),0) from PackComposition c where c.pack.id = :packId")
     Optional<Integer> sumRemainingByPackId(@Param("packId") Integer packId);
 
     @Modifying

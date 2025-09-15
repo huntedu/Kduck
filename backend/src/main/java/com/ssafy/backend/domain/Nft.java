@@ -25,7 +25,7 @@ public class Nft {
     private Long cardId;      // 카드 ID (FK → cards)
 
     @Column(name = "user_id", nullable = false)
-    private Long ownerId;     // 소유자 ID (FK → users)
+    private Integer ownerId;     // 소유자 ID (FK → users)
 
     @Column(name = "idol_id")
     private Long idolId;      // 아이돌 ID (FK → idols, nullable)

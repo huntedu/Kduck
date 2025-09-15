@@ -52,7 +52,7 @@ public class PackOrder {
     private Long packId;
 
     @Column(name = "buyer_id", nullable = false)
-    private Long buyerId;
+    private Integer buyerId;
 
     @Column(name = "idempotency_key", unique = true, length = 100)
     private String idempotencyKey;

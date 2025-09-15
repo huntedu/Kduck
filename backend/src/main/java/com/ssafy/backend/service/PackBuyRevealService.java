@@ -25,7 +25,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public class PackBuyRevealService {
 
     private final PackRepository packRepo;
-    private final WalletRepository walletRepo;
+    private final SoboruWalletRepository soboruWalletRepo;
     private final UserRepository usersRepo; 
     private final PackOrderRepository orderRepo;
     private final PackCompositionRepository compRepo;
@@ -35,7 +35,7 @@ public class PackBuyRevealService {
     private final Minting minting;
 
     @Transactional
-    public BuyRevealResponse buyAndReveal(Long userId, Long packId, BuyRevealRequest req) {
+    public BuyRevealResponse buyAndReveal(Integer userId, Integer packId, BuyRevealRequest req) {
 
         final int qty = req.quantity();
         final String idemKey = req.idempotencyKey();
@@ -62,7 +62,7 @@ public class PackBuyRevealService {
         // 1) Pack / Wallet 잠금
         Pack pack = packRepo.findByIdForUpdate(packId.intValue())
                 .orElseThrow(() -> new EntityNotFoundException("PACK_NOT_FOUND"));
-        Wallet wallet = walletRepo.findByUserIdForUpdate(userId)
+        SoboruWallets wallet = soboruWalletRepo.findByUserIdForUpdate(userId.intValue())
                 .orElseThrow(() -> new EntityNotFoundException("WALLET_NOT_FOUND"));
 
         // 2) 기간/재고/한도/잔액 검증
@@ -104,7 +104,7 @@ public class PackBuyRevealService {
 
         // 3) 잔액 차감 + 주문 생성(PAID)
         wallet.setBalance(wallet.getBalance().subtract(total));
-        walletRepo.save(wallet);
+        soboruWalletRepo.save(wallet);
 
         // PackOrder 엔티티의 createdAt/paidAt 이 LocalDateTime 이라면 변환해서 넣어준다.
         LocalDateTime nowLdt = nowTs.toLocalDateTime();
