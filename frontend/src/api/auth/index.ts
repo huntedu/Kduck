@@ -3,14 +3,10 @@
 import axiosInstance from '@/utils/axiosInstance';
 import { AuthUser } from './types';
 
-// 구글 로그인
-export async function loginWithGoogle(): Promise<void> {
-  await axiosInstance.get('/auth/login/google');
-}
-
-// 카카오 로그인
-export async function loginWithKakao(): Promise<void> {
-  await axiosInstance.get('/auth/login/kakao');
+export function loginWithProvider(provider: 'google' | 'kakao'): void {
+  const url = `${axiosInstance.defaults.baseURL}/auth/login/${provider}`
+  console.log('[LOGIN] redirect →', url)
+  window.location.assign(url)
 }
 
 // 로그아웃

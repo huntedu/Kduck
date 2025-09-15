@@ -7,8 +7,8 @@ import { Navbar } from '@/components/organisms/Navbar';
 // 서버에서 쿠키/세션으로 userId 꺼내는 예시
 // 실제 구현에 맞게 교체하세요.
 import { cookies } from 'next/headers'
-import { getUserSummary } from '@/lib/user'
-import type { UserSummary } from '@/types/userApi'
+import { getUserSummary } from '@/api/user'
+import type { UserSummary } from '@/api/user/types'
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const cookieStore = await cookies()

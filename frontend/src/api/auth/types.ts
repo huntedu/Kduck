@@ -1,12 +1,12 @@
 // src/api/auth/types.ts
 
 export interface AuthUser {
-  userId: string;
+  userId: number;
   name: string;
   email: string;
   profileImageUrl: string;
   role: string;
-  provider: string;
+  provider: 'google' | 'kakao';
   walletAddress: string;
-  joinedAt: string; // TimeStamp
+  joinedAt: string;
 }
