@@ -33,11 +33,8 @@ public class UserService {
     private final WalletGenerator walletGenerator;
     private final S3StorageService s3StorageService;
     private final S3UrlService s3UrlService;
-<<<<<<< HEAD
     private final SoboruWalletRepository SoboruWalletRepository;
-=======
     private final KmsService kmsService;
->>>>>>> develop
 
 
     @Transactional
