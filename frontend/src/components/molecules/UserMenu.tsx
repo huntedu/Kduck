@@ -9,7 +9,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import type { UserSummary } from '@/types/userApi'
+import type { UserSummary } from '@/api/user/types'
+import { logout } from '@/api/auth/index';
 import Link from 'next/link'
 
 type Props = { user: UserSummary }
@@ -60,7 +61,18 @@ export function UserMenu({ user }: Props) {
         </DropdownMenuItem>
         <DropdownMenuSeparator className="my-2" />
         <DropdownMenuItem asChild>
-          <button className="w-full rounded-md px-2 py-1.5 text-left hover:bg-gray-100">로그아웃</button>
+          <button
+            className="w-full rounded-md px-2 py-1.5 text-left hover:bg-gray-100"
+            onClick={async () => {
+              try {
+                await logout();
+              } finally {
+                window.location.href = '/';
+              }
+            }}
+          >
+            로그아웃
+          </button>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

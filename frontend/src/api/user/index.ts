@@ -19,13 +19,13 @@ export async function getAllUsers(): Promise<UserListResponse> {
 }
 
 // 유저 정보 조회
-export async function getUser(userId: string): Promise<User> {
+export async function getUser(userId: number): Promise<User> {
   const response = await axiosInstance.get(`/user/${userId}`);
   return response.data;
 }
 
 // 모달용 유저 정보 조회
-export async function getUserSummary(userId: string): Promise<UserSummary> {
+export async function getUserSummary(userId: number): Promise<UserSummary> {
   const response = await axiosInstance.get(`/user/${userId}/summary`);
   return response.data;
 }
@@ -49,7 +49,7 @@ export async function createUser(request: CreateUserRequest): Promise<User> {
 }
 
 // 유저 삭제
-export async function deleteUser(userId: string): Promise<void> {
+export async function deleteUser(userId: number): Promise<void> {
   await axiosInstance.delete(`/user/${userId}`);
 }
 
@@ -61,7 +61,7 @@ export async function updateUser(request: UpdateUserRequest): Promise<User> {
 
 // 프로필 이미지 수정
 export async function updateProfileImage(
-  userId: string,
+  userId: number,
   request: UpdateProfileImageRequest
 ): Promise<UpdateProfileImageResponse> {
   const formData = new FormData();

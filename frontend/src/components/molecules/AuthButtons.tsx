@@ -1,6 +1,8 @@
 // src/components/molecules/AuthButtons.tsx
 'use client'
 
+import { loginWithProvider } from "@/api/auth"
+
 type Props = {
     direction?: 'row' | 'col'    // 기본 col (모달용)
     compact?: boolean            // 필요 시 버튼 높이 조절
@@ -10,20 +12,25 @@ type Props = {
     const base = `w-full rounded-[12px] px-4 ${compact ? 'py-2' : 'py-3'} text-sm font-medium flex items-center gap-2 justify-center`
     return (
         <div className={`flex flex-${direction} gap-2 w-full`}>
-      <a
-        href="/oauth2/authorization/google"
+      <button
+        type="button"
+        onClick={() => loginWithProvider('google')}
         className={`${base} border border-gray-300 bg-white text-gray-900 hover:bg-gray-50`}
+        aria-label="Google로 로그인"
       >
         <GoogleIcon />
         <span>Google로 계속하기</span>
-      </a>
-      <a
-        href="/oauth2/authorization/kakao"
+      </button>
+
+      <button
+        type="button"
+        onClick={() => loginWithProvider('kakao')}
         className={`${base} bg-[#FEE500] text-gray-900 hover:brightness-95`}
+        aria-label="KakaoTalk으로 로그인"
       >
         <KakaoIcon />
         <span>KakaoTalk으로 계속하기</span>
-      </a>
+      </button>
     </div>
   )
 }
