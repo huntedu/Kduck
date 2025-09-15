@@ -49,7 +49,7 @@ public class PackBuyRevealService {
 
             var items = revealItemRepo.findAllByPackReveal_Id(reveal.getId())
                     .stream()
-                    .map(it -> new BuyRevealResponse.RevealedCard(it.getCardId(), it.getNftId()))
+                    .map(it -> new BuyRevealResponse.RevealedCard(it.getCardId(), it.getNft().getId()))
                     .toList();
 
             return new BuyRevealResponse(
@@ -122,6 +122,14 @@ public class PackBuyRevealService {
                 .build();
         order = orderRepo.save(order);
 
+        // 3.5) 리빌/아이템 이력 저장 — openedAt 도 LocalDateTime 라 가정
+        PackReveal reveal = PackReveal.builder()
+                .buyerId(userId)
+                .packOrder(order)  
+                .openedAt(LocalDateTime.now())
+                .build();
+        reveal = revealRepo.save(reveal);
+
         // 4) 리빌 (팩당 3장 × qty) — 남은 조각 기준 가중 랜덤
         int draws = qty * 3;
         List<PackComposition> comps = compRepo.findAllByPackIdForUpdate(packId.longValue());
@@ -173,7 +181,7 @@ public class PackBuyRevealService {
                 throw new IllegalStateException("MINT_FAILED: " + mintResult.getOrDefault("error", "unknown"));
             }
             String onchainTokenId = String.valueOf(mintResult.get("tokenId"));
-            // String txHash = String.valueOf(mintResult.get("txHash")); // 필요하면 엔티티에 필드 추가해 저장
+            String txHash = String.valueOf(mintResult.get("txHash")); // 필요하면 엔티티에 필드 추가해 저장
 
             // Nft 엔티티 저장 (✅ 실제 온체인 tokenId 사용)
             Nft nft = Nft.builder()
@@ -182,30 +190,21 @@ public class PackBuyRevealService {
                     .ownerId(userId)
                     .idolId(null)
                     .createdAt(LocalDateTime.now())
+                    .txHash(txHash)  
                     .build();
             nft = nftRepo.save(nft);
 
-            revealed.add(new BuyRevealResponse.RevealedCard(
-                    picked.getCard().getId().longValue(), nft.getId()));
-
-        }
-
-        // 6) 리빌/아이템 이력 저장 — openedAt 도 LocalDateTime 라 가정
-        PackReveal reveal = PackReveal.builder()
-                .buyerId(userId)
-                .packOrder(order)  
-                .openedAt(LocalDateTime.now())
-                .build();
-        reveal = revealRepo.save(reveal);
-
-        for (BuyRevealResponse.RevealedCard rc : revealed) {
+            // 👉 민팅 직후, 같은 스코프에서 바로 PackRevealItem 저장
             PackRevealItem item = PackRevealItem.builder()
                     .packReveal(reveal)
-                    .cardId(rc.cardId())
-                    .nftId(rc.nftId())
+                    .cardId(picked.getCard().getId().longValue())
+                    .nft(nft) // 여기에 방금 저장한 nft 객체
                     .assignedAt(LocalDateTime.now())
                     .build();
             revealItemRepo.save(item);
+
+            revealed.add(new BuyRevealResponse.RevealedCard(
+                    picked.getCard().getId().longValue(), nft.getId()));
         }
 
         // 7) 응답

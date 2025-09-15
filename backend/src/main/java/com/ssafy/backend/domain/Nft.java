@@ -32,4 +32,7 @@ public class Nft {
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt; // 민팅 시각
+
+    @Column(name = "txhash", unique = true, nullable = false, length = 66)
+    private String txHash;
 }

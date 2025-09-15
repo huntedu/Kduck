@@ -18,14 +18,12 @@ public class PackRevealItem {
     @Column(name = "assigned_at", nullable = false)
     private LocalDateTime assignedAt;
 
-    @Column(name = "tx_hash")
-    private String txHash;
-
-    @Column(name = "nft_id")
-    private Long nftId; 
-
     @Column(name = "card_id", nullable = false)   
     private Long cardId;
+
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "nft_id", nullable = false)
+    private Nft nft;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "pack_reveal_id", nullable = false)
