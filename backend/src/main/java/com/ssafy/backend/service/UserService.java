@@ -8,6 +8,7 @@ import com.ssafy.backend.enums.Role;
 import com.ssafy.backend.repository.UserRepository;
 import com.ssafy.backend.s3.S3StorageService;
 import com.ssafy.backend.s3.S3UrlService;
+import com.ssafy.backend.kms.KmsService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ public class UserService {
     private final WalletGenerator walletGenerator;
     private final S3StorageService s3StorageService;
     private final S3UrlService s3UrlService;
+    private final KmsService kmsService;
 
 
     @Transactional
@@ -46,7 +48,7 @@ public class UserService {
                 .profileImageBucket(null)
                 .profileImageKey(null)
                 .walletAddress(wallet.getAddress())
-                .walletPrivateKey(wallet.getPrivateKey())
+                .walletPrivateKey(kmsService.encrypt(wallet.getPrivateKey()))
                 .build());
 
         return toResponse(saved);
@@ -136,6 +138,13 @@ public class UserService {
                 ))
                 .toList();
         return new UserDtos.ProvidersResponse(items);
+    }
+
+    @Transactional(readOnly = true)
+    public String getUserWalletPrivateKey(Integer userId) {
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
+        return kmsService.decrypt(user.getWalletPrivateKey());
     }
 
 
