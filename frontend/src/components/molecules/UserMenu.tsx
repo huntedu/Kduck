@@ -45,7 +45,7 @@ export function UserMenu({ user }: Props) {
         <div className="mb-2 rounded-lg bg-gray-50 p-2 text-sm">
           <div className="flex items-center justify-between">
             <span className="text-gray-600">지갑 잔액</span>
-            <span className="font-semibold">{balance} 원</span>
+            <span className="font-semibold">{balance} 소보로</span>
           </div>
         </div>
 

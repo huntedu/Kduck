@@ -1,31 +1,36 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { LoginRequired } from '@/components/molecules/LoginRequired';
 import { useAuthStore } from '@/store/auth';
-import { LoginButton } from '@/components/molecules/LoginButton';
 
 export default function ProfilePage() {
-    const user = useAuthStore((s) => s.user)
-    const loading = useAuthStore((s) => s.loading)
-    const hydrate = useAuthStore((s) => s.hydrate)
+  const user = useAuthStore((s) => s.user);
+  const loading = useAuthStore((s) => s.loading);
+  const hydrate = useAuthStore((s) => s.hydrate);
+  const logout = useAuthStore((s) => s.logout); // 토큰/세션 정리 함수가 있으면 사용
 
-    useEffect(() => {
-      // 탭 전환 등으로 초기 하이드레이션이 누락되었을 때 보강
-      if (user == null && !loading) {
-        hydrate()
-      }
-    }, [user, loading, hydrate])
+  const tried = useRef(false);
+  useEffect(() => {
+    if (tried.current) return;
+    tried.current = true;
 
-    if (loading) return <div className="mx-auto max-w-3xl p-6">로딩...</div>;
-    if (!user) {
-        return (
-            <div className="mx-auto max-w-3xl p-6">
-                <h1 className="mb-3 text-2xl font-semibold">마이페이지</h1>
-                <p className="text-gray-600 mb-4">로그인이 필요합니다.</p>
-                <LoginButton />
-            </div>
-        );
-    } 
+    if (!user && !loading) {
+      Promise.resolve(hydrate()).catch(() => {
+        logout?.();
+      });
+    }
+  }, [user, loading, hydrate, logout]);
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-3xl p-6 flex flex-col items-center justify-center min-h-[300px]">
+        <div>로딩...</div>
+      </div>
+    );
+  }
+
+  if (!user) return <LoginRequired />;
 
   return (
     <div className="mx-auto max-w-3xl p-6">
