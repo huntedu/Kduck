@@ -8,6 +8,7 @@ import { PackDetailInfoSectionProps } from "@/types/pack";
 
 export function PackDetailInfoSection(props: PackDetailInfoSectionProps) {
   const [saleEnds, setSaleEnds] = useState<string | null>(null);
+
   useEffect(() => {
     setSaleEnds(getRemainingTime(props.endsAt));
     const interval = setInterval(() => {
@@ -19,23 +20,26 @@ export function PackDetailInfoSection(props: PackDetailInfoSectionProps) {
   return (
     <div className="grid lg:grid-cols-2 grid-cols-1 gap-10 items-stretch w-full">
       <Card className="p-8 flex justify-center items-center h-full min-h-[300px] lg:min-h-0">
-        <PackDetailThumbnailImage src={props.thumbnailUrl} alt="NFT Pack Thumbnail" />
+        {/* API 변수명에 맞춰 thumbnailUrl 대신 coverImageUrl 사용 */}
+        <PackDetailThumbnailImage src={props.coverImageUrl} alt="NFT Pack Thumbnail" />
       </Card>
       <div className="flex flex-col gap-6 h-full">
+        {/* packName → name, company → providerName 등 API명과 동일하게 변경 */}
         <PackDetailMainInfoCard
-          packName={props.packName}
+          packName={props.name}
           description={props.description}
-          company={props.company}
-          saleDate={props.saleDate}
+          providerName={props.providerName}
+          saleDate={props.startsAt ? new Date(props.startsAt).toLocaleDateString() : ""}
         />
         <PackDetailPurchaseCard
           price={props.price}
           saleEnds={saleEnds ?? ""}
-          saleEndsAt={props.endsAt}
-          stock={props.stock}
-          stockMax={props.stockMax}
+          endsAt={props.endsAt}
+          remainingSlots={props.remainingSlots}
+          totalSlots={props.totalSlots}
           purchaseLimit={props.purchaseLimit}
           onBuy={props.onBuy}
+          status={props.status}
         />
       </div>
     </div>
