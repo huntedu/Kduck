@@ -34,24 +34,24 @@ public class SecurityConfig {
                 )
 
                 .oauth2Login(oauth -> oauth
-                                .loginPage("/login")
-                                .userInfoEndpoint(userInfo -> userInfo.userService(customOAuth2UserService))
-                                .successHandler((request, response, authentication) -> {
-                                    var principal = (UserPrincipal) authentication.getPrincipal(); // 이미 생성해 두신 클래스
-                                    String uid = principal.getUserId();
+                        .loginPage("/login")
 
-                                    request.getSession(true);
+                        .userInfoEndpoint(userInfo -> userInfo.userService(customOAuth2UserService))
 
-                                    String callback = org.springframework.web.util.UriComponentsBuilder
-                                            .fromUriString("https://kduck.store")
-                                            .queryParam("uid", uid)
-                                            .build()
-                                            .toUriString();
+                        .successHandler((request, response, authentication) -> {
+//                            var principal = (UserPrincipal) authentication.getPrincipal();
+//                            String uid = principal.getUserId();
+//
+//                            request.getSession(true);
 
-                                    response.sendRedirect(callback);
-                                })
-                        // .failureHandler(...)
+                            response.sendRedirect("/");
+                        })
+
+                        .failureHandler((request, response, ex) -> {
+                            response.sendRedirect("/?login=error");
+                        })
                 )
+
 
                 .logout(Customizer.withDefaults());
 
@@ -61,6 +61,7 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOrigins(List.of(
+                "https://www.kduck.store",
                 "https://kduck.store",
                 "http://localhost:5173"
         ));

@@ -5,6 +5,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface NftRepository extends JpaRepository<Nft, Long> {
-    List<Nft> findAllByOwnerId(Long ownerId);
+    List<Nft> findAllByOwnerId(Integer ownerId);
 }
 

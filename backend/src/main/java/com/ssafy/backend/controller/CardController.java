@@ -28,4 +28,15 @@ public class CardController {
     public ResponseEntity<?> getCards(){
         return ResponseEntity.ok(cardService.getCards());
     }
+
+    @GetMapping("/{cardId}")
+    public ResponseEntity<?> getCardById(@PathVariable Integer cardId){
+        return ResponseEntity.ok(cardService.getCardById(cardId));
+    }
+
+    @DeleteMapping("/{cardId}")
+    public ResponseEntity<?> deleteCardById(@PathVariable Integer cardId) throws Exception {
+        cardService.deleteCardById(cardId);
+        return ResponseEntity.ok().build();
+    }
 }

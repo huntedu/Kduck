@@ -16,6 +16,7 @@ import java.util.Optional;
 
 @Repository
 public interface PackCompositionRepository extends JpaRepository<PackComposition,Integer> {
+<<<<<<< HEAD
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from PackComposition c where c.pack.id = :packId")
     List<PackComposition> findAllByPackIdForUpdate(@Param("packId") Long packId);
@@ -28,4 +29,7 @@ public interface PackCompositionRepository extends JpaRepository<PackComposition
        "where c.id = :id and c.currentQuantity > 0")
     int decrementCurrentQuantity(@Param("id") Integer id);
 
+=======
+    boolean existsByCard_Id(Integer cardId);
+>>>>>>> develop
 }
