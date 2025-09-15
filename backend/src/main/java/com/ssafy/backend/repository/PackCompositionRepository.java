@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface PackCompositionRepository extends JpaRepository<PackComposition,Integer> {
+    boolean existsByCard_Id(Integer cardId);
 }
