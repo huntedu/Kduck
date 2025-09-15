@@ -43,6 +43,8 @@ dependencies {
     implementation 'io.github.cdimascio:java-dotenv:5.2.2'
     implementation 'org.web3j:crypto:4.10.3'
     implementation 'org.web3j:core:4.10.3'
+    implementation 'software.amazon.awssdk:kms:2.25.0'
+    implementation 'software.amazon.awssdk:core:2.25.0'
 }
 
 tasks.named('test') {
