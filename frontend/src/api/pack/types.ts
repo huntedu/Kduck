@@ -5,7 +5,9 @@ export type PackStatus = 'UPCOMING' | 'PUBLIC' | 'SOLD_OUT' | 'ENDED';
 export interface Pack {
   packId: number;
   name: string;
+  description: string;
   providerName: string;
+  purchaseLimit: number;
   price: number;
   startsAt: string; // ISO timestamp
   endsAt: string;
@@ -13,15 +15,13 @@ export interface Pack {
   totalSlots: number;
   coverImageUrl: string;
   status: PackStatus;
-  description?: string;
-  purchaseLimit?: number;
 }
 
 export interface PackSummaryResponse {
   packs: Pack[];
 }
 
-export interface PackCompositionItem {
+export interface PackComposition {
   cardId: number;
   cardTitle: string;
   artistName: string;
@@ -41,7 +41,7 @@ export interface PackOrderItem {
 
 export interface PackDetailResponse {
   pack: Pack;
-  composition: PackCompositionItem[];
+  composition: PackComposition[];
   orders: {
     items: PackOrderItem[];
   };

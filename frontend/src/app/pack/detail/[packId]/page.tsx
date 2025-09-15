@@ -1,33 +1,48 @@
 // src/app/pack/detail/[packId]/page.tsx: 팩 상세 페이지
 "use client";
 
+import { useParams } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { getPackDetail } from "@/api/pack";
+import { PackDetailResponse } from "@/api/pack/types";
 import { PackDetailInfoSection } from "@/components/templates/PackDetailInfoSection";
 import { PackCompositionCardListSection } from "@/components/templates/PackCompositionCardListSection";
 import { PackPurchaseListSection } from "@/components/templates/PackPurchaseListSection";
-import { packDetailMock } from "@/mock/packDetailMock";
 
 export default function Page() {
-  const data = packDetailMock;
+  const { packId } = useParams();
+  
+  const { data, isLoading, error } = useQuery<PackDetailResponse>({
+    queryKey: ["packDetail", packId],
+    queryFn: () => getPackDetail(Number(packId)),
+    enabled: !!packId,
+  });
 
+  if (isLoading) return <div>Loading...</div>;
+  if (error) return <div>오류가 발생했습니다.</div>;
+  if (!data) return <div>데이터가 없습니다.</div>;
+
+  // PackDetail API 응답 데이터를 하위 컴포넌트용 props로 가공
   const packData = {
-    thumbnailUrl: data.pack.coverImageUrl,
-    packName: data.pack.name,
+    coverImageUrl: data.pack.coverImageUrl,
+    name: data.pack.name,
     description: data.pack.description,
-    company: data.pack.providerName,
-    saleDate: new Date(data.pack.startsAt).toLocaleDateString(),
-    price: data.pack.price.toLocaleString(),
-    stock: data.pack.remainingSlots,
-    stockMax: data.pack.totalSlots,
+    providerName: data.pack.providerName,
+    startsAt: data.pack.startsAt,
+    price: data.pack.price,
+    remainingSlots: data.pack.remainingSlots,
+    totalSlots: data.pack.totalSlots,
     endsAt: data.pack.endsAt,
     purchaseLimit: data.pack.purchaseLimit,
     onBuy: () => alert("구매 처리 로직"),
+    status: data.pack.status,
   };
 
   return (
     <div className="container mx-auto px-8 py-8">
       <PackDetailInfoSection {...packData} />
       <PackCompositionCardListSection composition={data.composition} />
-      <PackPurchaseListSection orders={packDetailMock.orders.items} />
+      <PackPurchaseListSection orders={data.orders.items} />
     </div>
   );
 }

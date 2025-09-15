@@ -7,13 +7,15 @@ import { PackDetailPurchaseCardProps } from "@/types/pack";
 export function PackDetailPurchaseCard({
   price,
   saleEnds,
-  saleEndsAt,
-  stock,
-  stockMax,
+  endsAt,
+  remainingSlots,
+  totalSlots,
   purchaseLimit,
   onBuy,
+  status,
 }: PackDetailPurchaseCardProps) {
-  const isSaleEnded = saleEndsAt ? new Date(saleEndsAt) <= new Date() : false;
+  const isSaleEnded = status === "ENDED";
+
   return (
     <Card className="p-8 flex flex-col gap-6 rounded-xl border border-gray-400 h-full">
       <div className="flex justify-between gap-10 pb-4 pr-6">
@@ -22,15 +24,11 @@ export function PackDetailPurchaseCard({
           <PackDetailSaleEndsBlock saleEnds={saleEnds} isSaleEnded={isSaleEnded} />
         </div>
         <div className="flex flex-col items-start gap-0 min-w-[180px]">
-          <PackDetailRemainingQuantityBlock stock={stock} stockMax={stockMax} />
+          <PackDetailRemainingQuantityBlock remainingSlots={remainingSlots} totalSlots={totalSlots} />
           <PackDetailPurchaseLimitBlock purchaseLimit={purchaseLimit} />
         </div>
       </div>
-      <PackDetailBuyButton
-        onBuy={onBuy}
-        stock={stock}
-        saleEndsAt={saleEndsAt}
-      />
+      <PackDetailBuyButton onBuy={onBuy} remainingSlots={remainingSlots} status={status} />
     </Card>
   );
 }
