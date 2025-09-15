@@ -9,9 +9,7 @@ public final class CardDtos {
             String title,
             String description,
             String authorName,
-            Integer authorId,
-            Integer price,
-            Integer quantity
+            Integer authorId
     ) {}
 
     public record CardResponse(
@@ -20,9 +18,6 @@ public final class CardDtos {
             String description,
             String authorName,
             Integer authorId,
-            Integer price,
-            Integer quantity,
-            Integer currentQuantity,
             String coverImageUrl,
             String videoUrl,
             Timestamp createdAt

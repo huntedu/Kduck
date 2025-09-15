@@ -21,8 +21,8 @@ public class PackComposition {
     @Column(name="current_quantiity")
     private Integer currentQuantity;
 
-    @Column(name="probability", precision = 18, scale = 9)
-    private Integer probability;
+    @Column(name="probability")
+    private Double probability;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name="card_id", nullable=false)

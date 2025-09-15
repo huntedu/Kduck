@@ -38,9 +38,6 @@ public class CardService {
                 .description(meta.description())
                 .authorName(meta.authorName())
                 .authorId(meta.authorId())
-                .price(meta.price())
-                .quantity(meta.quantity())
-                .currentQuantity(meta.quantity())
                 .coverImageBucket(imageRef != null ? imageRef.bucket() : null)
                 .coverImageKey(imageRef != null ? imageRef.key() : null)
                 .videoBucket(videoUp != null ? videoUp.ref().bucket() : null)
@@ -57,9 +54,6 @@ public class CardService {
                 saved.getDescription(),
                 saved.getAuthorName(),
                 saved.getAuthorId(),
-                saved.getPrice(),
-                saved.getQuantity(),
-                saved.getCurrentQuantity(),
                 presigned,
                 video_presigned,
                 saved.getCreatedAt()
@@ -81,9 +75,6 @@ public class CardService {
                     card.getDescription(),
                     card.getAuthorName(),
                     card.getAuthorId(),
-                    card.getPrice(),
-                    card.getQuantity(),
-                    card.getCurrentQuantity(),
                     presigned,
                     video_presigned,
                     card.getCreatedAt()
@@ -104,9 +95,6 @@ public class CardService {
                 card.getDescription(),
                 card.getAuthorName(),
                 card.getAuthorId(),
-                card.getPrice(),
-                card.getQuantity(),
-                card.getCurrentQuantity(),
                 presigned,
                 video_presigned,
                 card.getCreatedAt()

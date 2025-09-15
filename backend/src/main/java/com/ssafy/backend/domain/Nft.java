@@ -30,6 +30,9 @@ public class Nft {
     @Column(name = "idol_id")
     private Long idolId;      // 아이돌 ID (FK → idols, nullable)
 
+    @Column(name = "price")
+    private Double price;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt; // 민팅 시각
 

@@ -77,17 +77,18 @@ public class PackBuyRevealService {
             throw new IllegalStateException("PACK_ENDED");
         }
 
-        // 남은 수량 (pack_composition.current_quantity 합) — Repository 가 Optional<Integer> 반환한다고 가정
-        int remaining = compRepo.sumRemainingByPackId(packId.intValue()).orElse(0);
-        if (remaining < qty) throw new IllegalStateException("OUT_OF_STOCK");
+        Integer packRemain = pack.getCurrentQuantity() == null ? pack.getQuantity() : pack.getCurrentQuantity();
+        if (packRemain == null || packRemain < qty) {
+            throw new IllegalStateException("OUT_OF_STOCK");
+        }
 
         // 1회 한도 (perWalletLimit 이 Integer 라 가정)
-        if (pack.getPerWalletLimit() != null && qty > pack.getPerWalletLimit()) {
+        if (pack.getPerPackLimit() != null && qty > pack.getPerPackLimit()) {
             throw new IllegalStateException("OVER_ONCE_LIMIT");
         }
 
         // 누적 한도 — sumPaidQuantityByBuyer 가 int 반환
-        int userPaid = orderRepo.sumPaidQuantityByBuyer(packId, userId);
+        int userPaid = orderRepo.sumPaidQuantityByBuyer(pack.getId(), userId);
         if (pack.getPerWalletLimit() != null && userPaid + qty > pack.getPerWalletLimit()) {
             throw new IllegalStateException("OVER_TOTAL_LIMIT");
         }
@@ -105,6 +106,9 @@ public class PackBuyRevealService {
         // 3) 잔액 차감 + 주문 생성(PAID)
         wallet.setBalance(wallet.getBalance().subtract(total));
         soboruWalletRepo.save(wallet);
+
+        pack.setCurrentQuantity(packRemain - qty);
+        packRepo.save(pack);
 
         // PackOrder 엔티티의 createdAt/paidAt 이 LocalDateTime 이라면 변환해서 넣어준다.
         LocalDateTime nowLdt = nowTs.toLocalDateTime();
@@ -189,6 +193,7 @@ public class PackBuyRevealService {
                     .cardId(picked.getCard().getId().longValue())
                     .ownerId(userId)
                     .idolId(null)
+                    .price(0.0d)
                     .createdAt(LocalDateTime.now())
                     .txHash(txHash)  
                     .build();

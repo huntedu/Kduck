@@ -36,20 +36,11 @@
 
             if (req.price() == null) throw new IllegalArgumentException("price required");
             if (req.providerId() == null) throw new IllegalArgumentException("providerId required");
-            if (req.name() == null || req.name().isBlank()) throw new IllegalArgumentException("name required");
+            if (req.title() == null || req.title().isBlank()) throw new IllegalArgumentException("name required");
 
             var compReqList = req.composition();
             if (compReqList == null || compReqList.isEmpty()) throw new IllegalArgumentException("composition required");
 
-            int totalSlots = 0;
-            for (var it : compReqList) {
-                if (it.cardId() == null) throw new IllegalArgumentException("composition.cardId required");
-                if (it.quantity() == null || it.quantity() <= 0) throw new IllegalArgumentException("composition.quantity must be > 0");
-                totalSlots += it.quantity();
-            }
-            if (req.perWalletLimit() != null && req.perWalletLimit() > totalSlots) {
-                throw new IllegalArgumentException("perWalletLimit cannot exceed total slots");
-            }
 
             String coverBucket = null;
             String coverKey = null;
@@ -60,15 +51,18 @@
             }
 
             Pack pack = Pack.builder()
-                    .name(req.name())
+                    .title(req.title())
                     .price(req.price())
-                    .slots(totalSlots)
+                    .slots(3)
+                    .currentQuantity(req.quantity())
+                    .quantity(req.quantity())
                     .description(req.description())
                     .coverImageBucket(coverBucket)
                     .coverImageKey(coverKey)
                     .startsAt(req.startsAt())
                     .endsAt(req.endsAt())
                     .perWalletLimit(req.perWalletLimit())
+                    .perPackLimit(req.perPackLimit())
                     .providerId(req.providerId())
                     .build();
 
@@ -79,9 +73,9 @@
                 items.add(PackComposition.builder()
                         .pack(pack)
                         .card(card)
-                        .quantity(it.quantity())
-                        .currentQuantity(it.quantity())
-                        .probability(it.probability())
+                        .quantity(req.quantity()/compReqList.size())
+                        .currentQuantity(req.quantity()/compReqList.size())
+                        .probability(1.00/compReqList.size())
                         .build());
             }
             pack.getCompositionItems().addAll(items);
@@ -95,19 +89,22 @@
 
             String presigned = s3Url.presignedGet(saved.getCoverImageBucket(), saved.getCoverImageKey(), Duration.ofMinutes(30));
 
-            var status = deriveStatus(saved.getStartsAt(), saved.getEndsAt(), saved.getSlots());
+            var status = deriveStatus(saved.getStartsAt(), saved.getEndsAt(), saved.getCurrentQuantity());
 
             return new PackDtos.PackResponse(
                     saved.getId(),
-                    saved.getName(),
+                    saved.getTitle(),
                     saved.getPrice(),
                     saved.getSlots(),
+                    saved.getCurrentQuantity(),
+                    saved.getQuantity(),
                     saved.getDescription(),
                     presigned,
                     status,
                     saved.getStartsAt(),
                     saved.getEndsAt(),
                     saved.getPerWalletLimit(),
+                    saved.getPerPackLimit(),
                     saved.getProviderId(),
                     saved.getCreatedAt(),
                     compDto
@@ -126,13 +123,13 @@
                 String signed = s3Url.presignedGet(r.getCoverImageBucket(), r.getCoverImageKey(), Duration.ofMinutes(30));
                 return new PackDtos.PackListResponse.Item(
                         r.getPackId(),
-                        r.getPackName(),
+                        r.getTitle(),
                         r.getProviderName(),
                         r.getPrice(),
                         r.getStartsAt(),
                         r.getEndsAt(),
-                        r.getRemainingSlots(),
-                        r.getTotalSlots(),
+                        r.getCurrentQuantity(),
+                        r.getQuantity(),
                         signed,
                         PackStatus.valueOf(r.getStatus())
                 );
@@ -164,9 +161,16 @@
             String signed = s3Url.presignedGet(h.getCoverImageBucket(), h.getCoverImageKey(), java.time.Duration.ofMinutes(30));
 
             var header = new PackDtos.PackDetailResponse.PackHeader(
-                    h.getPackId(), h.getName(), h.getDescription(), h.getProviderName(),
-                    h.getPurchaseLimit(), h.getPrice(), h.getStartsAt(), h.getEndsAt(),
-                    h.getRemainingSlots(), h.getTotalSlots(),
+                    h.getPackId(),
+                    h.getTitle(),
+                    h.getDescription(),
+                    h.getProviderName(),
+                    h.getPurchaseLimit(),
+                    h.getPrice(),
+                    h.getStartsAt(),
+                    h.getEndsAt(),
+                    h.getCurrentQuantity(),
+                    h.getQuantity(),
                     signed,
                     PackStatus.valueOf(h.getStatus())
             );
@@ -174,11 +178,11 @@
             return new PackDtos.PackDetailResponse(header, comp, new PackDtos.PackDetailResponse.Orders(java.util.List.of()));
         }
 
-        private PackStatus deriveStatus(Timestamp startsAt, Timestamp endsAt, int remainingSlots) {
+        private PackStatus deriveStatus(Timestamp startsAt, Timestamp endsAt, int remainingQuantity) {
             Instant now = Instant.now();
             if (startsAt != null && startsAt.toInstant().isAfter(now)) return PackStatus.UPCOMING;
             if (endsAt != null && !endsAt.toInstant().isAfter(now))   return PackStatus.ENDED;
-            if (remainingSlots <= 0)                                   return PackStatus.SOLD_OUT;
+            if (remainingQuantity <= 0)                                return PackStatus.SOLD_OUT;
             return PackStatus.PUBLIC;
         }
     }

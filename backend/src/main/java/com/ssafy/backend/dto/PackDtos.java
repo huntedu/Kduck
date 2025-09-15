@@ -12,40 +12,60 @@ public class PackDtos {
 
     public record CreatePackRequest(
             Integer price,
-            String name,
+            String title,
             String description,
+            Integer quantity,
             Timestamp startsAt,
             Timestamp endsAt,
             Integer perWalletLimit,
+            Integer perPackLimit,
             Integer providerId,
             List<CompositionItem> composition
     ) {
-        public record CompositionItem(Integer cardId, Integer quantity, Integer probability) {}
+        public record CompositionItem(Integer cardId) {}
     }
 
     public record PackResponse(
-            Integer packId, String name, Integer price, Integer slots, String description,
+            Integer packId,
+            String title,
+            Integer price,
+            Integer slots,
+            Integer currentQuantity,
+            Integer quantity,
+            String description,
             String coverImageUrl,
             PackStatus status,
-            Timestamp startsAt, Timestamp endsAt, Integer perWalletLimit, Integer providerId,
-            Timestamp createdAt, List<PackCompositionItem> composition
+            Timestamp startsAt,
+            Timestamp endsAt,
+            Integer perWalletLimit,
+            Integer perPackLimit,
+            Integer providerId,
+            Timestamp createdAt,
+            List<PackCompositionItem> composition
     ) {
-        public record PackCompositionItem(Integer packCompositionId, Integer cardId, Integer quantity, Integer currentQuantity, Integer probability) {}
+        public record PackCompositionItem(Integer packCompositionId, Integer cardId, Integer quantity, Integer currentQuantity, Double probability) {}
     }
 
     public record PackListResponse(List<Item> packs) {
         public record Item(
-                Integer packId, String name, String providerName, Integer price,
-                Timestamp startsAt, Timestamp endsAt, Integer remainingSlots, Integer totalSlots,
-                String coverImageUrl, PackStatus status
+                Integer packId,
+                String title,
+                String providerName,
+                Integer price,
+                Timestamp startsAt,
+                Timestamp endsAt,
+                Integer currentQuantity,
+                Integer quantity,
+                String coverImageUrl,
+                PackStatus status
         ) {}
     }
 
     public record PackDetailResponse(PackHeader pack, List<CompositionItem> composition, Orders orders) {
         public record PackHeader(
-                Integer packId, String name, String description, String providerName,
+                Integer packId, String title, String description, String providerName,
                 Integer purchaseLimit, Integer price, Timestamp startsAt, Timestamp endsAt,
-                Integer remainingSlots, Integer totalSlots,
+                Integer currentQuantity, Integer quantity,
                 String coverImageUrl, PackStatus status
         ) {}
         public record CompositionItem(Integer cardId, String cardTitle, String artistName, String cardCoverImageUrl, Integer quantity, Integer currentQuantity) {}

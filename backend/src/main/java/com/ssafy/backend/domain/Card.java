@@ -24,15 +24,6 @@ public class Card extends BaseTimeEntity {
     @Column(name="author_name", columnDefinition = "text")
     private String authorName;
 
-    @Column(name="price")
-    private Integer price;
-
-    @Column(name="quantity")
-    private Integer quantity;
-
-    @Column(name="current_quantity")
-    private Integer currentQuantity;
-
     @Column(name="cover_image_bucket", length = 63)
     private String coverImageBucket;
 
