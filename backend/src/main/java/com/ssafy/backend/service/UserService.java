@@ -140,7 +140,7 @@ public class UserService {
         return new UserDtos.ProvidersResponse(items);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public String getUserWalletPrivateKey(Integer userId) {
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
