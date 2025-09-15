@@ -39,12 +39,12 @@ public class SecurityConfig {
                         .userInfoEndpoint(userInfo -> userInfo.userService(customOAuth2UserService))
 
                         .successHandler((request, response, authentication) -> {
-                            var principal = (UserPrincipal) authentication.getPrincipal();
-                            String uid = principal.getUserId();
+//                            var principal = (UserPrincipal) authentication.getPrincipal();
+//                            String uid = principal.getUserId();
+//
+//                            request.getSession(true);
 
-                            request.getSession(true);
-
-                            response.sendRedirect("/?uid=" + uid);
+                            response.sendRedirect("/");
                         })
 
                         .failureHandler((request, response, ex) -> {
