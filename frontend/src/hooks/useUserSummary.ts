@@ -2,8 +2,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { getUserSummary } from '@/lib/user'
-import type { UserSummary } from '@/types/userApi'
+import { getUserSummary } from '@/api/user'
+import type { UserSummary } from '@/api/user/types'
 
 export function useUserSummary(userId?: number) {
   const [data, setData] = useState<UserSummary | null>(null)

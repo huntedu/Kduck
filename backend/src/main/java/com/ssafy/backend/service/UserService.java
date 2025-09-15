@@ -2,10 +2,12 @@ package com.ssafy.backend.service;
 
 import com.ssafy.backend.blockchain.WalletGenerator;
 import com.ssafy.backend.blockchain.WalletInfo;
+import com.ssafy.backend.domain.SoboruWallets;
 import com.ssafy.backend.domain.User;
 import com.ssafy.backend.dto.UserDtos;
 import com.ssafy.backend.enums.Role;
 import com.ssafy.backend.repository.UserRepository;
+import com.ssafy.backend.repository.SoboruWalletRepository;
 import com.ssafy.backend.s3.S3StorageService;
 import com.ssafy.backend.s3.S3UrlService;
 import com.ssafy.backend.kms.KmsService;
@@ -15,7 +17,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,10 +28,12 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class UserService {
+    private static final Logger log = LoggerFactory.getLogger(UserService.class);
     private final UserRepository userRepository;
     private final WalletGenerator walletGenerator;
     private final S3StorageService s3StorageService;
     private final S3UrlService s3UrlService;
+    private final SoboruWalletRepository SoboruWalletRepository;
     private final KmsService kmsService;
 
 
@@ -50,6 +57,20 @@ public class UserService {
                 .walletAddress(wallet.getAddress())
                 .walletPrivateKey(kmsService.encrypt(wallet.getPrivateKey()))
                 .build());
+
+        // 2) 소보로 지갑 생성 (중복 방지)
+        if (!SoboruWalletRepository.existsByUserId(saved.getId())) {
+            SoboruWallets soboruwallet = SoboruWallets.builder()
+                    .userId(saved.getId())
+                    .balance(BigDecimal.ZERO) // 초기 잔액 0
+                    .build();
+            try {
+                SoboruWalletRepository.save(soboruwallet);
+            } catch (DataIntegrityViolationException dup) {
+                // 유니크 제약 충돌 → 다른 트랜잭션이 이미 생성한 경우
+                log.warn("Wallet already created concurrently for userId={}", saved.getId(), dup);
+            }
+        }
 
         return toResponse(saved);
     }

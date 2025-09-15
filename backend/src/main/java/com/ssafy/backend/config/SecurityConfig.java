@@ -48,6 +48,7 @@ public class SecurityConfig {
                         })
 
                         .failureHandler((request, response, ex) -> {
+                            ex.printStackTrace();
                             response.sendRedirect("/?login=error");
                         })
                 )
