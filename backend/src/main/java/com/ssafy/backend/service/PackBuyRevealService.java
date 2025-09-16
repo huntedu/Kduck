@@ -39,11 +39,11 @@ import java.util.concurrent.ThreadLocalRandom;
 public class PackBuyRevealService {
 
     private final PackRepository packRepo;
-    private final CardRepository cardRepo;                    // ✅ 카드 기반 추첨/감소
+    private final CardRepository cardRepo;
     private final SoboruWalletRepository soboruWalletRepo;
     private final UserRepository usersRepo;
     private final PackOrderRepository orderRepo;
-    private final PackRevealItemRepository revealItemRepo;    // ✅ PackOrder 직접 참조
+    private final PackRevealItemRepository revealItemRepo;
     private final NftRepository nftRepo;
     private final Minting minting;
 

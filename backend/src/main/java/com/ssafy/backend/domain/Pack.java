@@ -29,7 +29,6 @@ public class Pack extends BaseTimeEntity {
     @Column(name="slots", nullable=false)
     private Integer slots;
 
-    // 오타 수정: current_quantiity -> current_quantity
     @Column(name="current_quantity")
     private Integer currentQuantity;
 
@@ -60,12 +59,10 @@ public class Pack extends BaseTimeEntity {
     @Column(name="provider_id", nullable=false)
     private Integer providerId;
 
-    // orphanRemoval 제거: 연관 해제 시 카드 삭제 방지
     @OneToMany(mappedBy = "pack", cascade = CascadeType.ALL)
     @Builder.Default
     private List<Card> compositionItems = new ArrayList<>();
 
-    // 양방향 편의 메서드
     public void addCard(Card c) {
         if (c.getPack() != null && c.getPack() != this) {
             throw new IllegalStateException("Card already assigned to another pack");
