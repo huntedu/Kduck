@@ -1,9 +1,6 @@
 package com.ssafy.backend.repository;
 
 import com.ssafy.backend.domain.Pack;
-
-import jakarta.persistence.LockModeType;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -40,14 +37,14 @@ public interface PackRepository extends JpaRepository<Pack,Integer> {
       p.price              AS price,
       p.starts_at          AS startsAt,
       p.ends_at            AS endsAt,
-      COALESCE(p.current_quantiity, p.quantity) AS currentQuantity,
+      COALESCE(p.current_quantity, p.quantity) AS currentQuantity,
       p.quantity           AS quantity,
       p.cover_image_bucket AS coverImageBucket,
       p.cover_image_key    AS coverImageKey,
       CASE
         WHEN p.starts_at IS NOT NULL AND p.starts_at >  :now THEN 'UPCOMING'
         WHEN p.ends_at   IS NOT NULL AND p.ends_at   <= :now THEN 'ENDED'
-        WHEN COALESCE(p.current_quantiity, p.quantity) <= 0 THEN 'SOLD_OUT'
+        WHEN COALESCE(p.current_quantity, p.quantity) <= 0 THEN 'SOLD_OUT'
         ELSE 'PUBLIC'
       END                 AS status
     FROM packs p
@@ -62,9 +59,9 @@ public interface PackRepository extends JpaRepository<Pack,Integer> {
     ORDER BY p.starts_at DESC NULLS LAST, p.id DESC
     LIMIT :limit
     """, nativeQuery = true)
-        List<PackListProjection> findPacksByStatus(@Param("status") String status,
-                                                   @Param("now") Timestamp now,
-                                                   @Param("limit") int limit);
+    List<PackListProjection> findPacksByStatus(@Param("status") String status,
+                                               @Param("now") Timestamp now,
+                                               @Param("limit") int limit);
 
 
     interface PackHeaderProjection {
@@ -93,14 +90,14 @@ SELECT
   p.price                               AS price,
   p.starts_at                           AS startsAt,
   p.ends_at                             AS endsAt,
-  COALESCE(p.current_quantiity, p.quantity) AS currentQuantity,
+  COALESCE(p.current_quantity, p.quantity) AS currentQuantity,
   p.quantity                            AS quantity,
   p.cover_image_bucket                  AS coverImageBucket,
   p.cover_image_key                     AS coverImageKey,
   CASE
     WHEN p.starts_at IS NOT NULL AND p.starts_at >  :now THEN 'UPCOMING'
     WHEN p.ends_at   IS NOT NULL AND p.ends_at   <= :now THEN 'ENDED'
-    WHEN COALESCE(p.current_quantiity, p.quantity) <= 0 THEN 'SOLD_OUT'
+    WHEN COALESCE(p.current_quantity, p.quantity) <= 0 THEN 'SOLD_OUT'
     ELSE 'PUBLIC'
   END                                    AS status
 FROM packs p
@@ -122,23 +119,22 @@ WHERE p.id = :packId
     }
 
     @Query(value = """
-    SELECT
-      c.id                  AS cardId,
-      c.title               AS cardTitle,
-      COALESCE(c.author_name, au.name) AS artistName,
-      c.cover_image_bucket  AS cardCoverImageBucket,
-      c.cover_image_key     AS cardCoverImageKey,
-      pc.quantity           AS quantity,
-      pc.current_quantiity  AS currentQuantity
-    FROM pack_composition pc
-    JOIN cards c       ON c.id = pc.card_id
-    LEFT JOIN users au ON au.id = c.author_id
-    WHERE pc.pack_id = :packId
-    ORDER BY c.id
-    """, nativeQuery = true)
+  SELECT
+    c.id                 AS cardId,
+    c.title              AS cardTitle,
+    COALESCE(c.author_name, au.name) AS artistName,
+    c.cover_image_bucket AS cardCoverImageBucket,
+    c.cover_image_key    AS cardCoverImageKey,
+    c.quantity           AS quantity,
+    c.current_quantity   AS currentQuantity
+  FROM cards c
+  LEFT JOIN users au ON au.id = c.author_id
+  WHERE c.pack_id = :packId
+  ORDER BY c.id
+""", nativeQuery = true)
     List<CompositionProjection> findComposition(@Param("packId") Integer packId);
 
-  @Lock(LockModeType.PESSIMISTIC_WRITE)
-  @Query("select p from Pack p where p.id = :id")
-  Optional<Pack> findByIdForUpdate(@Param("id") Integer id);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Pack p where p.id = :id")
+    Optional<Pack> findByIdForUpdate(@Param("id") Integer id);
 }

@@ -2,7 +2,6 @@
 
     import com.ssafy.backend.domain.Card;
     import com.ssafy.backend.domain.Pack;
-    import com.ssafy.backend.domain.PackComposition;
     import com.ssafy.backend.dto.PackDtos;
     import com.ssafy.backend.enums.PackStatus;
     import com.ssafy.backend.repository.CardRepository;
@@ -10,7 +9,6 @@
     import com.ssafy.backend.s3.S3StorageService;
     import com.ssafy.backend.s3.S3UrlService;
     import io.micrometer.common.lang.Nullable;
-    import jakarta.persistence.EntityNotFoundException;
     import jakarta.transaction.Transactional;
     import lombok.RequiredArgsConstructor;
     import org.springframework.stereotype.Service;
@@ -20,7 +18,6 @@
     import java.sql.Timestamp;
     import java.time.Duration;
     import java.time.Instant;
-    import java.util.ArrayList;
 
     @Service
     @RequiredArgsConstructor
@@ -33,17 +30,12 @@
         @Transactional
         public PackDtos.PackResponse create(PackDtos.CreatePackRequest req,
                                             @Nullable MultipartFile coverImage) throws IOException {
-
             if (req.price() == null) throw new IllegalArgumentException("price required");
             if (req.providerId() == null) throw new IllegalArgumentException("providerId required");
             if (req.title() == null || req.title().isBlank()) throw new IllegalArgumentException("name required");
+            if (req.composition() == null || req.composition().isEmpty()) throw new IllegalArgumentException("composition required");
 
-            var compReqList = req.composition();
-            if (compReqList == null || compReqList.isEmpty()) throw new IllegalArgumentException("composition required");
-
-
-            String coverBucket = null;
-            String coverKey = null;
+            String coverBucket = null, coverKey = null;
             if (coverImage != null && !coverImage.isEmpty()) {
                 var ref = s3Storage.uploadProfileImage(coverImage);
                 coverBucket = ref.bucket();
@@ -53,7 +45,7 @@
             Pack pack = Pack.builder()
                     .title(req.title())
                     .price(req.price())
-                    .slots(3)
+                    .slots(3) // 필요 시 요청/설정값으로 대체
                     .currentQuantity(req.quantity())
                     .quantity(req.quantity())
                     .description(req.description())
@@ -66,29 +58,48 @@
                     .providerId(req.providerId())
                     .build();
 
-            var items = new ArrayList<PackComposition>(compReqList.size());
-            for (var it : compReqList) {
+            // 카드 수량 분배: 팩 개수 / 카드 종류 수 (나머지는 앞에서부터 +1), current = total
+            final int kinds = req.composition().size();
+            final int base  = Math.floorDiv(pack.getQuantity(), kinds);
+            final int rem   = pack.getQuantity() % kinds;
+
+            int idx = 0;
+            for (var it : req.composition()) {
                 Card card = cardRepository.findById(it.cardId())
-                        .orElseThrow(() -> new EntityNotFoundException("Card not found: " + it.cardId()));
-                items.add(PackComposition.builder()
-                        .pack(pack)
-                        .card(card)
-                        .quantity(req.quantity()/compReqList.size())
-                        .currentQuantity(req.quantity()/compReqList.size())
-                        .probability(1.00/compReqList.size())
-                        .build());
+                        .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Card not found: " + it.cardId()));
+                if (card.getPack() != null) {
+                    throw new IllegalStateException("Card already assigned to another pack: " + it.cardId());
+                }
+
+                int assignedQty = base + (idx < rem ? 1 : 0);
+                card.setQuantity(assignedQty);
+                card.setCurrentQuantity(assignedQty);
+
+                // 양방향 세팅
+                pack.addCard(card);
+                idx++;
             }
-            pack.getCompositionItems().addAll(items);
+
+            // 총 카드 재고 합 검증(= 팩 개수)
+            int totalCardRemain = pack.getCompositionItems().stream()
+                    .mapToInt(c -> c.getCurrentQuantity() != null ? c.getCurrentQuantity() : 0)
+                    .sum();
+            if (totalCardRemain != pack.getQuantity()) {
+                throw new IllegalStateException(
+                        "CARD_STOCK_MISMATCH: expected " + pack.getQuantity() + " but was " + totalCardRemain);
+            }
 
             Pack saved = packRepository.save(pack);
 
             var compDto = saved.getCompositionItems().stream()
-                    .map(pc -> new PackDtos.PackResponse.PackCompositionItem(
-                            pc.getId(), pc.getCard().getId(), pc.getQuantity(), pc.getCurrentQuantity(), pc.getProbability()
+                    .map(c -> new PackDtos.PackResponse.CardItem(
+                            c.getId(),
+                            c.getQuantity(),
+                            c.getCurrentQuantity()
                     )).toList();
 
-            String presigned = s3Url.presignedGet(saved.getCoverImageBucket(), saved.getCoverImageKey(), Duration.ofMinutes(30));
-
+            String presigned = s3Url.presignedGet(
+                    saved.getCoverImageBucket(), saved.getCoverImageKey(), Duration.ofMinutes(30));
             var status = deriveStatus(saved.getStartsAt(), saved.getEndsAt(), saved.getCurrentQuantity());
 
             return new PackDtos.PackResponse(
@@ -140,9 +151,9 @@
 
         @Transactional
         public PackDtos.PackDetailResponse getPackDetail(Integer packId) {
-            Timestamp now = Timestamp.from(Instant.now());
+            var now = java.sql.Timestamp.from(java.time.Instant.now());
             var h = packRepository.findPackHeader(packId, now)
-                    .orElseThrow(() -> new EntityNotFoundException("Pack not found: " + packId));
+                    .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Pack not found: " + packId));
 
             var comp = packRepository.findComposition(packId).stream()
                     .map(r -> new PackDtos.PackDetailResponse.CompositionItem(
@@ -152,37 +163,31 @@
                             s3Url.presignedGet(
                                     r.getCardCoverImageBucket(),
                                     r.getCardCoverImageKey(),
-                                    java.time.Duration.ofMinutes(30)
+                                    Duration.ofMinutes(30)
                             ),
                             r.getQuantity(),
                             r.getCurrentQuantity()
                     )).toList();
 
-            String signed = s3Url.presignedGet(h.getCoverImageBucket(), h.getCoverImageKey(), java.time.Duration.ofMinutes(30));
+            String signed = s3Url.presignedGet(h.getCoverImageBucket(), h.getCoverImageKey(), Duration.ofMinutes(30));
 
             var header = new PackDtos.PackDetailResponse.PackHeader(
-                    h.getPackId(),
-                    h.getTitle(),
-                    h.getDescription(),
-                    h.getProviderName(),
-                    h.getPurchaseLimit(),
-                    h.getPrice(),
-                    h.getStartsAt(),
-                    h.getEndsAt(),
-                    h.getCurrentQuantity(),
-                    h.getQuantity(),
-                    signed,
-                    PackStatus.valueOf(h.getStatus())
+                    h.getPackId(), h.getTitle(), h.getDescription(), h.getProviderName(),
+                    h.getPurchaseLimit(), h.getPrice(), h.getStartsAt(), h.getEndsAt(),
+                    h.getCurrentQuantity(), h.getQuantity(), signed,
+                    com.ssafy.backend.enums.PackStatus.valueOf(h.getStatus())
             );
 
-            return new PackDtos.PackDetailResponse(header, comp, new PackDtos.PackDetailResponse.Orders(java.util.List.of()));
+            return new PackDtos.PackDetailResponse(header, comp,
+                    new PackDtos.PackDetailResponse.Orders(java.util.List.of()));
         }
 
-        private PackStatus deriveStatus(Timestamp startsAt, Timestamp endsAt, int remainingQuantity) {
-            Instant now = Instant.now();
-            if (startsAt != null && startsAt.toInstant().isAfter(now)) return PackStatus.UPCOMING;
-            if (endsAt != null && !endsAt.toInstant().isAfter(now))   return PackStatus.ENDED;
-            if (remainingQuantity <= 0)                                return PackStatus.SOLD_OUT;
-            return PackStatus.PUBLIC;
+        private com.ssafy.backend.enums.PackStatus deriveStatus(
+                java.sql.Timestamp startsAt, java.sql.Timestamp endsAt, int remainingQuantity) {
+            var now = java.time.Instant.now();
+            if (startsAt != null && startsAt.toInstant().isAfter(now)) return com.ssafy.backend.enums.PackStatus.UPCOMING;
+            if (endsAt != null && !endsAt.toInstant().isAfter(now))   return com.ssafy.backend.enums.PackStatus.ENDED;
+            if (remainingQuantity <= 0)                                return com.ssafy.backend.enums.PackStatus.SOLD_OUT;
+            return com.ssafy.backend.enums.PackStatus.PUBLIC;
         }
     }

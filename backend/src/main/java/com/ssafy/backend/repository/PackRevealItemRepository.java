@@ -8,9 +8,10 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface PackRevealItemRepository extends JpaRepository<PackRevealItem, Long> {
-    List<PackRevealItem> findAllByPackReveal_Id(Long revealId);
+
+    List<PackRevealItem> findAllByPackOrder_Id(Long orderId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select i from PackRevealItem i where i.packReveal.id = :rid")
-    List<PackRevealItem> findAllByPackRevealIdForUpdate(@Param("rid") Long revealId);
+    @Query("select i from PackRevealItem i where i.packOrder.id = :oid")
+    List<PackRevealItem> findAllByPackOrderIdForUpdate(@Param("oid") Long orderId);
 }

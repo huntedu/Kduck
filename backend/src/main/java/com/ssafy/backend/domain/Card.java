@@ -5,6 +5,7 @@ import lombok.*;
 
 @Getter
 @Builder
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
@@ -24,6 +25,12 @@ public class Card extends BaseTimeEntity {
     @Column(name="author_name", columnDefinition = "text")
     private String authorName;
 
+    @Column(name="quantity", nullable=false)
+    private Integer quantity;
+
+    @Column(name="current_quantity")
+    private Integer currentQuantity;
+
     @Column(name="cover_image_bucket", length = 63)
     private String coverImageBucket;
 
@@ -41,4 +48,11 @@ public class Card extends BaseTimeEntity {
 
     @Column(name="author_id", nullable=false)
     private Integer authorId;
+
+    @Column(name = "idol_id")
+    private Integer idolId;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name="pack_id", nullable = true)
+    private Pack pack;
 }

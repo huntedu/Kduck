@@ -1,9 +1,32 @@
 package com.ssafy.backend.repository;
 
 import com.ssafy.backend.domain.Card;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface CardRepository extends JpaRepository<Card,Integer> {
+
+    // 리빌 중 경합 방지를 위해 해당 팩의 카드 행들을 쓰기 잠금으로 조회
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from Card c where c.pack.id = :packId")
+    List<Card> findAllByPackIdForUpdate(@Param("packId") Integer packId);
+
+    // 남은 수량 합 (선택: 재고 진단/보호용)
+    @Query("select coalesce(sum(c.currentQuantity),0) from Card c where c.pack.id = :packId")
+    Optional<Integer> sumRemainingByPackId(@Param("packId") Integer packId);
+
+    // 선택 카드 1개 차감 (동시성 안전, 0 이하 방지)
+    @Modifying
+    @Query("update Card c set c.currentQuantity = c.currentQuantity - 1 " +
+            "where c.id = :id and c.currentQuantity > 0")
+    int decrementCurrentQuantity(@Param("id") Integer id);
 }

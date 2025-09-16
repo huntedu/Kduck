@@ -16,26 +16,26 @@ public class Nft {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;   // NFT ID (PK)
+    private Long id;
 
     @Column(name = "token_id", nullable = false, unique = true)
-    private String tokenId;   // 온체인 토큰 ID (UUID/Hash 가능)
+    private String tokenId;
 
-    @Column(name = "card_id", nullable = false)
-    private Long cardId;      // 카드 ID (FK → cards)
+    @Column(name = "serial_num")
+    private Integer serialNum;
 
-    @Column(name = "user_id", nullable = false)
-    private Integer ownerId;     // 소유자 ID (FK → users)
-
-    @Column(name = "idol_id")
-    private Long idolId;      // 아이돌 ID (FK → idols, nullable)
+    @Column(name = "txhash", unique = true, nullable = false, length = 66)
+    private String txHash;
 
     @Column(name = "price")
     private Double price;
 
     @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt; // 민팅 시각
+    private LocalDateTime createdAt;
 
-    @Column(name = "txhash", unique = true, nullable = false, length = 66)
-    private String txHash;
+    @Column(name = "card_id", nullable = false)
+    private Long cardId;
+
+    @Column(name = "user_id", nullable = false)
+    private Integer ownerId;
 }
