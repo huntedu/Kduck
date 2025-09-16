@@ -1,16 +1,5 @@
 // src/api/user/types.ts
 
-export type UserResponse = {
-  id: number
-  name: string
-  email: string
-  role?: string
-  profileImageUrl?: string | null
-  provider?: 'google' | 'kakao'
-  walletAddress?: string | null
-  joinedAt?: string
-}
-
 export interface User {
   userId: number;
   name: string;

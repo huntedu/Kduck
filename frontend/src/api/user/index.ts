@@ -32,7 +32,7 @@ export async function getUserSummary(userId: number): Promise<UserSummary> {
 
 // 엔터사 정보 조회
 export async function getProviders(): Promise<ProviderListResponse> {
-  const response = await axiosInstance.get('/user/providers');
+  const response = await axiosInstance.get('/user/provider');
   return response.data;
 }
 
