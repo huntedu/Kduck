@@ -182,10 +182,10 @@
     border-radius: var(--btn-radius, .75rem);
     overflow:hidden; 
   }
-.btn::before,
-.btn::after{
-  border-radius: inherit; /* 아웃라인/글로우도 같이 둥글게 */
-}
+  .btn::before,
+  .btn::after{
+    border-radius: inherit; /* 아웃라인/글로우도 같이 둥글게 */
+  }
   .btn-holo-fill::before{
     content:""; position:absolute; inset:0; padding:var(--btn-ring); 
     border-radius:inherit;
