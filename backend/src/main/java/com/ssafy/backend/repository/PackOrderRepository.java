@@ -16,7 +16,6 @@ public interface PackOrderRepository extends JpaRepository<PackOrder, Long> {
     Optional<PackOrder> findByIdempotencyKey(String idempotencyKey);
 
     @Query("select coalesce(sum(o.quantity),0) from PackOrder o " +
-       "where o.packId = :packId and o.buyerId = :buyerId " +
-       "and o.status = com.ssafy.backend.enums.PackOrderStatus.PAID")
-    int sumPaidQuantityByBuyer(@Param("packId") Integer packId, @Param("buyerId") Integer buyerId);
+            "where o.packId = :packId and o.buyerId = :buyerId")
+    int sumPaidQuantityByBuyer(@Param("packId") Long packId, @Param("buyerId") Integer buyerId);
 }
