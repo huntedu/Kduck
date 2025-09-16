@@ -40,11 +40,11 @@ export default function PackPurchaseDialog() {
                 className="flex items-center gap-3 rounded-xl border p-3 hover:bg-accent cursor-pointer"
               >
                 <div className="relative h-16 w-16 overflow-hidden rounded-md bg-muted">
-                  <Image src={pack.cover_image_url ?? '/placeholder.png'} alt={pack.name} fill className="object-cover" />
+                  <Image src={pack.cover_image_url ?? '/placeholder.png'} alt={pack.title} fill className="object-cover" />
                 </div>
                 <div className="min-w-0">
-                  <div className="truncate font-medium">{pack.name}</div>
-                  <div className="text-xs text-muted-foreground">{pack.provider_name}(Seller)</div>
+                  <div className="truncate font-medium">{pack.title}</div>
+                  <div className="text-xs text-muted-foreground">{pack.providerName}(Seller)</div>
                 </div>
                 <span className="ml-auto text-xs rounded-full border px-2 py-0.5">{pack.remaining}개 남음</span>
               </div>

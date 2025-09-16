@@ -20,13 +20,13 @@ export interface PackOrderItem {
 
 export interface PackDetailInfoSectionProps {
   coverImageUrl: string;
-  name: string;
+  title: string;
   description: string;
   providerName: string;
   startsAt: string; // ISO timestamp
   price: string | number;
-  remainingSlots: number;
-  totalSlots: number;
+  currentQuantity: number;
+  quantity: number;
   endsAt: string; // ISO timestamp
   purchaseLimit: number;
   onBuy: () => void;
@@ -37,8 +37,8 @@ export interface PackDetailPurchaseCardProps {
   price: string | number;
   saleEnds: string;
   endsAt: string; // ISO 날짜 문자열
-  remainingSlots: number;
-  totalSlots: number;
+  currentQuantity: number;
+  quantity: number;
   purchaseLimit: number;
   onBuy: () => void;
   status: PackStatus;
@@ -46,12 +46,12 @@ export interface PackDetailPurchaseCardProps {
 
 export type PackDetailBuyButtonProps = {
   onBuy: () => void;
-  remainingSlots: number;
+  currentQuantity: number;
   status: PackStatus;
 };
 
 export interface PackDetailMainInfoCardProps {
-  packName: string;
+  title: string;
   description: string;
   providerName: string;
   saleDate: string;

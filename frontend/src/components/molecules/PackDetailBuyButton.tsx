@@ -4,7 +4,7 @@ import { PackDetailBuyButtonProps } from "@/types/pack";
 
 export function PackDetailBuyButton({
   onBuy,
-  remainingSlots,
+  currentQuantity,
   status,
 }: PackDetailBuyButtonProps) {
   // 상태에 따른 버튼 분기 로직 (기존 날짜 계산 등 모두 제거)
@@ -19,7 +19,7 @@ export function PackDetailBuyButton({
       isDisabled = true;
       break;
     case "PUBLIC":
-      if (remainingSlots > 0) {
+      if (currentQuantity > 0) {
         buttonClass = "bg-black text-white";
         buttonLabel = "구매 가능";
         isDisabled = false;

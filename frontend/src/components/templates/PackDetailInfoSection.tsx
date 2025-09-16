@@ -26,7 +26,7 @@ export function PackDetailInfoSection(props: PackDetailInfoSectionProps) {
       <div className="flex flex-col gap-6 h-full">
         {/* packName → name, company → providerName 등 API명과 동일하게 변경 */}
         <PackDetailMainInfoCard
-          packName={props.name}
+          title={props.title}
           description={props.description}
           providerName={props.providerName}
           saleDate={props.startsAt ? new Date(props.startsAt).toLocaleDateString() : ""}
@@ -35,8 +35,8 @@ export function PackDetailInfoSection(props: PackDetailInfoSectionProps) {
           price={props.price}
           saleEnds={saleEnds ?? ""}
           endsAt={props.endsAt}
-          remainingSlots={props.remainingSlots}
-          totalSlots={props.totalSlots}
+          currentQuantity={props.currentQuantity}
+          quantity={props.quantity}
           purchaseLimit={props.purchaseLimit}
           onBuy={props.onBuy}
           status={props.status}

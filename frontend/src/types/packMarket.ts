@@ -10,16 +10,16 @@ export function adaptPack(dto: PackDto): Pack {
   const ends = dto.endsAt ? new Date(dto.endsAt).getTime() : Number.POSITIVE_INFINITY;
 
   let status: PackStatus = 'ONSALE';
-  if (dto.remainingSlots <= 0 || now > ends) status = 'SOLDOUT';
+  if (dto.currentQuantity <= 0 || now > ends) status = 'SOLDOUT';
   else if (now < starts) status = 'SCHEDULED';
 
   return {
     id: String(dto.packId),
-    name: dto.name,
-    provider_name: dto.providerName,
+    title: dto.title,
+    providerName: dto.providerName,
     price: String(dto.price),
-    slots: dto.totalSlots,
-    remaining: dto.remainingSlots,
+    slots: dto.quantity,
+    remaining: dto.currentQuantity,
     cover_image_url: dto.coverImageUrl,
     created_at: dto.startsAt ?? new Date().toISOString(), // 정렬 용
     starts_at: dto.startsAt ?? null,
@@ -29,8 +29,8 @@ export function adaptPack(dto: PackDto): Pack {
 
 export interface Pack {
   id: UUID; 
-  name: string; 
-  provider_name: string;
+  title: string; 
+  providerName: string;
   price: string; 
   slots: number; 
   remaining: number;
@@ -43,13 +43,13 @@ export interface Pack {
 // BE DTO
 export interface PackDto {
   packId: number;
-  name: string;
+  title: string;
   providerName: string;
   price: number;
   startsAt: string;   // ISO
   endsAt: string;     // ISO
-  remainingSlots: number;
-  totalSlots: number;
+  currentQuantity: number;
+  quantity: number;
   coverImageUrl: string;
 }
 
