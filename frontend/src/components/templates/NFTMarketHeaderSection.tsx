@@ -10,7 +10,7 @@ export default function NFTMarketHeaderSection() {
       <RankingHeading
         id="second-market-title"
         as="h1"
-        className="text-holo-hero"
+        className="text-holo-hero break-keep"
       >
         2차 마켓플레이스
       </RankingHeading>
