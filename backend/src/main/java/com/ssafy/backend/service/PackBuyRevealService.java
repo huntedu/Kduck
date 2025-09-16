@@ -140,7 +140,7 @@ public class PackBuyRevealService {
 
         // 4) 리빌: 슬롯 수 반영
         final int slots = (pack.getSlots() == null || pack.getSlots() <= 0) ? 1 : pack.getSlots();
-        final int draws = qty * 1;
+        final int draws = qty * 3;
 
         // 카드 목록 잠금 조회
         List<Card> cards = cardRepo.findAllByPackIdForUpdate(packId);
