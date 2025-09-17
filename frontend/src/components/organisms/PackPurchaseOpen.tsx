@@ -24,7 +24,7 @@ export default function PackPurchaseOpen() {
           {/* 상단: 마이페이지로 이동 (흰색 버튼) */}
           <Button
             className="w-full bg-white text-black hover:bg-white/90"
-            onClick={() => { closePackOpen(); router.push('/mypage') }}
+            onClick={() => { closePackOpen(); router.push('/profile') }}
           >
             <Home className="mr-2 size-4" />
             마이페이지로 이동
