@@ -2,14 +2,14 @@
 
 import axiosInstance from '@/utils/axiosInstance';
 import {
-  PackSummaryResponse,
+  PackListResponse,
   PackDetailResponse,
   CreatePackRequest,
   CreatePackResponse,
 } from './types';
 
 // 팩 조회 (status, limit)
-export async function getPacks(status: string = '', limit: number = 10): Promise<PackSummaryResponse> {
+export async function getPacks(status: string = '', limit: number = 10): Promise<PackListResponse> {
   const params = new URLSearchParams();
   if (status) params.append('status', status);
   params.append('limit', limit.toString());

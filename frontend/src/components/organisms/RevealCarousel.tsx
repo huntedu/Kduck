@@ -24,7 +24,7 @@ export default function RevealCarousel({ items }: { items: Pack[] }) {
     >
       <CarouselContent className="items-stretch">
         {items.map(p => (
-          <CarouselItem key={p.id} className="basis-full sm:basis-1/2 lg:basis-1/3">
+          <CarouselItem key={p.packId} className="basis-full sm:basis-1/2 lg:basis-1/3">
             <div className="h-full">
               <RevealCard pack={p} />
             </div>
