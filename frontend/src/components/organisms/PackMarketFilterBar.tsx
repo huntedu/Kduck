@@ -16,7 +16,7 @@ export default function PackMarketFilterBar() {
   // 고유 엔터사 목록 동적 생성
   const providers = useMemo(() => {
     const set = new Set<string>();
-    for (const p of packs) if (p.provider_name) set.add(p.provider_name.trim());
+    for (const p of packs) if (p.providerName) set.add(p.providerName.trim());
     return Array.from(set).sort((a, b) => a.localeCompare(b, 'ko'));
   }, [packs]);  
 

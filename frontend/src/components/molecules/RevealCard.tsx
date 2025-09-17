@@ -18,7 +18,7 @@ export default function RevealCard({ pack }: { pack: Pack }) {
       <div className="relative z-0 w-full aspect-[4/3] rounded-t-[inherit] overflow-hidden">
         <Image
           src={pack.cover_image_url ?? '/placeholder.png'}
-          alt={pack.name}
+          alt={pack.title}
           fill
           className="object-cover"
           sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
@@ -26,8 +26,8 @@ export default function RevealCard({ pack }: { pack: Pack }) {
       </div>
 
       <CardContent className="px-5 pb-5 pt-0 space-y-3">
-        <div className="text-base font-semibold leading-tight">{pack.name}</div>
-        <div className="text-xs text-muted-foreground">{pack.provider_name}</div>
+        <div className="text-base font-semibold leading-tight">{pack.title}</div>
+        <div className="text-xs text-muted-foreground">{pack.providerName}</div>
 
         {/* 가격 */}
         <div className="flex items-baseline justify-between">
