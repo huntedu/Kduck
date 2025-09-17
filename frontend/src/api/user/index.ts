@@ -38,7 +38,9 @@ export async function getProviders(): Promise<ProviderListResponse> {
 
 // 내 정보 조회
 export async function getMe(): Promise<User> {
+  console.log("API 호출 → /auth/me");
   const response = await axiosInstance.get('/auth/me');
+  console.log("API 응답", response.status, response.data);
   return response.data;
 }
 
