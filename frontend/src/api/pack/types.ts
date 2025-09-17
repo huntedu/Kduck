@@ -17,7 +17,7 @@ export interface Pack {
   status: PackStatus;
 }
 
-export interface PackSummaryResponse {
+export interface PackListResponse {
   packs: Pack[];
 }
 
