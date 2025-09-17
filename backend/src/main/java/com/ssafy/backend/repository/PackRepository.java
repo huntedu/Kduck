@@ -112,8 +112,8 @@ WHERE p.id = :packId
         Integer getCardId();
         String  getCardTitle();
         String  getArtistName();
-        String  getCardCoverImageBucket();
-        String  getCardCoverImageKey();
+        String  getCardImgFilename();
+        String  getCardImgCid();
         Integer getQuantity();
         Integer getCurrentQuantity();
     }
@@ -123,8 +123,8 @@ WHERE p.id = :packId
     c.id                 AS cardId,
     c.title              AS cardTitle,
     COALESCE(c.author_name, au.name) AS artistName,
-    c.cover_image_bucket AS cardCoverImageBucket,
-    c.cover_image_key    AS cardCoverImageKey,
+    c.img_filename AS cardImgFilename,
+    c.img_cid    AS cardImgCid,
     c.quantity           AS quantity,
     c.current_quantity   AS currentQuantity
   FROM cards c
