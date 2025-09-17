@@ -12,7 +12,7 @@ import type { Pack, PackStatus } from "@/types/packMarket";
 export const metadata = { title: "1차 팩 마켓" };
 
 export default async function Page() {
-  const { packs } = await getPacks(); // 전체 팩 목록 API 호출
+  const { packs } = await getPacks('all'); // 전체 팩 목록 API 호출
 
   // 리빌 예정 팩 (UPCOMING)
   const revealPacks = packs.filter(p => p.status === 'UPCOMING');
