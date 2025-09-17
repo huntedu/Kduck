@@ -18,9 +18,13 @@ public final class CardDtos {
             String description,
             String authorName,
             Integer authorId,
-            String coverImageUrl,
-            String videoUrl,
-            Timestamp createdAt
+            String imgCid,
+            String videoCid,
+        //     String coverImageUrl,
+        //     String videoUrl,
+            Timestamp createdAt,
+            String imgUrl,
+            String videoUrl
     ) {}
 
 }
