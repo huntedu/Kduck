@@ -6,16 +6,29 @@ import PackPurchaseDialog from "@/components/organisms/PackPurchaseDialog";
 import PackPurchaseConfirm from "@/components/organisms/PackPurchaseConfirm";
 import PackPurchaseOpen from "@/components/organisms/PackPurchaseOpen";
 
+import { getPacks } from "@/api/pack";
+import type { Pack, PackStatus } from "@/types/packMarket";
 
 export const metadata = { title: "1차 팩 마켓" };
 
-export default function Page() {
+export default async function Page() {
+  const { packs } = await getPacks(); // 전체 팩 목록 API 호출
+
+  // 리빌 예정 팩 (UPCOMING)
+  const revealPacks = packs.filter(p => p.status === 'UPCOMING');
+
+  // 나머지 팩 (판매 중, 품절, 종료 등)
+  const marketPacks = packs.filter(p => p.status !== 'UPCOMING');
+  
   return (
     <div className="container mx-auto w-4/5 space-y-16">
-      <RevealSection />
+      {/* 리빌 섹션 */}
+      <RevealSection packs={revealPacks} />
+
+      {/* 필터 바 + 팩 그리드 */}
       <section className="space-y-8">
-        <PackMarketFilterBar />
-        <PackGrid />
+        <PackMarketFilterBar packs={packs} />
+        <PackGrid packs={marketPacks} />
       </section>
 
       {/* 구매 모달: 전역 한 번만 렌더 */}
