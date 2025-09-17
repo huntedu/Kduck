@@ -5,7 +5,11 @@ import { MyNftCard } from "../molecules/MyNftCard";
 
 export function NftGrid({ nfts }: { nfts: Nft[] }) {
   if (!nfts?.length) {
-    return <div className="text-gray-500 text-sm py-10">보유한 NFT가 없습니다.</div>;
+    return (
+      <div className="text-gray-500 text-sm py-10 text-center">
+        보유한 NFT가 없습니다.
+      </div>
+    )
   }
 
   return (

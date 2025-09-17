@@ -10,11 +10,25 @@ import type { EntryItem } from "@/mocks/profile"; // 타입을 mocks에서 가�
 export function ProfileTabsView({ nfts, entries }: { nfts: Nft[]; entries: EntryItem[] }) {
   return (
     <Tabs defaultValue="nfts" className="mt-6">
-      <TabsList className="grid w-full grid-cols-3">
-        <TabsTrigger value="nfts">보유 NFT</TabsTrigger>
-        <TabsTrigger value="wishlist">위시 리스트</TabsTrigger>
-        <TabsTrigger value="entries">활동 리스트</TabsTrigger>
-      </TabsList>
+        <TabsList className="bg-transparent grid w-full grid-cols-3 gap-4">
+          {[
+            { v: 'nfts', label: '보유 NFT' },
+            { v: 'wishlist', label: '위시 리스트' },
+            { v: 'entries', label: '활동 리스트' },
+          ].map(t => (
+            <TabsTrigger
+              key={t.v}
+              value={t.v}
+              className="
+                btn btn-outline-glass h-10 px-6 text-sm text-gray-600
+                data-[state=active]:btn-holo-fill
+                data-[state=active]:text-white
+              "
+            >
+              {t.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
       <TabsContent value="nfts" className="mt-4">
         <NftGrid nfts={nfts} />

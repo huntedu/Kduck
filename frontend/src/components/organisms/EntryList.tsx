@@ -6,15 +6,23 @@ import type { EntryItem } from "@/mocks/profile"; // 타입을 mocks에서 가�
 
 export function EntryList({ entries }: { entries: EntryItem[] }) {
   if (!entries?.length) {
-    return <div className="text-gray-500 text-sm py-10">거래 내역이 없습니다.</div>;
+    return <div className="text-gray-500 text-sm py-10 text-center">거래 내역이 없습니다.</div>;
   }
 
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold mb-4">최근 거래 중 성사내역</h3>
+      <h3 className="text-lg font-semibold mb-6 text-gray-900">최근 거래 중 성사내역</h3>
       <div className="max-h-96 overflow-y-auto space-y-3 pr-2">
         {entries.map((e) => (
-          <div key={e.id} className="flex items-center gap-4 p-4 bg-white rounded-lg border hover:shadow-sm transition-shadow">
+            <div 
+              key={e.id} 
+              className="
+                flex items-center gap-4 p-4 
+                bg-white rounded-lg border border-gray-200 
+                hover:shadow-sm hover:border-gray-300 
+                transition-all duration-200
+              "
+            >
             {/* NFT 썸네일 */}
             <div className="relative h-16 w-16 rounded-lg overflow-hidden border bg-gray-50 flex-shrink-0">
               <Image

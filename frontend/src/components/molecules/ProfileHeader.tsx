@@ -22,7 +22,10 @@ type Props = {
 export function ProfileHeader({ user, showEditButton = true }: Props) {
   const u = toUserProfile(user); // ← 표준화 + 목업 보강
   return (
-    <div className="rounded-2xl border p-6 md:p-8">
+    <div className="
+      rounded-2xl border border-gray-200 p-6 md:p-8
+      bg-white shadow-sm
+    ">
       <div className="flex items-center gap-6">
         <GradientRing>
           <div className="rounded-full bg-white p-[3px]">
@@ -34,10 +37,19 @@ export function ProfileHeader({ user, showEditButton = true }: Props) {
         </GradientRing>
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl md:text-3xl font-semibold">{user.name}의 프로필</h1>
+            <h1 className="text-2xl md:text-3xl font-semibold text-gray-900">
+              {user.name}'s 프로필
+            </h1>
             {showEditButton && (
               <Link href="/profile/edit">
-                <Button variant="outline" size="sm">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  className="
+                    border-gray-200 text-gray-600
+                    hover:bg-gray-50 hover:border-gray-300
+                  "
+                >
                   <Edit className="h-4 w-4 mr-2" />
                   수정
                 </Button>

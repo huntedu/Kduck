@@ -9,8 +9,10 @@ export function WishList({ nfts }: { nfts: Nft[] }) {
   const wishlistNfts = nfts.slice(0, 1); // 목업용으로 첫 번째 NFT만 표시
 
   if (!wishlistNfts?.length) {
-    return <div className="text-gray-500 text-sm py-10">위시리스트가 비어있습니다.</div>;
-  }
+    <div className="text-gray-500 text-sm py-10 text-center">
+      위시리스트가 비어있습니다.
+    </div>
+}
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">

@@ -12,9 +12,14 @@ type Props = {
 
 export function MyNftCard({ nft, showWishlistActions = false }: Props) {
   return (
-    <div className="rounded-lg border p-3 hover:shadow-sm transition bg-white">
-      <div className="relative aspect-[4/3] w-full rounded-md overflow-hidden border bg-gray-50">
-        <Image
+    <div className="
+      bg-white rounded-2xl overflow-hidden 
+      card-holo-outline
+      hover:shadow-lg hover:scale-[1.02]
+      transition-all duration-300
+    ">
+      <div className="relative h-48 bg-gray-100">
+      <Image
           src={nft.cardImageUrl || "/images/nft-pack.png"}
           alt={nft.title}
           fill
@@ -22,7 +27,16 @@ export function MyNftCard({ nft, showWishlistActions = false }: Props) {
         />
         {showWishlistActions && (
           <div className="absolute top-2 right-2">
-            <Button size="sm" variant="secondary" className="h-8 w-8 p-0 rounded-full">
+            <Button 
+              size="sm" 
+              variant="secondary" 
+              className="
+                h-8 w-8 p-0 rounded-full 
+                bg-white/90 hover:bg-white 
+                border border-gray-200
+                shadow-sm
+              "
+            >
               <Heart className="h-4 w-4" />
             </Button>
           </div>
@@ -37,17 +51,38 @@ export function MyNftCard({ nft, showWishlistActions = false }: Props) {
         
         {/* 액션 버튼 */}
         <div className="flex gap-2 pt-2">
-          <Button size="sm" variant="outline" className="flex-1">
+        <Button 
+            size="sm" 
+            variant="outline" 
+            className="
+              flex-1 h-8 text-xs rounded-full
+              btn-outline-glass text-blue-700
+              hover:btn-holo-fill hover:text-purple-700
+              transition-all duration-300
+            "
+          >
             <Eye className="h-4 w-4 mr-1" />
-            상세보기
+              상세보기
           </Button>
           {showWishlistActions ? (
-            <Button size="sm" className="flex-1">
-              <ShoppingCart className="h-4 w-4 mr-1" />
+            <Button 
+            size="sm" 
+            className="
+              flex-1 h-8 text-xs rounded-full
+              btn-holo-fill text-white
+            "
+          >
+            <ShoppingCart className="h-4 w-4 mr-1" />
               구매하기
-            </Button>
+          </Button>
           ) : (
-            <Button size="sm" className="flex-1">
+            <Button 
+              size="sm" 
+              className="
+                flex-1 h-8 text-xs rounded-full
+                btn-holo-fill text-white
+              "
+            >
               Offer
             </Button>
           )}
