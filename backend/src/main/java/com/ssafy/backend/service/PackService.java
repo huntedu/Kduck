@@ -11,6 +11,7 @@
     import io.micrometer.common.lang.Nullable;
     import jakarta.transaction.Transactional;
     import lombok.RequiredArgsConstructor;
+    import org.springframework.beans.factory.annotation.Value;
     import org.springframework.stereotype.Service;
     import org.springframework.web.multipart.MultipartFile;
 
@@ -26,6 +27,28 @@
         private final CardRepository cardRepository;
         private final S3StorageService s3Storage;
         private final S3UrlService s3Url;
+
+        @Value("${ipfs.gatewayBase:https://w3s.link/ipfs}")
+        private String ipfsGatewayBase;
+
+        // --------- CID -> URL (path 스타일) ----------
+        private String toIpfsUrl(String cid) {
+            if (cid == null || cid.isBlank()) return null;
+            String base = ipfsGatewayBase.endsWith("/")
+                    ? ipfsGatewayBase.substring(0, ipfsGatewayBase.length() - 1)
+                    : ipfsGatewayBase;
+            return base + "/" + cid;
+        }
+
+        // filename까지 붙이는 버전 (디렉터리 CID + 파일명)
+        private String toIpfsUrl(String cid, String filename) {
+            if (cid == null || cid.isBlank()) return null;
+            String url = toIpfsUrl(cid);
+            if (filename == null || filename.isBlank()) return url; // 파일 CID면 filename 없이도 재생 가능
+            // 앞의 슬래시 제거
+            String fname = filename.startsWith("/") ? filename.substring(1) : filename;
+            return url + "/" + fname;
+        }
 
         @Transactional
         public PackDtos.PackResponse create(PackDtos.CreatePackRequest req,
@@ -160,10 +183,9 @@
                             r.getCardId(),
                             r.getCardTitle(),
                             r.getArtistName(),
-                            s3Url.presignedGet(
-                                    r.getCardCoverImageBucket(),
-                                    r.getCardCoverImageKey(),
-                                    Duration.ofMinutes(30)
+                            toIpfsUrl(
+                                    r.getCardImgCid(),
+                                    r.getCardImgFilename()
                             ),
                             r.getQuantity(),
                             r.getCurrentQuantity()

@@ -28,11 +28,17 @@ public class PackController {
     @GetMapping
     public ResponseEntity<?> getPacks(@RequestParam(required = false) String status,
                                       @RequestParam(required = false) Integer limit){
-        return ResponseEntity.ok(packService.getPacks(status, limit));
+        return ResponseEntity.ok()
+                .header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+                .header("Pragma", "no-cache")
+                .body(packService.getPacks(status, limit));
     }
 
     @GetMapping("/{packId}")
     public ResponseEntity<?> getPackDetail(@PathVariable("packId") Integer packId){
-        return ResponseEntity.ok(packService.getPackDetail(packId));
+        return ResponseEntity.ok()
+                .header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+                .header("Pragma", "no-cache")
+                .body(packService.getPackDetail(packId));
     }
 }
