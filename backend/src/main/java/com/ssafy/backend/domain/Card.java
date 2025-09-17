@@ -5,6 +5,7 @@ import lombok.*;
 
 @Getter
 @Builder
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
@@ -24,10 +25,7 @@ public class Card extends BaseTimeEntity {
     @Column(name="author_name", columnDefinition = "text")
     private String authorName;
 
-    @Column(name="price")
-    private Integer price;
-
-    @Column(name="quantity")
+    @Column(name="quantity", nullable=false)
     private Integer quantity;
 
     @Column(name="current_quantity")
@@ -50,4 +48,11 @@ public class Card extends BaseTimeEntity {
 
     @Column(name="author_id", nullable=false)
     private Integer authorId;
+
+    @Column(name = "idol_id")
+    private Integer idolId;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name="pack_id", nullable = true)
+    private Pack pack;
 }

@@ -1,10 +1,12 @@
 package com.ssafy.backend.domain;
 
-import com.ssafy.backend.enums.PackOrderStatus;
 import jakarta.persistence.*;
 import lombok.*;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Builder
@@ -26,27 +28,8 @@ public class PackOrder {
     @Column(name = "total_price", precision = 38, scale = 18, nullable = false)
     private BigDecimal totalPrice;
 
-    @Column(name = "payment_token")
-    private String paymentToken;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false)
-    private PackOrderStatus status;
-
-    @Column(name = "payment_tx_hash")
-    private String paymentTxHash;
-
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
-
-    @Column(name = "paid_at")
-    private LocalDateTime paidAt;
-
-    @Column(name = "canceled_at")
-    private LocalDateTime canceledAt;
-
-    @Column(name = "refunded_at")
-    private LocalDateTime refundedAt;
 
     @Column(name = "pack_id", nullable = false)
     private Long packId;
@@ -57,7 +40,7 @@ public class PackOrder {
     @Column(name = "idempotency_key", unique = true, length = 100)
     private String idempotencyKey;
 
-    public boolean isPaid() {
-        return this.status == PackOrderStatus.PAID;
-    }    
+    @OneToMany(mappedBy = "packOrder", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<PackRevealItem> items = new ArrayList<>();
 }

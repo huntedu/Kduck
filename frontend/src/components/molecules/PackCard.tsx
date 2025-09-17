@@ -28,11 +28,11 @@ export default function PackCard({ pack }: { pack: Pack }) {
   return (
     <Card className="overflow-hidden p-0 gap-2 rounded-xl border-none card-holo-outline">
       {/* 상세로 이동: 이미지 클릭 */}
-      <Link href={`/pack/detail/${pack.id}`} className="group block" aria-label={`${pack.name} 상세로 이동`}>
+      <Link href={`/pack/detail/${pack.id}`} className="group block" aria-label={`${pack.title} 상세로 이동`}>
         <div className="relative z-0 w-full aspect-[4/3] cursor-pointer rounded-t-[inherit] overflow-hidden">
           <Image
             src={pack.cover_image_url ?? '/placeholder.png'}
-            alt={pack.name}
+            alt={pack.title}
             fill
             className="object-cover"
             // sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
@@ -42,8 +42,8 @@ export default function PackCard({ pack }: { pack: Pack }) {
 
       {/* 본문만 패딩 적용 */}      
       <CardContent className="px-5 pb-5 pt-0 space-y-3">
-        <div className="text-base font-semibold leading-tight">{pack.name}</div>
-        <div className="text-xs text-muted-foreground">{pack.provider_name}</div>
+        <div className="text-base font-semibold leading-tight">{pack.title}</div>
+        <div className="text-xs text-muted-foreground">{pack.providerName}</div>
 
         {/* 가격 */}
         <div className="flex items-baseline justify-between">

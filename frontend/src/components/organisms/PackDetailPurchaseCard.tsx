@@ -8,8 +8,8 @@ export function PackDetailPurchaseCard({
   price,
   saleEnds,
   endsAt,
-  remainingSlots,
-  totalSlots,
+  currentQuantity,
+  quantity,
   purchaseLimit,
   onBuy,
   status,
@@ -24,11 +24,11 @@ export function PackDetailPurchaseCard({
           <PackDetailSaleEndsBlock saleEnds={saleEnds} isSaleEnded={isSaleEnded} />
         </div>
         <div className="flex flex-col items-start gap-0 min-w-[180px]">
-          <PackDetailRemainingQuantityBlock remainingSlots={remainingSlots} totalSlots={totalSlots} />
+          <PackDetailRemainingQuantityBlock currentQuantity={currentQuantity} quantity={quantity} />
           <PackDetailPurchaseLimitBlock purchaseLimit={purchaseLimit} />
         </div>
       </div>
-      <PackDetailBuyButton onBuy={onBuy} remainingSlots={remainingSlots} status={status} />
+      <PackDetailBuyButton onBuy={onBuy} currentQuantity={currentQuantity} status={status} />
     </Card>
   );
 }

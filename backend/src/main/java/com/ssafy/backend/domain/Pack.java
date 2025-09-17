@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Getter
+@Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -19,14 +20,20 @@ public class Pack extends BaseTimeEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(name="name")
-    private String name;
+    @Column(name="title")
+    private String title;
 
     @Column(name="price", nullable=false, precision = 38, scale = 18)
     private Integer price;
 
     @Column(name="slots", nullable=false)
     private Integer slots;
+
+    @Column(name="current_quantity")
+    private Integer currentQuantity;
+
+    @Column(name="quantity", nullable = false)
+    private Integer quantity;
 
     @Column(name="description", columnDefinition = "text")
     private String description;
@@ -46,10 +53,27 @@ public class Pack extends BaseTimeEntity {
     @Column(name="per_wallet_limit")
     private Integer perWalletLimit;
 
+    @Column(name="per_pack_limit")
+    private Integer perPackLimit;
+
     @Column(name="provider_id", nullable=false)
     private Integer providerId;
 
-    @OneToMany(mappedBy = "pack", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "pack", cascade = CascadeType.ALL)
     @Builder.Default
-    private List<PackComposition> compositionItems = new ArrayList<>();
+    private List<Card> compositionItems = new ArrayList<>();
+
+    public void addCard(Card c) {
+        if (c.getPack() != null && c.getPack() != this) {
+            throw new IllegalStateException("Card already assigned to another pack");
+        }
+        c.setPack(this);
+        this.compositionItems.add(c);
+    }
+
+    public void removeCard(Card c) {
+        if (this.compositionItems.remove(c)) {
+            c.setPack(null);
+        }
+    }
 }

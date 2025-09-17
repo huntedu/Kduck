@@ -1,12 +1,22 @@
 package com.ssafy.backend.service;
 
 import com.ssafy.backend.blockchain.Minting;
-import com.ssafy.backend.domain.*;
-import com.ssafy.backend.enums.PackOrderStatus;
-import com.ssafy.backend.repository.*;
-import com.ssafy.backend.dto.PackPurchaseDtos.BuyRevealRequest;
+import com.ssafy.backend.domain.Card;
+import com.ssafy.backend.domain.Nft;
+import com.ssafy.backend.domain.Pack;
+import com.ssafy.backend.domain.PackOrder;
+import com.ssafy.backend.domain.PackRevealItem;
+import com.ssafy.backend.domain.SoboruWallets;
+import com.ssafy.backend.domain.User;
 import com.ssafy.backend.dto.PackOrderDtos.BuyRevealResponse;
-
+import com.ssafy.backend.dto.PackPurchaseDtos.BuyRevealRequest;
+import com.ssafy.backend.repository.CardRepository;
+import com.ssafy.backend.repository.NftRepository;
+import com.ssafy.backend.repository.PackOrderRepository;
+import com.ssafy.backend.repository.PackRepository;
+import com.ssafy.backend.repository.PackRevealItemRepository;
+import com.ssafy.backend.repository.SoboruWalletRepository;
+import com.ssafy.backend.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -17,7 +27,11 @@ import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Service
@@ -25,11 +39,10 @@ import java.util.concurrent.ThreadLocalRandom;
 public class PackBuyRevealService {
 
     private final PackRepository packRepo;
+    private final CardRepository cardRepo;
     private final SoboruWalletRepository soboruWalletRepo;
-    private final UserRepository usersRepo; 
+    private final UserRepository usersRepo;
     private final PackOrderRepository orderRepo;
-    private final PackCompositionRepository compRepo;
-    private final PackRevealRepository revealRepo;
     private final PackRevealItemRepository revealItemRepo;
     private final NftRepository nftRepo;
     private final Minting minting;
@@ -40,183 +53,184 @@ public class PackBuyRevealService {
         final int qty = req.quantity();
         final String idemKey = req.idempotencyKey();
 
-        // 0) 멱등키 체크: 기존 주문/리빌 있으면 그대로 반환
+        // 0) 멱등 처리: 기존 주문이 있으면 해당 주문의 리빌 아이템으로 응답 구성
         Optional<PackOrder> existing = orderRepo.findByIdempotencyKey(idemKey);
         if (existing.isPresent()) {
             PackOrder o = existing.get();
-            PackReveal reveal = revealRepo.findAllByPackOrder_Id(o.getId())
-                    .orElseThrow(() -> new IllegalStateException("ORDER_EXISTS_BUT_REVEAL_MISSING"));
+            var items = revealItemRepo.findAllByPackOrder_Id(o.getId());
 
-            var items = revealItemRepo.findAllByPackReveal_Id(reveal.getId())
-                    .stream()
-                    .map(it -> new BuyRevealResponse.RevealedCard(it.getCardId(), it.getNft().getId()))
+            LocalDateTime openedAt = items.stream()
+                    .map(PackRevealItem::getAssignedAt)
+                    .filter(Objects::nonNull)
+                    .min(LocalDateTime::compareTo)
+                    .orElse(o.getCreatedAt());
+
+            var revealed = items.stream()
+                    .map(it -> new BuyRevealResponse.RevealedCard(
+                            it.getNft().getCardId(),
+                            it.getNft().getId()
+                    ))
                     .toList();
 
             return new BuyRevealResponse(
                     o.getId(), o.getPackId(), o.getBuyerId(),
                     o.getQuantity(), o.getUnitPrice(), o.getTotalPrice(),
-                    o.getCreatedAt(), reveal.getOpenedAt(), items
+                    o.getCreatedAt(), openedAt, revealed
             );
         }
 
         // 1) Pack / Wallet 잠금
-        Pack pack = packRepo.findByIdForUpdate(packId.intValue())
+        Pack pack = packRepo.findByIdForUpdate(packId)
                 .orElseThrow(() -> new EntityNotFoundException("PACK_NOT_FOUND"));
-        SoboruWallets wallet = soboruWalletRepo.findByUserIdForUpdate(userId.intValue())
+        SoboruWallets wallet = soboruWalletRepo.findByUserIdForUpdate(userId)
                 .orElseThrow(() -> new EntityNotFoundException("WALLET_NOT_FOUND"));
 
         // 2) 기간/재고/한도/잔액 검증
-        // 엔티티가 Timestamp 타입이므로 now 도 Timestamp 로 맞춘다.
         Timestamp nowTs = Timestamp.from(Instant.now());
 
         if (pack.getStartsAt() != null && nowTs.before(pack.getStartsAt())) {
             throw new IllegalStateException("PACK_UPCOMING");
         }
-        // "종료됨" 판단: now >= endsAt  →  !now.before(endsAt)
         if (pack.getEndsAt() != null && !nowTs.before(pack.getEndsAt())) {
             throw new IllegalStateException("PACK_ENDED");
         }
 
-        // 남은 수량 (pack_composition.current_quantity 합) — Repository 가 Optional<Integer> 반환한다고 가정
-        int remaining = compRepo.sumRemainingByPackId(packId.intValue()).orElse(0);
-        if (remaining < qty) throw new IllegalStateException("OUT_OF_STOCK");
+        Integer packRemain = pack.getCurrentQuantity() == null ? pack.getQuantity() : pack.getCurrentQuantity();
+        if (packRemain == null || packRemain < qty) {
+            throw new IllegalStateException("OUT_OF_STOCK");
+        }
 
-        // 1회 한도 (perWalletLimit 이 Integer 라 가정)
-        if (pack.getPerWalletLimit() != null && qty > pack.getPerWalletLimit()) {
+        // 1회 한도
+        if (pack.getPerPackLimit() != null && qty > pack.getPerPackLimit()) {
             throw new IllegalStateException("OVER_ONCE_LIMIT");
         }
 
-        // 누적 한도 — sumPaidQuantityByBuyer 가 int 반환
-        int userPaid = orderRepo.sumPaidQuantityByBuyer(packId, userId);
+        // 지갑별 누적 한도 (상태 구분 없이 합산)
+        int userPaid = orderRepo.sumPaidQuantityByBuyer(pack.getId().longValue(), userId);
         if (pack.getPerWalletLimit() != null && userPaid + qty > pack.getPerWalletLimit()) {
             throw new IllegalStateException("OVER_TOTAL_LIMIT");
         }
 
-        // 가격/잔액 계산 — 엔티티 price 가 Integer 이므로 BigDecimal 로 변환
-        BigDecimal unit = BigDecimal.valueOf(
-                pack.getPrice() == null ? 0L : pack.getPrice().longValue()
-        );
+        // 가격/잔액
+        BigDecimal unit = BigDecimal.valueOf(pack.getPrice() == null ? 0L : pack.getPrice().longValue());
         BigDecimal total = unit.multiply(BigDecimal.valueOf(qty));
-
         if (wallet.getBalance().compareTo(total) < 0) {
             throw new IllegalStateException("INSUFFICIENT_BALANCE");
         }
 
-        // 3) 잔액 차감 + 주문 생성(PAID)
+        // 3) 잔액 차감 + 팩 남은 수량 감소 + 주문 생성
         wallet.setBalance(wallet.getBalance().subtract(total));
         soboruWalletRepo.save(wallet);
 
-        // PackOrder 엔티티의 createdAt/paidAt 이 LocalDateTime 이라면 변환해서 넣어준다.
+        pack.setCurrentQuantity(packRemain - qty);
+        packRepo.save(pack);
+
         LocalDateTime nowLdt = nowTs.toLocalDateTime();
 
         PackOrder order = PackOrder.builder()
                 .unitPrice(unit)
                 .quantity(qty)
                 .totalPrice(total)
-                .status(PackOrderStatus.PAID)
                 .createdAt(nowLdt)
-                .paidAt(nowLdt)
                 .packId(pack.getId().longValue())
                 .buyerId(userId)
                 .idempotencyKey(idemKey)
                 .build();
         order = orderRepo.save(order);
 
-        // 3.5) 리빌/아이템 이력 저장 — openedAt 도 LocalDateTime 라 가정
-        PackReveal reveal = PackReveal.builder()
-                .buyerId(userId)
-                .packOrder(order)  
-                .openedAt(LocalDateTime.now())
-                .build();
-        reveal = revealRepo.save(reveal);
+        // 4) 리빌: 슬롯 수 반영
+        final int slots = (pack.getSlots() == null || pack.getSlots() <= 0) ? 1 : pack.getSlots();
+        final int draws = qty * 3;
 
-        // 4) 리빌 (팩당 3장 × qty) — 남은 조각 기준 가중 랜덤
-        int draws = qty * 3;
-        List<PackComposition> comps = compRepo.findAllByPackIdForUpdate(packId.longValue());
+        // 카드 목록 잠금 조회
+        List<Card> cards = cardRepo.findAllByPackIdForUpdate(packId);
+        if (cards.isEmpty()) throw new IllegalStateException("EMPTY_PACK_DEFINITION");
+
+        // 지갑 주소
+        User user = usersRepo.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundException("USER_NOT_FOUND"));
+        String toAddress = Optional.ofNullable(user.getWalletAddress()).orElse("").trim();
+        if (toAddress.isEmpty()) throw new IllegalStateException("USER_WALLET_ADDRESS_NOT_SET");
 
         List<BuyRevealResponse.RevealedCard> revealed = new ArrayList<>(draws);
-        // === 온체인 지갑 주소 가져오기 ===
-        Integer userIdInt = Math.toIntExact(userId);
-        User user = usersRepo.findById(userIdInt)
-                .orElseThrow(() -> new EntityNotFoundException("USER_NOT_FOUND"));
-        String toAddress = user.getWalletAddress();
-        if (toAddress == null || toAddress.isBlank()) {
-            throw new IllegalStateException("USER_WALLET_ADDRESS_NOT_SET");
-        }
+        LocalDateTime openedAt = nowLdt;
+
         for (int k = 0; k < draws; k++) {
-            int totalRemain = comps.stream()
-                    .mapToInt(pc -> pc.getCurrentQuantity() == null ? 0 : pc.getCurrentQuantity())
+            // 남은 총 카드 수량
+            int totalRemain = cards.stream()
+                    .mapToInt(c -> c.getCurrentQuantity() == null ? 0 : c.getCurrentQuantity())
                     .sum();
-            if (totalRemain <= 0) throw new IllegalStateException("EMPTY_PACK");
+            if (totalRemain <= 0) throw new IllegalStateException("EMPTY_PACK_STOCK");
 
-            int r = ThreadLocalRandom.current().nextInt(totalRemain); // [0,total)
+            // 가중 랜덤 선택
+            int r = ThreadLocalRandom.current().nextInt(totalRemain);
             int acc = 0;
-            PackComposition picked = null;
-
-            for (PackComposition pc : comps) {
-                int remain = pc.getCurrentQuantity() == null ? 0 : pc.getCurrentQuantity();
+            Card picked = null;
+            for (Card c : cards) {
+                int remain = c.getCurrentQuantity() == null ? 0 : c.getCurrentQuantity();
                 if (remain <= 0) continue;
                 acc += remain;
-                if (r < acc) { picked = pc; break; }
+                if (r < acc) { picked = c; break; }
             }
             if (picked == null) throw new IllegalStateException("PICK_FAILED");
 
-            // 수량 1 감소
-            compRepo.decrementCurrentQuantity(picked.getId()); 
-            compRepo.save(picked);
+            // 시리얼 계산: 감소 전 기준
+            int totalQty     = Optional.ofNullable(picked.getQuantity()).orElse(0);
+            int remainBefore = Optional.ofNullable(picked.getCurrentQuantity()).orElse(totalQty);
+            int serial       = totalQty - remainBefore + 1;
 
-            // 5) 민팅 (온체인 Web3 호출)
-            String tokenUri = buildTokenUri(picked);
+            // 동시성 안전 감소 (경합 시 재시도)
+            int updated = cardRepo.decrementCurrentQuantity(picked.getId());
+            if (updated == 0) { k--; continue; }
+
+            // 민팅
+            String tokenUri = buildTokenUri(picked.getId().longValue());
             String metaHash = Hash.sha3(tokenUri);
 
             Map<String, Object> mintResult;
             try {
                 mintResult = minting.mintOne(toAddress, tokenUri, metaHash);
             } catch (Exception e) {
-                // RPC 호출/서명/네트워크 오류 등 → 런타임으로 감싸 트랜잭션 롤백 유도
                 throw new IllegalStateException("MINT_RPC_FAILED", e);
             }
-
             if (!(Boolean) mintResult.getOrDefault("ok", false)) {
                 throw new IllegalStateException("MINT_FAILED: " + mintResult.getOrDefault("error", "unknown"));
             }
             String onchainTokenId = String.valueOf(mintResult.get("tokenId"));
-            String txHash = String.valueOf(mintResult.get("txHash")); // 필요하면 엔티티에 필드 추가해 저장
+            String txHash = String.valueOf(mintResult.get("txHash"));
 
-            // Nft 엔티티 저장 (✅ 실제 온체인 tokenId 사용)
+            // NFT 저장
             Nft nft = Nft.builder()
                     .tokenId(onchainTokenId)
-                    .cardId(picked.getCard().getId().longValue())
-                    .ownerId(userId)
-                    .idolId(null)
+                    .serialNum(serial)
+                    .txHash(txHash)
+                    .price(0.0d)
                     .createdAt(LocalDateTime.now())
-                    .txHash(txHash)  
+                    .cardId(picked.getId().longValue())
+                    .ownerId(userId)
                     .build();
             nft = nftRepo.save(nft);
 
-            // 👉 민팅 직후, 같은 스코프에서 바로 PackRevealItem 저장
+            // 리빌 아이템 저장 (PackOrder 직접 참조)
             PackRevealItem item = PackRevealItem.builder()
-                    .packReveal(reveal)
-                    .cardId(picked.getCard().getId().longValue())
-                    .nft(nft) // 여기에 방금 저장한 nft 객체
+                    .packOrder(order)
+                    .nft(nft)
                     .assignedAt(LocalDateTime.now())
                     .build();
             revealItemRepo.save(item);
 
-            revealed.add(new BuyRevealResponse.RevealedCard(
-                    picked.getCard().getId().longValue(), nft.getId()));
+            revealed.add(new BuyRevealResponse.RevealedCard(nft.getCardId(), nft.getId()));
         }
 
-        // 7) 응답
+        // 5) 응답
         return new BuyRevealResponse(
                 order.getId(), order.getPackId(), order.getBuyerId(),
                 order.getQuantity(), order.getUnitPrice(), order.getTotalPrice(),
-                order.getCreatedAt(), reveal.getOpenedAt(), revealed
+                order.getCreatedAt(), openedAt, revealed
         );
     }
-    private String buildTokenUri(PackComposition picked) {
-        Long cardId = picked.getCard().getId().longValue();
-        // 예: S3/IPFS/CDN 등 실제 경로로 교체
+
+    private String buildTokenUri(Long cardId) {
         return "https://metadata.yourdomain.com/cards/" + cardId + ".json";
     }
 }

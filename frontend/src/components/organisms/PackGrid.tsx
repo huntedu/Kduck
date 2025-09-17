@@ -20,9 +20,9 @@ export default function PackGrid() {
     let rows = data
       .filter(p => p.status !== 'SCHEDULED') // 예정 제외
       .filter(p => {
-        const txt = `${p.name} ${p.provider_name}`.toLowerCase();
+        const txt = `${p.title} ${p.providerName}`.toLowerCase();
         const mQ = qn ? txt.includes(qn) : true;
-        const mP = provider ? p.provider_name === provider : true;
+        const mP = provider ? p.providerName === provider : true;
         const mS = sale==='all' ? true : sale==='onsale' ? p.status==='ONSALE' : p.status==='SOLDOUT';
         return mQ && mP && mS;
      });
