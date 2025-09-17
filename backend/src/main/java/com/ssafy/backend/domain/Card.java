@@ -37,6 +37,11 @@ public class Card extends BaseTimeEntity {
     @Column(name = "video_cid", length = 100)
     private String videoCid;
 
+    @Column(name = "img_filename", columnDefinition = "text")
+    private String imgFilename;
+
+    @Column(name = "video_filename", columnDefinition = "text")
+    private String videoFilename;
     // @Column(name="cover_image_bucket", length = 63)
     // private String coverImageBucket;
 

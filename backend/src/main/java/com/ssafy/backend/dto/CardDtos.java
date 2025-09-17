@@ -22,7 +22,9 @@ public final class CardDtos {
             String videoCid,
         //     String coverImageUrl,
         //     String videoUrl,
-            Timestamp createdAt
+            Timestamp createdAt,
+            String imgUrl,
+            String videoUrl
     ) {}
 
 }
