@@ -42,7 +42,7 @@ export default function Page() {
     <div className="container mx-auto px-8 py-8">
       <PackDetailInfoSection {...packData} />
       <PackCompositionCardListSection composition={data.composition} />
-      <PackPurchaseListSection orders={data.orders.items} />
+      {data.pack.status !== "UPCOMING" && <PackPurchaseListSection orders={data.orders.items} />}
     </div>
   );
 }

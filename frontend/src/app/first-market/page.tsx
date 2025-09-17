@@ -11,8 +11,11 @@ import type { Pack, PackStatus } from "@/types/packMarket";
 
 export const metadata = { title: "1차 팩 마켓" };
 
+export const revalidate = 0; // ISR 끄기 (항상 최신)
+export const dynamic = 'force-dynamic'; // 정적 캐시 대신 SSR 강제
+
 export default async function Page() {
-  const { packs } = await getPacks(); // 전체 팩 목록 API 호출
+  const { packs } = await getPacks('all'); // 전체 팩 목록 API 호출
 
   // 리빌 예정 팩 (UPCOMING)
   const revealPacks = packs.filter(p => p.status === 'UPCOMING');
