@@ -31,20 +31,31 @@ public class Card extends BaseTimeEntity {
     @Column(name="current_quantity")
     private Integer currentQuantity;
 
-    @Column(name="cover_image_bucket", length = 63)
-    private String coverImageBucket;
+    @Column(name = "img_cid", length = 100)
+    private String imgCid;
 
-    @Column(name="cover_image_key", columnDefinition = "text")
-    private String coverImageKey;
+    @Column(name = "video_cid", length = 100)
+    private String videoCid;
 
-    @Column(name="video_bucket", length = 63)
-    private String videoBucket;
+    @Column(name = "img_filename", columnDefinition = "text")
+    private String imgFilename;
 
-    @Column(name="video_key", columnDefinition = "text")
-    private String videoKey;
+    @Column(name = "video_filename", columnDefinition = "text")
+    private String videoFilename;
+    // @Column(name="cover_image_bucket", length = 63)
+    // private String coverImageBucket;
 
-    @Column(name="video_sha256", length = 64)
-    private String videoSha256;
+    // @Column(name="cover_image_key", columnDefinition = "text")
+    // private String coverImageKey;
+
+    // @Column(name="video_bucket", length = 63)
+    // private String videoBucket;
+
+    // @Column(name="video_key", columnDefinition = "text")
+    // private String videoKey;
+
+    // @Column(name="video_sha256", length = 64)
+    // private String videoSha256;
 
     @Column(name="author_id", nullable=false)
     private Integer authorId;
