@@ -3,29 +3,39 @@ package com.ssafy.backend.domain;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDateTime;
+
 @Getter
-@Builder
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 @Entity
 @Table(name = "nfts")
 public class NFT {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    private Long id;
 
-    @Column(name = "token_id", columnDefinition = "text")
+    @Column(name = "token_id", nullable = false, unique = true)
     private String tokenId;
 
-    @Column(name = "txhash", columnDefinition = "text")
-    private String txhash;
+    @Column(name = "serial_num")
+    private Integer serialNum;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "card_id", nullable = false)
-    private Card card;
+    @Column(name = "txhash", unique = true, nullable = false, length = 66)
+    private String txHash;
+
+    @Column(name = "price")
+    private Double price;
+
+    @Column(name = "created_at", nullable = false)
+    private LocalDateTime createdAt;
+
+    @Column(name = "card_id", nullable = false)
+    private Long cardId;
 
     @Column(name = "user_id", nullable = false)
-    private Integer userId;
-
+    private Integer ownerId;
 }

@@ -1,6 +1,6 @@
 package com.ssafy.backend.repository;
 
-import com.ssafy.backend.domain.Nft;
+import com.ssafy.backend.domain.NFT;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import org.springframework.data.jpa.repository.Query;
@@ -9,7 +9,7 @@ import com.ssafy.backend.dto.NftOwnerDto;
 
 import java.util.Optional;
 
-public interface NftRepository extends JpaRepository<Nft, Long> {
+public interface NftRepository extends JpaRepository<NFT, Long> {
 
     List<Nft> findByOwnerId(Integer ownerId);
 
