@@ -1,17 +1,27 @@
 // src/api/card/index.ts
 import axiosInstance from '@/utils/axiosInstance';
-import { CardListResponse, CreateCardRequest, CardResponse } from './types';
+import { CreateCardRequest, CardDetailResponse, CreateCardResponse, PublicCardListResponse } from './types';
 import { adaptCards } from './adapters'
+import type { MarketCard } from '@/types/nftMarket'
 
+// 공개 팩 내 카드 리스트 조회
+// export async function getPublicCards(): Promise<PublicCardListResponse> {
+//   const response = await axiosInstance.get('/card/public');
+//   return response.data;
+// }
+export async function getPublicCards(): Promise<MarketCard[]> {
+  const { data } = await axiosInstance.get<PublicCardListResponse>('/card/public')
+  return adaptCards(data)
+}
 
-// 카드 전체 조회
-export async function getAllCardsClient() {
-  const { data } = await axiosInstance.get<CardListResponse>('/card')
-  return adaptCards(data) // MarketCard[]
+// 카드 단일 조회
+export async function getCardById(cardId: number): Promise<CardDetailResponse> {
+  const response = await axiosInstance.get(`/card/${cardId}`);
+  return response.data;
 }
 
 // 카드 등록 (multipart/form-data)
-export async function createCard(request: CreateCardRequest): Promise<CardResponse> {
+export async function createCard(request: CreateCardRequest): Promise<CreateCardResponse> {
   const formData = new FormData();
   formData.append('meta', JSON.stringify(request.meta));
   formData.append('cover', request.cover);

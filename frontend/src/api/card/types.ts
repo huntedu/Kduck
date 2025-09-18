@@ -5,29 +5,49 @@ export interface Card {
   title: string;
   description: string;
   authorName: string;
+  packName: string | null;
+  idolName: string | null;
   authorId: number;
-  price: number;
-  quantity: number;
-  currentQuantity: number;
-  coverImageUrl: string;
+  imgUrl: string | null;
+  videoUrl: string | null;
   createdAt: string; // ISO timestamp
 }
 
-// 카드 목록 조회 응답 타입: 생성 로직 깨지지 않게 추가함
-export interface CardListItem {
-  cardId: number;
-  title: string;
-  description: string;
-  authorName: string;
-  authorId: number;
-  imgCid: string | null;
-  videoCid: string | null;
-  createdAt: string;
-  imgUrl: string | null;
-  videoUrl: string | null;
+export interface Transaction {
+  transactionId: number;
+  buyerId: number;
+  userName: string;
+  profileImageUrl: string;
+  nftSerialNumber: string;
+  price: number;
+  createdAt: string; // ISO timestamp
 }
 
-export type CardListResponse = CardListItem[];
+export interface Listing {
+  listingId: number;
+  sellerId: number;
+  userName: string;
+  profileImageUrl: string;
+  nftSerialNumber: string;
+  startsAt: string;
+  endsAt: string;
+  price: number;
+  createdAt: string; // ISO timestamp
+}
+
+// 카드 상세 응답 타입
+export interface CardDetailResponse {
+  card: Card;
+  transactions: Transaction[];
+  listings: Listing[];
+}
+
+export interface PublicCard extends Card {
+  sellCount: number;
+  revealCount: number;
+}
+
+export type PublicCardListResponse = PublicCard[];
 
 // 카드 등록 시 요청 내 meta 타입
 export interface CardMeta {
@@ -35,8 +55,6 @@ export interface CardMeta {
   description: string;
   authorName: string;
   authorId: number;
-  price: number;
-  quantity: number;
 }
 
 // 카드 등록 요청 타입
@@ -47,4 +65,4 @@ export interface CreateCardRequest {
 }
 
 // 카드 등록 응답 타입
-export interface CardResponse extends Card {}
+export interface CreateCardResponse extends Card {}

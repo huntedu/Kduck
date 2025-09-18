@@ -2,7 +2,7 @@
 'use client'
 import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { getAllCardsClient } from '@/api/card'
+import { getPublicCards } from '@/api/card'
 import { useNFTFilters } from '@/store/nftMarketFilters'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -11,7 +11,7 @@ import { Search, X } from 'lucide-react'
 
 
 export default function NFTMarketFilterBar() {
-  const { data: cards = [] } = useQuery({ queryKey: ['cards'], queryFn: getAllCardsClient })
+  const { data: cards = [] } = useQuery({ queryKey: ['cards'], queryFn: getPublicCards })
   const { q, setQ, author, setAuthor, reset } = useNFTFilters()
   const [localQ, setLocalQ] = useState(q)
 

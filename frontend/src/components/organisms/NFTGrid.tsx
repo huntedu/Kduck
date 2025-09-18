@@ -2,7 +2,7 @@
 'use client'
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { getAllCardsClient } from '@/api/card'
+import { getPublicCards } from '@/api/card'
 import { useNFTFilters } from '@/store/nftMarketFilters'  // 필터 훅
 import NFTCard from '@/components/molecules/NFTCard'
 import type { MarketCard } from '@/types/nftMarket'
@@ -11,7 +11,7 @@ import type { MarketCard } from '@/types/nftMarket'
 const PAGE_SIZE = 6
 
 export default function NFTGrid() {
-  const { data: cards = [], isLoading } = useQuery({ queryKey: ['cards'], queryFn: getAllCardsClient })
+  const { data: cards = [], isLoading } = useQuery({ queryKey: ['cards'], queryFn: getPublicCards })
   const { q, author } = useNFTFilters()
   const [limit, setLimit] = useState(PAGE_SIZE)
 
@@ -22,10 +22,13 @@ export default function NFTGrid() {
       .filter(n =>
         !qn
           ? true
-          : `${n.title} ${n.description ?? ''} ${n.authorName ?? ''}`
-              .toLowerCase()
-              .includes(qn)
-      )
+          : [
+              n.title,
+              n.description ?? '',
+              n.packName ?? '',
+              n.idolName ?? '',
+              n.authorName ?? '',
+            ].join(' ').toLowerCase().includes(qn))
       .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)) // 최신순 고정
     return rows
   }, [cards, q, author])
