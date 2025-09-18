@@ -57,10 +57,7 @@ public final class UserDtos {
 
     public record UpdateUserRequest(
             String name,
-            @Email String email,
-            AuthProvider provider,
-            String profileImageBucket,
-            String profileImageKey
+            @Email String email
     ) {}
 
     public record UserResponse(

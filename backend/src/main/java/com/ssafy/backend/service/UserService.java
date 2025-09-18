@@ -25,6 +25,8 @@ import org.springframework.web.multipart.MultipartFile;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.File;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.*;
@@ -85,24 +87,24 @@ public class UserService {
     }
 
     @Transactional
-    public UserDtos.UserResponse update(Integer userId, UserDtos.UpdateUserRequest req) {
+    public UserDtos.UserResponse update(Integer userId, MultipartFile file, UserDtos.UpdateUserRequest req) throws IOException {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
 
         String newEmail = req.email() != null ? req.email() : user.getEmail();
-        var newProvider = req.provider() != null ? req.provider() : user.getProvider();
-        if (req.email() != null || req.provider() != null) {
-            if (userRepository.existsByEmailAndProviderAndIdNot(newEmail, newProvider, userId)) {
-                throw new DataIntegrityViolationException("Duplicated (email, provider)");
-            }
-        }
+
+        var ref = file.isEmpty() ? null : s3StorageService.uploadProfileImage(file);
 
         User updated = User.builder()
+                .id(userId)
                 .name(req.name() != null ? req.name() : user.getName())
                 .email(newEmail)
-                .provider(newProvider)
-                .profileImageBucket(req.profileImageBucket() != null ? req.profileImageBucket() : user.getProfileImageBucket())
-                .profileImageKey(req.profileImageKey() != null ? req.profileImageKey() : user.getProfileImageKey())
+                .walletAddress(user.getWalletAddress())
+                .walletPrivateKey(user.getWalletPrivateKey())
+                .profileImageBucket(ref.bucket())
+                .profileImageKey(ref.key())
+                .role(user.getRole())
+                .provider(user.getProvider())
                 .build();
 
         userRepository.save(updated);
@@ -215,9 +217,16 @@ public class UserService {
 
         var ref = s3StorageService.uploadProfileImage(file);
 
-        User updated = user.toBuilder()
+        User updated = User.builder()
+                .id(userId)
+                .name(user.getName())
+                .email(user.getEmail())
+                .walletAddress(user.getWalletAddress())
+                .walletPrivateKey(user.getWalletPrivateKey())
                 .profileImageBucket(ref.bucket())
                 .profileImageKey(ref.key())
+                .provider(user.getProvider())
+                .role(user.getRole())
                 .build();
 
         userRepository.save(updated);
