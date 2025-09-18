@@ -83,8 +83,6 @@ public class CardService {
                     saved.getDescription(),
                     saved.getAuthorName(),
                     saved.getAuthorId(),
-                    saved.getImgCid(),
-                    saved.getVideoCid(),
                     saved.getCreatedAt(),
                     imgUrl,
                     videoUrl
@@ -111,8 +109,6 @@ public class CardService {
                     card.getDescription(),
                     card.getAuthorName(),
                     card.getAuthorId(),
-                    card.getImgCid(),
-                    card.getVideoCid(),
                     card.getCreatedAt(),
                     imgUrl,
                     videoUrl
@@ -136,8 +132,6 @@ public class CardService {
                 card.getDescription(),
                 card.getAuthorName(),
                 card.getAuthorId(),
-                card.getImgCid(),
-                card.getVideoCid(),
                 card.getCreatedAt(),
                 imgUrl,
                 videoUrl
