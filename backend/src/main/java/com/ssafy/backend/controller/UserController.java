@@ -6,9 +6,12 @@ import com.ssafy.backend.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 
 @RestController
 @RequestMapping("/user")
@@ -49,10 +52,10 @@ public class UserController {
         return ResponseEntity.ok().body(created);
     }
 
-    @PatchMapping("/{userId}")
+    @PatchMapping(path = "/{userId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "유저 정보 수정")
-    public ResponseEntity<?> update(@PathVariable Integer userId, @RequestBody UserDtos.UpdateUserRequest request) {
-        UserDtos.UserResponse updated = userService.update(userId, request);
+    public ResponseEntity<?> update(@PathVariable Integer userId, @RequestPart("file") MultipartFile file, @RequestPart UserDtos.UpdateUserRequest meta) throws IOException {
+        UserDtos.UserResponse updated = userService.update(userId, file, meta);
         return ResponseEntity.ok().body(updated);
     }
 
