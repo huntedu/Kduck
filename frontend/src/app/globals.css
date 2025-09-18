@@ -220,21 +220,6 @@
 
   .btn-outline-glass:hover::after{ opacity:.22; }  /* 파스텔 느낌 */
 
-  /* 품절: 유리 아웃라인 + 네온 텍스트 */
-  .btn-soldout-glass{
-    position:relative; background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
-    border-radius: var(--btn-radius, .75rem);
-    text-shadow:0 0 4px color-mix(in oklab,var(--edge-white) 45%, transparent),
-                0 0 10px color-mix(in oklab,var(--holo-mid) 35%, transparent);
-    backdrop-filter:blur(var(--glass-blur)); -webkit-backdrop-filter:blur(var(--glass-blur));
-  }
-  .btn-soldout-glass::before{
-    content:""; position:absolute; inset:0; padding:var(--btn-ring); 
-    border-radius:inherit;
-    background:linear-gradient(90deg,#fff,rgba(255,255,255,.65));
-    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-    -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none;
-  }
 
   /* ===== Progress ===== */
   .progress-track { background: color-mix(in oklab, var(--holo-mid) 15%, transparent); }

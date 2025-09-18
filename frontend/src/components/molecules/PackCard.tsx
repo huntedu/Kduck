@@ -80,10 +80,10 @@ export default function PackCard({ pack }: { pack: Pack }) {
           onClick={onBuy}
           disabled={!onSale}
           className={cn(
-            "btn w-full cursor-pointer",
-            onSale && "btn-holo-fill",                    // 판매중: glass hologram
-            onSale && (lowStock ? "animate-holo" : ""),                // 재고 낮음: 미세 반짝
-            soldOut && "btn-soldout-glass cursor-not-allowed"  // 품절: 흰 엣지 glass
+            "btn w-full rounded-full cursor-pointer",
+            soldOut
+              ? "border-gradient cursor-not-allowed"
+              : "btn-holo-fill"
           )}
           aria-disabled={!onSale}
         >
