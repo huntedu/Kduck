@@ -15,7 +15,7 @@ export default function NFTMarketHeaderSection() {
         2차 마켓플레이스
       </RankingHeading>
 
-      <LandSubtext className="mb-4">
+      <LandSubtext className="mb-4 dark:text-white/70">
         보유 NFT를 자유롭게 거래할 수 있는 공간입니다
       </LandSubtext>
 
