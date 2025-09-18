@@ -11,14 +11,14 @@ import java.util.Optional;
 
 public interface NftRepository extends JpaRepository<NFT, Long> {
 
-    List<Nft> findByOwnerId(Integer ownerId);
+    List<NFT> findByOwnerId(Integer ownerId);
 
     // 목록: cardId 전체 시리얼과 소유자
     @Query("""
       select new com.ssafy.backend.dto.NftOwnerDto(
         n.id, n.cardId, n.serialNum, u.id
       )
-      from Nft n
+      from NFT n
       join User u on u.id = n.ownerId
       where n.cardId = :cardId
       order by n.serialNum asc
@@ -30,7 +30,7 @@ public interface NftRepository extends JpaRepository<NFT, Long> {
       select new com.ssafy.backend.dto.NftOwnerDto(
         n.id, n.cardId, n.serialNum, u.id
       )
-      from Nft n
+      from NFT n
       join User u on u.id = n.ownerId
       where n.cardId = :cardId and n.serialNum = :serialNum
     """)
