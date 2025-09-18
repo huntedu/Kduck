@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import type { Pack } from '@/types/packMarket';
 import { cn } from '@/lib/utils';
 import { usePurchase } from '@/store/purchase';
+import { motion, useReducedMotion } from 'framer-motion';
 
 
 export default function PackCard({ pack }: { pack: Pack }) {
@@ -25,7 +26,14 @@ export default function PackCard({ pack }: { pack: Pack }) {
     openWith(pack);
   };
 
+  const reduce = useReducedMotion();
+
   return (
+    <motion.div
+      className='will-change-transform'
+      whileHover={reduce ? {} : { y: -2, scale: 1.015 }}
+      transition={{ type: 'spring', stiffness: 260, damping: 22, mass: 0.6 }}
+    >
     <Card className="overflow-hidden p-0 gap-2 rounded-xl border-none card-holo-outline">
       {/* 상세로 이동: 이미지 클릭 */}
       <Link href={`/pack/detail/${pack.id}`} className="group block" aria-label={`${pack.name} 상세로 이동`}>
@@ -72,7 +80,7 @@ export default function PackCard({ pack }: { pack: Pack }) {
           onClick={onBuy}
           disabled={!onSale}
           className={cn(
-            "btn w-full",
+            "btn w-full cursor-pointer",
             onSale && "btn-holo-fill",                    // 판매중: glass hologram
             onSale && (lowStock ? "animate-holo" : ""),                // 재고 낮음: 미세 반짝
             soldOut && "btn-soldout-glass cursor-not-allowed"  // 품절: 흰 엣지 glass
@@ -83,5 +91,7 @@ export default function PackCard({ pack }: { pack: Pack }) {
         </Button>
       </CardContent>
     </Card>
+    </motion.div>
+
   );
 }
