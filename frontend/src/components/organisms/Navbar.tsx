@@ -1,11 +1,12 @@
 // src/components/organisms/Navbar.tsx
 'use client'
-
 import { AppLogo } from '@/components/atoms/AppLogo'
 import { MainNav } from '@/components/molecules/MainNav'
 import { LoginButton } from '@/components/molecules/LoginButton'
 import { UserMenu } from '@/components/molecules/UserMenu'
 import { useAuthStore } from '@/store/auth'
+import ThemeToggle from '@/components/atoms/ThemeToggle'
+
 
 export function Navbar() {
     const user = useAuthStore((s) => s.user)
@@ -21,6 +22,7 @@ export function Navbar() {
           </div>
         </div>
         <div className="flex items-center gap-3">
+        <ThemeToggle /> {/* ⬅️ 여기 배치 */}
         {user ? <UserMenu user={{
           userId: user.userId,
           name: user.name,

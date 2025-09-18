@@ -1,12 +1,13 @@
 // src/api/card/index.ts
-
 import axiosInstance from '@/utils/axiosInstance';
 import { CardListResponse, CreateCardRequest, CardResponse } from './types';
+import { adaptCards } from './adapters'
+
 
 // 카드 전체 조회
-export async function getAllCards(): Promise<CardListResponse> {
-  const response = await axiosInstance.get('/card');
-  return response.data;
+export async function getAllCardsClient() {
+  const { data } = await axiosInstance.get<CardListResponse>('/card')
+  return adaptCards(data) // MarketCard[]
 }
 
 // 카드 등록 (multipart/form-data)

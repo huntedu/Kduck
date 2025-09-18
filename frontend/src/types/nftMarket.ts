@@ -1,38 +1,15 @@
 // src/types/nftMarket.ts
 export type UUID = string;
 
-export type MarketNFT = {
-  id: UUID;
+// 카드 목록 UI용 타입
+export type MarketCard = {
+  id: string;
   title: string;
-  artist_name?: string | null;
-  author_name?: string | null;
-  thumbnail_url?: string | null;
-  total_supply: number;
-  listed_count: number;   // 판매 등록 개수
-  created_at: string;     // 정렬용
+  description: string | null;
+  authorName: string | null; // 엔터사
+  imgUrl: string | null;
+  createdAt: string;         // ISO
 };
 
-// BE DTO 예시
-export type NftDto = {
-  cardId: number;
-  title: string;
-  artistName?: string | null;
-  authorName?: string | null;
-  thumbnailUrl?: string | null;
-  totalSupply: number;
-  listedCount: number;
-  createdAt?: string;     // ISO
-};
-
-export function adaptNft(d: NftDto): MarketNFT {
-  return {
-    id: String(d.cardId),
-    title: d.title,
-    artist_name: d.artistName ?? null,
-    author_name: d.authorName ?? null,
-    thumbnail_url: d.thumbnailUrl ?? null,
-    total_supply: Math.max(1, d.totalSupply ?? 1),
-    listed_count: Math.max(0, d.listedCount ?? 0),
-    created_at: d.createdAt ?? new Date().toISOString(),
-  };
-}
+/** @deprecated MarketCard로 대체. 점진 이전용 호환 타입 */
+export type MarketNFT = MarketCard;

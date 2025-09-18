@@ -1,39 +1,39 @@
 // src/components/organisms/NFTGrid.tsx
 'use client'
 import { useMemo, useState } from 'react'
-import { useNFTs } from '@/queries/nfts'                  // 데이터 훅
+import { useQuery } from '@tanstack/react-query'
+import { getAllCardsClient } from '@/api/card'
 import { useNFTFilters } from '@/store/nftMarketFilters'  // 필터 훅
 import NFTCard from '@/components/molecules/NFTCard'
-import type { MarketNFT } from '@/types/nftMarket'
+import type { MarketCard } from '@/types/nftMarket'
+
 
 const PAGE_SIZE = 6
 
 export default function NFTGrid() {
-  const { data = [], isLoading } = useNFTs()
-  const { q, sort } = useNFTFilters()
+  const { data: cards = [], isLoading } = useQuery({ queryKey: ['cards'], queryFn: getAllCardsClient })
+  const { q, author } = useNFTFilters()
   const [limit, setLimit] = useState(PAGE_SIZE)
 
-  const filtered: MarketNFT[] = useMemo(() => {
+  const filtered: MarketCard[] = useMemo(() => {
     const qn = q.trim().toLowerCase()
-    const rows = data
-      .filter(n => (n.listed_count ?? 0) > 0)
-      .filter(n => !qn
-        ? true
-        : `${n.title} ${n.artist_name ?? ''} ${n.author_name ?? ''}`.toLowerCase().includes(qn)
+    const rows = cards
+      .filter(n => (author ? n.authorName === author : true))
+      .filter(n =>
+        !qn
+          ? true
+          : `${n.title} ${n.description ?? ''} ${n.authorName ?? ''}`
+              .toLowerCase()
+              .includes(qn)
       )
-
-    rows.sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at)); // 최신순 기본
+      .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)) // 최신순 고정
     return rows
-  }, [data, q, sort])
+  }, [cards, q, author])
 
   if (isLoading) {
-    return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {Array.from({ length: PAGE_SIZE }).map((_, i) => (
-          <div key={i} className="h-80 rounded-xl border animate-pulse bg-muted/40" />
-        ))}
-      </div>
-    )
+    return <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {Array.from({ length: PAGE_SIZE }).map((_, i) => <div key={i} className="h-80 rounded-xl border animate-pulse bg-muted/40" />)}
+    </div>
   }
 
   const remaining = Math.max(0, filtered.length - limit)
@@ -41,7 +41,7 @@ export default function NFTGrid() {
   return (
     <div className="space-y-8 mb-4">
       {filtered.length === 0 ? (
-        <p className="text-center text-sm text-muted-foreground">판매 중인 NFT가 없습니다.</p>
+        <p className="text-center text-sm text-muted-foreground">조건에 맞는 NFT가 없습니다.</p>
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

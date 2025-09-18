@@ -13,7 +13,21 @@ export interface Card {
   createdAt: string; // ISO timestamp
 }
 
-export type CardListResponse = Card[];
+// 카드 목록 조회 응답 타입: 생성 로직 깨지지 않게 추가함
+export interface CardListItem {
+  cardId: number;
+  title: string;
+  description: string;
+  authorName: string;
+  authorId: number;
+  imgCid: string | null;
+  videoCid: string | null;
+  createdAt: string;
+  imgUrl: string | null;
+  videoUrl: string | null;
+}
+
+export type CardListResponse = CardListItem[];
 
 // 카드 등록 시 요청 내 meta 타입
 export interface CardMeta {
