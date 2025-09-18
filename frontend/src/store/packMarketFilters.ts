@@ -4,7 +4,7 @@ import { create } from 'zustand';
 
 export type SortKey='latest'|'price_desc'|'price_asc';
 
-export type SaleFilter='all'|'onsale'|'soldout';
+export type SaleFilter='all'|'onsale'|'soldout'|'ended';
 
 type S = { q:string; provider:string|null; sort:SortKey; sale:SaleFilter };
 type A = { 

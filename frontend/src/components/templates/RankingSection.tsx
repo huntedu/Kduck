@@ -6,7 +6,6 @@ import RankingList from "@/components/organisms/RankingList";
 import type { RankingRowItem } from "@/components/molecules/RankingRow";
 import type { NftMaxItem, IdolSumItem, GroupSumItem, UsersSumItem } from "@/types/landingApi";
 import { nftMaxMock, idolSumMock, groupSumMock, usersSumMock } from "@/mocks/landing.mocks";
-import { Crown } from "lucide-react";
 
 
 export default function RankingSection() {
