@@ -23,15 +23,6 @@ public class CardService {
 
     private final CardRepository cardRepository;
     private final IPFSService ipfsService;
-
-
-
-    /**
-     * 카드 생성:
-     * 1) (선택) 썸네일 업로드 → imgCid
-     * 2) (선택) 비디오 업로드 → videoCid
-     * 3) DB 저장 및 응답(서비스에서 URL 조립)
-     */
     public CardDtos.CardResponse create(CardDtos.CreateCardRequest meta,
                                         MultipartFile coverImage,
                                         MultipartFile video) throws Exception {
@@ -47,16 +38,13 @@ public class CardService {
 
         Path rootTmp = Files.createTempDirectory("card-ipfs-");
         try {
-            // (1) 이미지 업로드
             if (coverImage != null && !coverImage.isEmpty()) {
                 imgCid = uploadSingleToIpfs(rootTmp, "img", coverImage);
             }
-            // (2) 비디오 업로드
             if (video != null && !video.isEmpty()) {
                 videoCid = uploadSingleToIpfs(rootTmp, "video", video);
             }
 
-            // (3) DB 저장 (filename도 함께 저장)
             Card card = Card.builder()
                     .title(meta.title())
                     .description(meta.description())
@@ -73,7 +61,6 @@ public class CardService {
 
             Card saved = cardRepository.save(card);
 
-            // 서비스에서 URL 조립 (루트 CID+파일명 or 파일 CID)
             String imgUrl = ipfsService.toIpfsUrl(saved.getImgCid(), saved.getImgFilename());
             String videoUrl = ipfsService.toIpfsUrl(saved.getVideoCid(), saved.getVideoFilename());
 
@@ -93,9 +80,6 @@ public class CardService {
         }
     }
 
-    /**
-     * 목록 조회: CID + (서비스 조립) URL 함께 반환
-     */
     public List<CardDtos.CardResponse> getCards() {
         List<Card> cards = cardRepository.findAll();
         List<CardDtos.CardResponse> cardDtos = new ArrayList<>();
@@ -117,9 +101,6 @@ public class CardService {
         return cardDtos;
     }
 
-    /**
-     * 상세 조회: CID + (서비스 조립) URL 함께 반환
-     */
     public CardDtos.CardResponse getCardById(Integer cardId) {
         Card card = cardRepository.findById(cardId).orElseThrow();
 
@@ -146,12 +127,6 @@ public class CardService {
         cardRepository.delete(card);
     }
 
-    // ===================== 내부 유틸 =====================
-
-    /**
-     * 단일 파일을 하위 폴더에 저장 → 그 폴더만 CAR로 패킹 → 브리지 등록 → presigned PUT → rootCid 반환
-     * (현재 rootCid는 '디렉터리 CID'일 수 있음. 파일 CID를 쓰고 싶으면 ipfs-car '--no-wrap' 방식으로 개선 가능)
-     */
     private String uploadSingleToIpfs(Path rootTmp, String subDirName, MultipartFile file) throws Exception {
         Path workDir = rootTmp.resolve(subDirName);
         Files.createDirectories(workDir);
@@ -176,5 +151,30 @@ public class CardService {
 
         ipfsService.uploadAdd(rootCid, carSize, java.util.List.of());
         return rootCid;
+    }
+
+    public List<CardDtos.publicCardResponse> getPublicCards() {
+        List<CardRepository.PublicCardListProjection> cards = cardRepository.findAllPublic();
+        List<CardDtos.publicCardResponse> cardDtos = new ArrayList<>();
+
+        cards.forEach(card -> {
+            Card c = card.getCard();
+            cardDtos.add(new CardDtos.publicCardResponse(
+                    c.getId(),
+                    c.getTitle(),
+                    c.getDescription(),
+                    card.getPackName(),
+                    null,
+                    c.getAuthorName(),
+                    c.getAuthorId(),
+                    ipfsService.toIpfsUrl(c.getImgCid(), c.getImgFilename()),
+                    ipfsService.toIpfsUrl(c.getVideoCid(), c.getVideoFilename()),
+                    card.getSellCount(),
+                    card.getRevealCount() == null ? 0 : card.getRevealCount().intValue(),
+                    c.getCreatedAt()
+            ));
+        });
+
+        return cardDtos;
     }
 }

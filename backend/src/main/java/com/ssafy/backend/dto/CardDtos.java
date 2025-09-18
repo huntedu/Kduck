@@ -23,4 +23,20 @@ public final class CardDtos {
             String videoUrl
     ) {}
 
+    public record publicCardResponse(
+            Integer cardId,
+            String title,
+            String description,
+            String packName,
+            String idolName,
+            String authorName,
+            Integer authorId,
+            String imgUrl,
+            String videoUrl,
+            Integer sellCount,
+            Integer revealCount,
+            Timestamp createdAt
+
+    ){}
+
 }
