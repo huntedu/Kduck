@@ -24,27 +24,7 @@ public class CardService {
     private final CardRepository cardRepository;
     private final IPFSService ipfsService;
 
-    @Value("${ipfs.gatewayBase:https://w3s.link/ipfs}")
-    private String ipfsGatewayBase;
 
-    // --------- CID -> URL (path 스타일) ----------
-    private String toIpfsUrl(String cid) {
-        if (cid == null || cid.isBlank()) return null;
-        String base = ipfsGatewayBase.endsWith("/")
-                ? ipfsGatewayBase.substring(0, ipfsGatewayBase.length() - 1)
-                : ipfsGatewayBase;
-        return base + "/" + cid;
-    }
-
-    // filename까지 붙이는 버전 (디렉터리 CID + 파일명)
-    private String toIpfsUrl(String cid, String filename) {
-        if (cid == null || cid.isBlank()) return null;
-        String url = toIpfsUrl(cid);
-        if (filename == null || filename.isBlank()) return url; // 파일 CID면 filename 없이도 재생 가능
-        // 앞의 슬래시 제거
-        String fname = filename.startsWith("/") ? filename.substring(1) : filename;
-        return url + "/" + fname;
-    }
 
     /**
      * 카드 생성:
@@ -94,8 +74,8 @@ public class CardService {
             Card saved = cardRepository.save(card);
 
             // 서비스에서 URL 조립 (루트 CID+파일명 or 파일 CID)
-            String imgUrl = toIpfsUrl(saved.getImgCid(), saved.getImgFilename());
-            String videoUrl = toIpfsUrl(saved.getVideoCid(), saved.getVideoFilename());
+            String imgUrl = ipfsService.toIpfsUrl(saved.getImgCid(), saved.getImgFilename());
+            String videoUrl = ipfsService.toIpfsUrl(saved.getVideoCid(), saved.getVideoFilename());
 
             return new CardDtos.CardResponse(
                     saved.getId(),
@@ -123,8 +103,8 @@ public class CardService {
         List<CardDtos.CardResponse> cardDtos = new ArrayList<>();
 
         cards.forEach(card -> {
-            String imgUrl = toIpfsUrl(card.getImgCid(), card.getImgFilename());
-            String videoUrl = toIpfsUrl(card.getVideoCid(), card.getVideoFilename());
+            String imgUrl = ipfsService.toIpfsUrl(card.getImgCid(), card.getImgFilename());
+            String videoUrl = ipfsService.toIpfsUrl(card.getVideoCid(), card.getVideoFilename());
             cardDtos.add(new CardDtos.CardResponse(
                     card.getId(),
                     card.getTitle(),
@@ -147,8 +127,8 @@ public class CardService {
     public CardDtos.CardResponse getCardById(Integer cardId) {
         Card card = cardRepository.findById(cardId).orElseThrow();
 
-        String imgUrl = toIpfsUrl(card.getImgCid(), card.getImgFilename());
-        String videoUrl = toIpfsUrl(card.getVideoCid(), card.getVideoFilename());
+        String imgUrl = ipfsService.toIpfsUrl(card.getImgCid(), card.getImgFilename());
+        String videoUrl = ipfsService.toIpfsUrl(card.getVideoCid(), card.getVideoFilename());
 
         return new CardDtos.CardResponse(
                 card.getId(),

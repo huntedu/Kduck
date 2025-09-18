@@ -18,8 +18,20 @@ public final class UserDtos {
             String role,       // enum name
             String provider,   // enum name
             String walletAddress,
-            Timestamp joinedAt
-    ) {}
+            Timestamp joinedAt,
+            List<UserNft> nfts
+
+    ) {
+        public record UserNft(
+            Integer nftId,
+            String title,
+            String artistName,
+            String provider,
+            String tokenId,
+            String nftImageUrl
+        ){}
+
+    }
 
     public record UserSummaryResponse(
             Integer userId,

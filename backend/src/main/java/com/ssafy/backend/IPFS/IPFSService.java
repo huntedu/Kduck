@@ -41,9 +41,31 @@ public class IPFSService {
   @Value("${storacha.space.did}")          String spaceDid;  // ex) did:key:xxxx
   @Value("${storacha.auth.authorization}") String authz;
   @Value("${storacha.auth.secret}")        String secret;
+  @Value("${ipfs.gatewayBase:https://w3s.link/ipfs}")
+  private String ipfsGatewayBase;
+
 
   private final ObjectMapper mapper;
   private CloseableHttpClient http;
+
+  // --------- CID -> URL (path 스타일) ----------
+  public String toIpfsUrl(String cid) {
+    if (cid == null || cid.isBlank()) return null;
+    String base = ipfsGatewayBase.endsWith("/")
+            ? ipfsGatewayBase.substring(0, ipfsGatewayBase.length() - 1)
+            : ipfsGatewayBase;
+    return base + "/" + cid;
+  }
+
+  // filename까지 붙이는 버전 (디렉터리 CID + 파일명)
+  public String toIpfsUrl(String cid, String filename) {
+    if (cid == null || cid.isBlank()) return null;
+    String url = toIpfsUrl(cid);
+    if (filename == null || filename.isBlank()) return url; // 파일 CID면 filename 없이도 재생 가능
+    // 앞의 슬래시 제거
+    String fname = filename.startsWith("/") ? filename.substring(1) : filename;
+    return url + "/" + fname;
+  }
 
   @PostConstruct
   void init() {

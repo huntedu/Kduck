@@ -42,8 +42,8 @@ public interface PackRepository extends JpaRepository<Pack,Integer> {
       p.cover_image_bucket AS coverImageBucket,
       p.cover_image_key    AS coverImageKey,
       CASE
-        WHEN p.starts_at IS NOT NULL AND p.starts_at >  :now THEN 'UPCOMING'
-        WHEN p.ends_at   IS NOT NULL AND p.ends_at   <= :now THEN 'ENDED'
+        WHEN p.starts_at IS NOT NULL AND p.starts_at >  CURRENT_TIMESTAMP THEN 'UPCOMING'
+        WHEN p.ends_at   IS NOT NULL AND p.ends_at   <= CURRENT_TIMESTAMP THEN 'ENDED'
         WHEN COALESCE(p.current_quantity, p.quantity) <= 0 THEN 'SOLD_OUT'
         ELSE 'PUBLIC'
       END                 AS status
@@ -51,18 +51,16 @@ public interface PackRepository extends JpaRepository<Pack,Integer> {
     LEFT JOIN users prov ON prov.id = p.provider_id
     WHERE
       ( :status = 'public'
-        AND (p.starts_at IS NULL OR p.starts_at <= :now)
-        AND (p.ends_at   IS NULL OR p.ends_at   >  :now)
+        AND (p.starts_at IS NULL OR p.starts_at <= CURRENT_TIMESTAMP)
+        AND (p.ends_at   IS NULL OR p.ends_at   >  CURRENT_TIMESTAMP)
       )
-      OR ( :status = 'unpublic' AND p.starts_at > :now )
+      OR ( :status = 'unpublic' AND p.starts_at > CURRENT_TIMESTAMP )
       OR ( :status = 'all' )
     ORDER BY p.starts_at DESC NULLS LAST, p.id DESC
     LIMIT :limit
     """, nativeQuery = true)
     List<PackListProjection> findPacksByStatus(@Param("status") String status,
-                                               @Param("now") Timestamp now,
                                                @Param("limit") int limit);
-
 
     interface PackHeaderProjection {
         Integer getPackId();
@@ -95,8 +93,8 @@ SELECT
   p.cover_image_bucket                  AS coverImageBucket,
   p.cover_image_key                     AS coverImageKey,
   CASE
-    WHEN p.starts_at IS NOT NULL AND p.starts_at >  :now THEN 'UPCOMING'
-    WHEN p.ends_at   IS NOT NULL AND p.ends_at   <= :now THEN 'ENDED'
+    WHEN p.starts_at IS NOT NULL AND p.starts_at >  CURRENT_TIMESTAMP THEN 'UPCOMING'
+    WHEN p.ends_at   IS NOT NULL AND p.ends_at   <= CURRENT_TIMESTAMP THEN 'ENDED'
     WHEN COALESCE(p.current_quantity, p.quantity) <= 0 THEN 'SOLD_OUT'
     ELSE 'PUBLIC'
   END                                    AS status
@@ -104,16 +102,14 @@ FROM packs p
 LEFT JOIN users prov ON prov.id = p.provider_id
 WHERE p.id = :packId
 """, nativeQuery = true)
-    Optional<PackHeaderProjection> findPackHeader(@Param("packId") Integer packId,
-                                                  @Param("now") Timestamp now);
-
+    Optional<PackHeaderProjection> findPackHeader(@Param("packId") Integer packId);
 
     interface CompositionProjection {
         Integer getCardId();
         String  getCardTitle();
         String  getArtistName();
-        String  getCardImgFilename();
-        String  getCardImgCid();
+        String  getimgCid();
+        String  getimgFilename();
         Integer getQuantity();
         Integer getCurrentQuantity();
     }
@@ -123,8 +119,8 @@ WHERE p.id = :packId
     c.id                 AS cardId,
     c.title              AS cardTitle,
     COALESCE(c.author_name, au.name) AS artistName,
-    c.img_filename AS cardImgFilename,
-    c.img_cid    AS cardImgCid,
+    c.img_filename AS imgFilename,
+    c.img_cid    AS imgCid,
     c.quantity           AS quantity,
     c.current_quantity   AS currentQuantity
   FROM cards c

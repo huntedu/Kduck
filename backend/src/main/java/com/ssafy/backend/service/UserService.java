@@ -1,11 +1,16 @@
 package com.ssafy.backend.service;
 
+import com.ssafy.backend.IPFS.IPFSService;
 import com.ssafy.backend.blockchain.WalletGenerator;
 import com.ssafy.backend.blockchain.WalletInfo;
+import com.ssafy.backend.domain.Card;
+import com.ssafy.backend.domain.Nft;
 import com.ssafy.backend.domain.SoboruWallets;
 import com.ssafy.backend.domain.User;
 import com.ssafy.backend.dto.UserDtos;
 import com.ssafy.backend.enums.Role;
+import com.ssafy.backend.repository.CardRepository;
+import com.ssafy.backend.repository.NftRepository;
 import com.ssafy.backend.repository.UserRepository;
 import com.ssafy.backend.repository.SoboruWalletRepository;
 import com.ssafy.backend.s3.S3StorageService;
@@ -22,19 +27,23 @@ import org.slf4j.LoggerFactory;
 
 import java.math.BigDecimal;
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class UserService {
     private static final Logger log = LoggerFactory.getLogger(UserService.class);
     private final UserRepository userRepository;
+    private final NftRepository nftRepository;
+    private final CardRepository cardRepository;
     private final WalletGenerator walletGenerator;
     private final S3StorageService s3StorageService;
     private final S3UrlService s3UrlService;
     private final SoboruWalletRepository SoboruWalletRepository;
     private final KmsService kmsService;
+    private final IPFSService ipfsService;
 
 
     @Transactional
@@ -124,6 +133,35 @@ public class UserService {
     public UserDtos.UserDetailResponse getUserDetail(Integer userId) {
         User u = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
+
+        List<Nft> nfts = nftRepository.findByOwnerId(userId);
+
+        Set<Integer> cardIds = nfts.stream()
+                .map(Nft::getCardId)
+                .filter(Objects::nonNull)
+                .map(Long::intValue)
+                .collect(Collectors.toSet());
+
+        Map<Integer, Card> cardMap = cardRepository.findAllById(cardIds).stream()
+                .collect(Collectors.toMap(Card::getId, Function.identity()));
+
+        List<UserDtos.UserDetailResponse.UserNft> nftDtos = nfts.stream()
+                .map(n -> {
+                    Card c = null;
+                    if (n.getCardId() != null) {
+                        c = cardMap.get(n.getCardId().intValue());
+                    }
+                    return new UserDtos.UserDetailResponse.UserNft(
+                            n.getId() != null ? n.getId().intValue() : null,
+                            c != null ? c.getTitle() : null,
+                            c != null ? c.getAuthorName() : null,
+                            u.getProvider() != null ? u.getProvider().name() : null,
+                            n.getTokenId(),
+                            ipfsService.toIpfsUrl(c.getImgCid(),c.getImgFilename())
+                    );
+                })
+                .toList();
+
         return new UserDtos.UserDetailResponse(
                 u.getId(),
                 u.getName(),
@@ -132,7 +170,8 @@ public class UserService {
                 u.getRole() != null ? u.getRole().name() : null,
                 u.getProvider() != null ? u.getProvider().name() : null,
                 u.getWalletAddress(),
-                u.getCreatedAt()
+                u.getCreatedAt(),
+                nftDtos
         );
     }
 

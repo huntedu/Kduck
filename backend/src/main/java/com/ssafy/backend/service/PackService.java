@@ -1,17 +1,18 @@
     package com.ssafy.backend.service;
 
+    import com.ssafy.backend.IPFS.IPFSService;
     import com.ssafy.backend.domain.Card;
     import com.ssafy.backend.domain.Pack;
     import com.ssafy.backend.dto.PackDtos;
     import com.ssafy.backend.enums.PackStatus;
     import com.ssafy.backend.repository.CardRepository;
+    import com.ssafy.backend.repository.PackOrderRepository;
     import com.ssafy.backend.repository.PackRepository;
     import com.ssafy.backend.s3.S3StorageService;
     import com.ssafy.backend.s3.S3UrlService;
     import io.micrometer.common.lang.Nullable;
     import jakarta.transaction.Transactional;
     import lombok.RequiredArgsConstructor;
-    import org.springframework.beans.factory.annotation.Value;
     import org.springframework.stereotype.Service;
     import org.springframework.web.multipart.MultipartFile;
 
@@ -19,36 +20,17 @@
     import java.sql.Timestamp;
     import java.time.Duration;
     import java.time.Instant;
+    import java.util.List;
 
     @Service
     @RequiredArgsConstructor
     public class PackService {
         private final PackRepository packRepository;
         private final CardRepository cardRepository;
+        private final PackOrderRepository orderRepository;
+        private final IPFSService ipfsService;
         private final S3StorageService s3Storage;
         private final S3UrlService s3Url;
-
-        @Value("${ipfs.gatewayBase:https://w3s.link/ipfs}")
-        private String ipfsGatewayBase;
-
-        // --------- CID -> URL (path 스타일) ----------
-        private String toIpfsUrl(String cid) {
-            if (cid == null || cid.isBlank()) return null;
-            String base = ipfsGatewayBase.endsWith("/")
-                    ? ipfsGatewayBase.substring(0, ipfsGatewayBase.length() - 1)
-                    : ipfsGatewayBase;
-            return base + "/" + cid;
-        }
-
-        // filename까지 붙이는 버전 (디렉터리 CID + 파일명)
-        private String toIpfsUrl(String cid, String filename) {
-            if (cid == null || cid.isBlank()) return null;
-            String url = toIpfsUrl(cid);
-            if (filename == null || filename.isBlank()) return url; // 파일 CID면 filename 없이도 재생 가능
-            // 앞의 슬래시 제거
-            String fname = filename.startsWith("/") ? filename.substring(1) : filename;
-            return url + "/" + fname;
-        }
 
         @Transactional
         public PackDtos.PackResponse create(PackDtos.CreatePackRequest req,
@@ -60,7 +42,7 @@
 
             String coverBucket = null, coverKey = null;
             if (coverImage != null && !coverImage.isEmpty()) {
-                var ref = s3Storage.uploadProfileImage(coverImage);
+                S3StorageService.S3Ref ref = s3Storage.uploadProfileImage(coverImage);
                 coverBucket = ref.bucket();
                 coverKey = ref.key();
             }
@@ -87,7 +69,7 @@
             final int rem   = pack.getQuantity() % kinds;
 
             int idx = 0;
-            for (var it : req.composition()) {
+            for (PackDtos.CreatePackRequest.CompositionItem it : req.composition()) {
                 Card card = cardRepository.findById(it.cardId())
                         .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Card not found: " + it.cardId()));
                 if (card.getPack() != null) {
@@ -114,7 +96,7 @@
 
             Pack saved = packRepository.save(pack);
 
-            var compDto = saved.getCompositionItems().stream()
+            List<PackDtos.PackResponse.CardItem> compDto = saved.getCompositionItems().stream()
                     .map(c -> new PackDtos.PackResponse.CardItem(
                             c.getId(),
                             c.getQuantity(),
@@ -123,7 +105,7 @@
 
             String presigned = s3Url.presignedGet(
                     saved.getCoverImageBucket(), saved.getCoverImageKey(), Duration.ofMinutes(30));
-            var status = deriveStatus(saved.getStartsAt(), saved.getEndsAt(), saved.getCurrentQuantity());
+            PackStatus status = deriveStatus(saved.getStartsAt(), saved.getEndsAt(), saved.getCurrentQuantity());
 
             return new PackDtos.PackResponse(
                     saved.getId(),
@@ -150,11 +132,14 @@
             String s = (status == null || status.isBlank()) ? "public" : status.toLowerCase();
             int l = (limit == null || limit <= 0 || limit > 100) ? 10 : limit;
 
-            Timestamp now = Timestamp.from(Instant.now());
-            var rows = packRepository.findPacksByStatus(s, now, l);
+            List<PackRepository.PackListProjection> rows = packRepository.findPacksByStatus(s, l);
 
-            var items = rows.stream().map(r -> {
+
+
+            List<PackDtos.PackListResponse.Item> items = rows.stream().map(r -> {
                 String signed = s3Url.presignedGet(r.getCoverImageBucket(), r.getCoverImageKey(), Duration.ofMinutes(30));
+                PackStatus derived = deriveStatus(r.getStartsAt(), r.getEndsAt(), r.getCurrentQuantity());
+
                 return new PackDtos.PackListResponse.Item(
                         r.getPackId(),
                         r.getTitle(),
@@ -165,7 +150,7 @@
                         r.getCurrentQuantity(),
                         r.getQuantity(),
                         signed,
-                        PackStatus.valueOf(r.getStatus())
+                        derived
                 );
             }).toList();
 
@@ -174,39 +159,69 @@
 
         @Transactional
         public PackDtos.PackDetailResponse getPackDetail(Integer packId) {
-            var now = java.sql.Timestamp.from(java.time.Instant.now());
-            var h = packRepository.findPackHeader(packId, now)
+            PackRepository.PackHeaderProjection h = packRepository.findPackHeader(packId)
                     .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Pack not found: " + packId));
 
-            var comp = packRepository.findComposition(packId).stream()
+            List<PackDtos.PackDetailResponse.CompositionItem> comp = packRepository.findComposition(packId).stream()
                     .map(r -> new PackDtos.PackDetailResponse.CompositionItem(
                             r.getCardId(),
                             r.getCardTitle(),
                             r.getArtistName(),
-                            toIpfsUrl(
-                                    r.getCardImgCid(),
-                                    r.getCardImgFilename()
-                            ),
+                            ipfsService.toIpfsUrl(r.getimgCid(), r.getimgFilename()),
                             r.getQuantity(),
                             r.getCurrentQuantity()
                     )).toList();
 
             String signed = s3Url.presignedGet(h.getCoverImageBucket(), h.getCoverImageKey(), Duration.ofMinutes(30));
+            PackStatus derivedHeaderStatus = deriveStatus(h.getStartsAt(), h.getEndsAt(), h.getCurrentQuantity());
 
-            var header = new PackDtos.PackDetailResponse.PackHeader(
+            PackDtos.PackDetailResponse.PackHeader header = new PackDtos.PackDetailResponse.PackHeader(
                     h.getPackId(), h.getTitle(), h.getDescription(), h.getProviderName(),
                     h.getPurchaseLimit(), h.getPrice(), h.getStartsAt(), h.getEndsAt(),
                     h.getCurrentQuantity(), h.getQuantity(), signed,
-                    com.ssafy.backend.enums.PackStatus.valueOf(h.getStatus())
+                    derivedHeaderStatus
             );
 
-            return new PackDtos.PackDetailResponse(header, comp,
-                    new PackDtos.PackDetailResponse.Orders(java.util.List.of()));
+            List<PackOrderRepository.OrderRow> rows = orderRepository.findOrderRowsByPackId(Long.valueOf(packId));
+
+            List<PackDtos.PackDetailResponse.Orders.OrderItem> orderItems =  rows.stream()
+                    .map(r -> {
+                        String buyerProfileUrl = null;
+                        if (r.getBuyerProfileImageBucket() != null && r.getBuyerProfileImageKey() != null) {
+                            buyerProfileUrl = s3Url.presignedGet(
+                                    r.getBuyerProfileImageBucket(),
+                                    r.getBuyerProfileImageKey(),
+                                    Duration.ofMinutes(30)
+                            );
+                        }
+                        String cardName = cardRepository.getCardNameById(r.getCardId());
+                        Timestamp purchasedAt = r.getPurchasedAt() != null
+                                ? Timestamp.valueOf(r.getPurchasedAt())
+                                : null;
+
+                        String nftSerialStr = cardName + "#" + r.getNftSerialNum();
+
+                        return new PackDtos.PackDetailResponse.Orders.OrderItem(
+                                r.getOrderId().intValue(),
+                                r.getBuyerId(),
+                                r.getBuyerName(),
+                                buyerProfileUrl,
+                                nftSerialStr,
+                                purchasedAt
+                        );
+                    })
+                    .toList();
+
+
+            PackDtos.PackDetailResponse.Orders orders =
+                    new PackDtos.PackDetailResponse.Orders(orderItems);
+
+            return new PackDtos.PackDetailResponse(header, comp, orders);
         }
 
         private com.ssafy.backend.enums.PackStatus deriveStatus(
                 java.sql.Timestamp startsAt, java.sql.Timestamp endsAt, int remainingQuantity) {
-            var now = java.time.Instant.now();
+            Instant now = java.time.Instant.now();
             if (startsAt != null && startsAt.toInstant().isAfter(now)) return com.ssafy.backend.enums.PackStatus.UPCOMING;
             if (endsAt != null && !endsAt.toInstant().isAfter(now))   return com.ssafy.backend.enums.PackStatus.ENDED;
             if (remainingQuantity <= 0)                                return com.ssafy.backend.enums.PackStatus.SOLD_OUT;
