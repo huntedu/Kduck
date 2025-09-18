@@ -44,7 +44,7 @@ export default function NFTGrid() {
         <p className="text-center text-sm text-muted-foreground">조건에 맞는 NFT가 없습니다.</p>
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {filtered.slice(0, limit).map(n => <NFTCard key={n.id} nft={n} />)}
           </div>
           {remaining > 0 && (

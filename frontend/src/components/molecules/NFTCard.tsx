@@ -9,41 +9,55 @@ import { cn } from '@/lib/utils'
 import type { MarketCard } from '@/types/nftMarket'
 import MetaItem from '@/components/atoms/MetaItem'
 import { Flag, Star } from 'lucide-react'
+import { motion, useReducedMotion } from 'framer-motion'
 
 
 export default function NFTCard({ nft }: { nft: MarketCard }) {
+  const reduce = useReducedMotion()
+
   return (
-    <Card className="overflow-hidden p-0 rounded-xl card-holo-outline shadow-sm hover:shadow-xl/30 transition-shadow duration-200">
-      <Link href={`/nft/detail/${nft.id}`} className="group block" aria-label={`${nft.title} 상세로 이동`}>
-        <div className="relative w-full aspect-[2/3] rounded-t-[inherit] overflow-hidden">
-          <Image src={nft.imgUrl ?? '/placeholder.png'} alt={nft.title} fill className="object-cover" />
+    <motion.div
+      className='will-change-transform'
+      whileHover={reduce ? {} : { y: -2, scale: 1.015 }}
+      transition={{ type: 'spring', stiffness: 260, damping: 22, mass: 0.6 }}
+    >
+      <Card
+        className="
+          overflow-hidden p-0 rounded-xl card-holo-outline backdrop-blur-md
+          shadow-sm hover:shadow-lg
+        "
+      >
+        <Link href={`/nft/detail/${nft.id}`} className="group block" aria-label={`${nft.title} 상세로 이동`}>
+          <div className="relative w-full aspect-[2/3] rounded-t-[inherit] overflow-hidden">
+            <Image src={nft.imgUrl ?? '/placeholder.png'} alt={nft.title} fill className="object-cover" />
+          </div>
+        </Link>
+        <CardContent className="px-5 pb-5 pt-0 space-y-3">
+          <div className="text-base font-semibold leading-tight">
+            {nft.title}
+          </div>
+          
+          <div className="grid grid-cols-1 gap-1.5">
+          <MetaItem icon={Star} size="sm">
+            아티스트: {nft.description ?? "설명 없음"}
+          </MetaItem>
+          <MetaItem icon={Flag} size="sm">
+            발행 엔터사: {nft.authorName ?? "미정"}
+          </MetaItem>
         </div>
-      </Link>
 
-      <CardContent className="px-5 pb-5 pt-0 space-y-3">
-        <div className="text-base font-semibold leading-tight">
-          {nft.title}
-        </div>
-        
-        <div className="grid grid-cols-1 gap-1.5">
-        <MetaItem icon={Star} size="sm">
-          아티스트: {nft.description ?? "설명 없음"}
-        </MetaItem>
-        <MetaItem icon={Flag} size="sm">
-          발행 엔터사: {nft.authorName ?? "미정"}
-        </MetaItem>
-      </div>
+          {/* <Progress value={pct} className={cn('h-2 rounded-full overflow-hidden bg-muted')} /> */}
 
-        {/* <Progress value={pct} className={cn('h-2 rounded-full overflow-hidden bg-muted')} /> */}
+          {/* PackCard와 동일: 외곽선 버튼 */}
+          <Button asChild 
+            className="w-full rounded-full bg-transparent border-gradient text-muted-foreground hover:bg-transparent"
+            data-gb-hover
+          >
+            <Link href={`/nft/detail/${nft.id}`}>상세보기</Link>
+          </Button>
+        </CardContent>
+      </Card>
+    </motion.div>
 
-        {/* PackCard와 동일: 외곽선 버튼 */}
-        <Button asChild 
-          className="w-full rounded-full bg-transparent border-gradient text-muted-foreground hover:bg-transparent"
-          data-gb-hover
-        >
-          <Link href={`/nft/detail/${nft.id}`}>상세보기</Link>
-        </Button>
-      </CardContent>
-    </Card>
   )
 }
