@@ -31,4 +31,7 @@ public interface CardRepository extends JpaRepository<Card,Integer> {
     int decrementCurrentQuantity(@Param("id") Integer id);
 
     Card findById(Long cardId);
+
+    @Query("select c.title from Card c where c.id = :cardId")
+    String getCardNameById(@Param("cardId") Long cardId);
 }
