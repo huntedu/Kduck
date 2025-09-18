@@ -36,6 +36,7 @@ public interface CardRepository extends JpaRepository<Card,Integer> {
     @Query("select c.title from Card c where c.id = :cardId")
     String getCardNameById(@Param("cardId") Long cardId);
 
+
     public interface PublicCardListProjection {
         Card getCard();
         String  getPackName();
@@ -58,4 +59,21 @@ public interface CardRepository extends JpaRepository<Card,Integer> {
         order by c.createdAt desc
     """)
     List<PublicCardListProjection> findAllPublic();
+
+
+    @Query("""
+        select
+            c as card,
+            p.title       as packName,
+            0             as sellCount,
+            count(n.id)   as revealCount
+        from Card c
+        join c.pack p
+        left join Nft n on n.cardId = c.id
+        where c.id = :cardId
+        group by c, p.title
+        order by c.createdAt desc
+    """)
+    PublicCardListProjection findByIdwithPackname(Integer cardId);
+
 }

@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -101,21 +102,27 @@ public class CardService {
         return cardDtos;
     }
 
-    public CardDtos.CardResponse getCardById(Integer cardId) {
-        Card card = cardRepository.findById(cardId).orElseThrow();
+    public CardDtos.CardDetailResponse getCardById(Integer cardId) {
+        CardRepository.PublicCardListProjection card = cardRepository.findByIdwithPackname(cardId);
+        Card c = card.getCard();
+        String imgUrl = ipfsService.toIpfsUrl(c.getImgCid(), c.getImgFilename());
+        String videoUrl = ipfsService.toIpfsUrl(c.getVideoCid(), c.getVideoFilename());
 
-        String imgUrl = ipfsService.toIpfsUrl(card.getImgCid(), card.getImgFilename());
-        String videoUrl = ipfsService.toIpfsUrl(card.getVideoCid(), card.getVideoFilename());
-
-        return new CardDtos.CardResponse(
-                card.getId(),
-                card.getTitle(),
-                card.getDescription(),
-                card.getAuthorName(),
-                card.getAuthorId(),
-                card.getCreatedAt(),
-                imgUrl,
-                videoUrl
+        return new CardDtos.CardDetailResponse(
+                new CardDtos.CardDetailResponse.Card(
+                        c.getId(),
+                        c.getTitle(),
+                        c.getDescription(),
+                        c.getAuthorName(),
+                        card.getPackName(),
+                        null,
+                        c.getAuthorId(),
+                        imgUrl,
+                        videoUrl,
+                        c.getCreatedAt()
+                ),
+                Collections.emptyList(),
+                Collections.emptyList()
         );
     }
 
