@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.classic.methods.HttpPut;
@@ -211,7 +212,35 @@ public class IPFSService {
       }
   }
 
+  // IPFSService.java
+  public Optional<Presigned> tryExtractPresignedFromStoreAdd(List storeResp) {
+      try {
+          return Optional.of(extractPresignedFromStoreAdd(storeResp));
+      } catch (IllegalStateException e) {
+          // 기존 extractPresignedFromStoreAdd는 presigned 없으면 예외를 던짐.
+          // 여기서 status==done 등의 케이스는 빈 Optional로 돌려준다.
+          String status = readStoreStatusSafely(storeResp); // 아래 유틸
+          if ("done".equalsIgnoreCase(status)) return Optional.empty();
+          // queued/executing일 수도 있으므로 Optional.empty() 를 반환하고
+          // 서비스에서 폴링할지 즉시 스킵할지 선택하게 한다.
+          return Optional.empty();
+      }
+  }
 
+  // 응답에서 status를 꺼내는 안전한 파서(구조에 따라 알맞게 구현)
+  public String readStoreStatusSafely(Object storeResp) {
+      try {
+          // 예시: Map으로 내려온다고 가정
+          if (storeResp instanceof java.util.Map<?,?> m) {
+              Object st = m.get("status");
+              return st == null ? "" : String.valueOf(st);
+          }
+          // Jackson JsonNode 등을 쓰는 경우 그에 맞춰 파싱
+          return "";
+      } catch (Exception ignore) {
+          return "";
+      }
+  }
   // --------------------------------------------------
   // Internals
   // --------------------------------------------------
