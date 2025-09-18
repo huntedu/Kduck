@@ -176,7 +176,7 @@ public class PackBuyRevealService {
             // String txHash = String.valueOf(mintResult.get("txHash")); // 필요하면 엔티티에 필드 추가해 저장
 
             // Nft 엔티티 저장 (✅ 실제 온체인 tokenId 사용)
-            Nft nft = Nft.builder()
+            NFT nft = NFT.builder()
                     .tokenId(onchainTokenId)
                     .cardId(picked.getCard().getId().longValue())
                     .ownerId(userId)
