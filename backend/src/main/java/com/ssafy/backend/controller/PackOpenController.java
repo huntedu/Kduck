@@ -24,7 +24,7 @@ public class PackOpenController {
      */
     @PostMapping("/{packId}/open")
     public ResponseEntity<BuyRevealResponse> buyAndReveal(
-            @PathVariable Integer packId,
+            @PathVariable("packId") Integer packId,
             @RequestParam("userId") Integer userId,                 // 🔹 JWT 대신 쿼리파라미터로 유저ID
             @Valid @RequestBody BuyRevealRequest request
     ) {
