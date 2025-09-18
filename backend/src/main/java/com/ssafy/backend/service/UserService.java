@@ -4,7 +4,7 @@ import com.ssafy.backend.IPFS.IPFSService;
 import com.ssafy.backend.blockchain.WalletGenerator;
 import com.ssafy.backend.blockchain.WalletInfo;
 import com.ssafy.backend.domain.Card;
-import com.ssafy.backend.domain.Nft;
+import com.ssafy.backend.domain.NFT;
 import com.ssafy.backend.domain.SoboruWallets;
 import com.ssafy.backend.domain.User;
 import com.ssafy.backend.dto.UserDtos;
@@ -136,10 +136,10 @@ public class UserService {
         User u = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
 
-        List<Nft> nfts = nftRepository.findByOwnerId(userId);
+        List<NFT> nfts = nftRepository.findByOwnerId(userId);
 
         Set<Integer> cardIds = nfts.stream()
-                .map(Nft::getCardId)
+                .map(NFT::getCardId)
                 .filter(Objects::nonNull)
                 .map(Long::intValue)
                 .collect(Collectors.toSet());
