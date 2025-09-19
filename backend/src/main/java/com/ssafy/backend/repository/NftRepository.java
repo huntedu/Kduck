@@ -38,5 +38,12 @@ public interface NftRepository extends JpaRepository<NFT, Long> {
         @Param("cardId") Long cardId,
         @Param("serialNum") Integer serialNum
     );
+
+    @Query("""
+        select distinct n.ownerId
+        from NFT n
+        where n.cardId = :cardId
+    """)
+    List<Integer> findDistinctOwnerIdsByCardId(@Param("cardId") Integer cardId);
 }
 
