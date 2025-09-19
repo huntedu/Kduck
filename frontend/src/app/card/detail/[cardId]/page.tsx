@@ -33,12 +33,12 @@ export default function Page() {
   if (!data) return <div>데이터가 없습니다.</div>;
 
   const cardData = {
-    imgUrl: data.card.imgUrl,
+    imgUrl: data.card.imgUrl ?? "",
     title: data.card.title,
     description: data.card.description,
     authorName: data.card.authorName,
-    packName: data.card.packName,
-    idolName: data.card.idolName,
+    packName: data.card.packName ?? "",
+    idolName: data.card.idolName ?? "",
     onOffer: () => alert("오퍼 모달 연결"),
   };
 
