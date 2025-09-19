@@ -9,7 +9,7 @@ export default function SoboroIcon({
   const formatted = Number.isFinite(n) ? n.toLocaleString() : String(value);
 
   return (
-    <span className={cn("inline-flex items-center gap-2 font-semibold text-gray-900", className)}>
+    <span className={cn("inline-flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-200", className)}>
       <span>{formatted}</span>
       <Image
         src="/brand/kduck-soboro-v1.svg"
