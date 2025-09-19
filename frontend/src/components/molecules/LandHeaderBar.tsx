@@ -9,7 +9,7 @@ export default function LandHeaderBar({
   rightLabel: string;    // 예: "최고가" / "합계"
 }) {
   return (
-    <div className={`ml-3 gap-9 grid items-center px-4 py-2 text-xs text-muted-foreground ${COLS}`}>
+    <div className={`ml-3 gap-9 grid items-center px-4 py-2 text-xs text-muted-foreground dark:text-gray-300 ${COLS}`}>
       <div>순위</div>
       <div className="whitespace-pre-line">{middleLabel}</div>
       <div className="text-right">{rightLabel}</div>

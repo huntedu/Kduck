@@ -20,7 +20,7 @@ export default async function Page() {
 
   return (
     <main className="min-h-screen">
-      <div className="mx-auto w-full max-w-6xl px-4 md:px-6 space-y-12">
+      <div className="mx-auto w-4/5 max-w-6xl px-4 md:px-6 space-y-12">
         <NFTMarketHeaderSection />
         <HydrationBoundary state={state}>
           <section className="space-y-8">
