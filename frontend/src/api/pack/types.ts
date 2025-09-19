@@ -4,20 +4,20 @@ export type PackStatus = 'UPCOMING' | 'PUBLIC' | 'SOLD_OUT' | 'ENDED';
 
 export interface Pack {
   packId: number;
-  name: string;
+  title: string;
   description: string;
   providerName: string;
   purchaseLimit: number;
   price: number;
   startsAt: string; // ISO timestamp
   endsAt: string;
-  remainingSlots: number;
-  totalSlots: number;
+  currentQuantity: number;
+  quantity: number;
   coverImageUrl: string;
   status: PackStatus;
 }
 
-export interface PackSummaryResponse {
+export interface PackListResponse {
   packs: Pack[];
 }
 
@@ -50,13 +50,13 @@ export interface PackDetailResponse {
 // 팩 생성 요청 메타 정보 타입
 export interface CreatePackMeta {
   price: number;
-  name: string;
+  title: string;
   description: string;
   startsAt: string | null;
   endsAt: string | null;
   perWalletLimit: number;
   providerId: number;
-  composition: number[]; // 카드 ID 배열
+  composition: Array<{cardId: number}>; // 카드 ID 배열
 }
 
 export interface CreatePackRequest {
@@ -67,7 +67,7 @@ export interface CreatePackRequest {
 // 팩 생성 응답 타입
 export interface CreatePackResponse {
   packId: number;
-  name: string;
+  title: string;
   price: number;
   slots: number;
   description: string;

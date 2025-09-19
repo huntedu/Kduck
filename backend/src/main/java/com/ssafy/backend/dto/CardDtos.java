@@ -1,6 +1,7 @@
 package com.ssafy.backend.dto;
 
 import java.sql.Timestamp;
+import java.util.List;
 
 public final class CardDtos {
     private CardDtos() {}
@@ -9,9 +10,7 @@ public final class CardDtos {
             String title,
             String description,
             String authorName,
-            Integer authorId,
-            Integer price,
-            Integer quantity
+            Integer authorId
     ) {}
 
     public record CardResponse(
@@ -20,12 +19,66 @@ public final class CardDtos {
             String description,
             String authorName,
             Integer authorId,
-            Integer price,
-            Integer quantity,
-            Integer currentQuantity,
-            String coverImageUrl,
-            String videoUrl,
-            Timestamp createdAt
+            Timestamp createdAt,
+            String imgUrl,
+            String videoUrl
     ) {}
 
+    public record publicCardResponse(
+            Integer cardId,
+            String title,
+            String description,
+            String packName,
+            String idolName,
+            String authorName,
+            Integer authorId,
+            String imgUrl,
+            String videoUrl,
+            Integer sellCount,
+            Integer revealCount,
+            Timestamp createdAt
+
+    ){}
+
+    public record CardDetailResponse(
+            Card card,
+            List<Transaction> transactions,
+            List<Listing> listings
+    ) {
+
+        public record Card(
+                Integer cardId,
+                String title,
+                String description,
+                String authorName,
+                String packName,
+                String idolName,
+                Integer authorId,
+                String imgUrl,
+                String videoUrl,
+                Timestamp createdAt
+        ) {}
+
+        public record Transaction(
+                Integer transactionId,
+                Integer buyerId,
+                String userName,
+                String profileImageUrl,
+                String nftSerialNumber,
+                Integer price,
+                Timestamp createdAt
+        ) {}
+
+        public record Listing(
+                Integer listingId,
+                Integer sellerId,
+                String userName,
+                String profileImageUrl,
+                String nftSerialNumber,
+                Timestamp startsAt,
+                Timestamp endsAt,
+                Integer price,
+                Timestamp createdAt
+        ) {}
+    }
 }

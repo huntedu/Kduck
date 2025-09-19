@@ -1,0 +1,54 @@
+{
+  "account_urls": [
+    {
+      "url": "https://www.instagram.com/aespa_official/",
+      "status": true,
+      "group": "aespa"
+    },
+    {
+      "url": "https://www.instagram.com/officialfromis_9/",
+      "status": true,
+      "group": "fromis_9"
+    },
+    {
+      "url": "https://www.instagram.com/ivestarship/",
+      "status": true,
+      "group": "IVE"
+    },
+    {
+      "url": "https://www.instagram.com/riize_official/",
+      "status": true,
+      "group": "RIIZE"
+    },
+    {
+      "url": "https://www.instagram.com/txt_bighit/",
+      "status": true,
+      "group": "TXT"
+    },
+    {
+      "url": "https://www.instagram.com/boynextdoor_official/",
+      "status": true,
+      "group": "BoyNextDoor"
+    },
+    {
+      "url": "https://www.instagram.com/newjeans_official/",
+      "status": false,
+      "group": "NewJeans"
+    },
+    {
+      "url": "https://www.instagram.com/day6kilogram/",
+      "status": false,
+      "group": "DAY6"
+    },
+    {
+      "url": "https://www.instagram.com/blackpinkofficial/",
+      "status": false,
+      "group": "BLACKPINK"
+    },
+    {
+      "url": "https://www.instagram.com/bts.bighitofficial/",
+      "status": false,
+      "group": "BTS"
+    }
+  ]
+}

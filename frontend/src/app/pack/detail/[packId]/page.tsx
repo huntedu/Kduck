@@ -27,13 +27,13 @@ export default function Page() {
   // PackDetail API 응답 데이터를 하위 컴포넌트용 props로 가공
   const packData = {
     coverImageUrl: data.pack.coverImageUrl,
-    name: data.pack.name,
+    title: data.pack.title,
     description: data.pack.description,
     providerName: data.pack.providerName,
     startsAt: data.pack.startsAt,
     price: data.pack.price,
-    remainingSlots: data.pack.remainingSlots,
-    totalSlots: data.pack.totalSlots,
+    currentQuantity: data.pack.currentQuantity,
+    quantity: data.pack.quantity,
     endsAt: data.pack.endsAt,
     purchaseLimit: data.pack.purchaseLimit,
     onBuy: () => alert("구매 처리 로직"),
@@ -44,7 +44,7 @@ export default function Page() {
     <div className="container mx-auto px-8 py-8">
       <PackDetailInfoSection {...packData} />
       <PackCompositionCardListSection composition={data.composition} />
-      <PackPurchaseListSection orders={data.orders.items} />
+      {data.pack.status !== "UPCOMING" && <PackPurchaseListSection orders={data.orders.items} />}
     </div>
   );
 }

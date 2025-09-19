@@ -5,20 +5,21 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 import { useMarketFilters } from '@/store/packMarketFilters';
-import { usePacks } from '@/queries/packs';
+import { PackMarketFilterBarProps } from '@/types/packMarket';
 
 
 // 반응형 그리드로 균형 배치, Select는 빈 문자열 금지 → 'all' 센티넬 사용
-export default function PackMarketFilterBar() {
+export default function PackMarketFilterBar({ packs }: PackMarketFilterBarProps) {
   const { q, provider, sort, sale, setQ, setProvider, setSort, setSale, reset } = useMarketFilters();
-  const { data: packs = [] } = usePacks();
 
   // 고유 엔터사 목록 동적 생성
   const providers = useMemo(() => {
     const set = new Set<string>();
-    for (const p of packs) if (p.provider_name) set.add(p.provider_name.trim());
+    for (const p of packs) {
+      if (p.providerName) set.add(p.providerName.trim());
+    }
     return Array.from(set).sort((a, b) => a.localeCompare(b, 'ko'));
-  }, [packs]);  
+  }, [packs]);
 
   return (
     <div className="panel-holo-outline panel-glass p-3 sm:p-4">
@@ -68,6 +69,7 @@ export default function PackMarketFilterBar() {
               <SelectItem value="all">전체</SelectItem>
               <SelectItem value="onsale">판매중</SelectItem>
               <SelectItem value="soldout">품절</SelectItem>
+              <SelectItem value="ended">판매종료</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -77,7 +79,5 @@ export default function PackMarketFilterBar() {
         </div>
       </div>
     </div>
-    
-
   );
 }

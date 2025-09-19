@@ -1,11 +1,16 @@
 package com.ssafy.backend.service;
 
+import com.ssafy.backend.IPFS.IPFSService;
 import com.ssafy.backend.blockchain.WalletGenerator;
 import com.ssafy.backend.blockchain.WalletInfo;
+import com.ssafy.backend.domain.Card;
+import com.ssafy.backend.domain.NFT;
 import com.ssafy.backend.domain.SoboruWallets;
 import com.ssafy.backend.domain.User;
 import com.ssafy.backend.dto.UserDtos;
 import com.ssafy.backend.enums.Role;
+import com.ssafy.backend.repository.CardRepository;
+import com.ssafy.backend.repository.NftRepository;
 import com.ssafy.backend.repository.UserRepository;
 import com.ssafy.backend.repository.SoboruWalletRepository;
 import com.ssafy.backend.s3.S3StorageService;
@@ -20,21 +25,27 @@ import org.springframework.web.multipart.MultipartFile;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.File;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class UserService {
     private static final Logger log = LoggerFactory.getLogger(UserService.class);
     private final UserRepository userRepository;
+    private final NftRepository nftRepository;
+    private final CardRepository cardRepository;
     private final WalletGenerator walletGenerator;
     private final S3StorageService s3StorageService;
     private final S3UrlService s3UrlService;
     private final SoboruWalletRepository SoboruWalletRepository;
     private final KmsService kmsService;
+    private final IPFSService ipfsService;
 
 
     @Transactional
@@ -62,7 +73,7 @@ public class UserService {
         if (!SoboruWalletRepository.existsByUserId(saved.getId())) {
             SoboruWallets soboruwallet = SoboruWallets.builder()
                     .userId(saved.getId())
-                    .balance(BigDecimal.ZERO) // 초기 잔액 0
+                    .balance(BigDecimal.valueOf(1000000)) // 초기 잔액 0
                     .build();
             try {
                 SoboruWalletRepository.save(soboruwallet);
@@ -76,24 +87,24 @@ public class UserService {
     }
 
     @Transactional
-    public UserDtos.UserResponse update(Integer userId, UserDtos.UpdateUserRequest req) {
+    public UserDtos.UserResponse update(Integer userId, MultipartFile file, UserDtos.UpdateUserRequest req) throws IOException {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
 
         String newEmail = req.email() != null ? req.email() : user.getEmail();
-        var newProvider = req.provider() != null ? req.provider() : user.getProvider();
-        if (req.email() != null || req.provider() != null) {
-            if (userRepository.existsByEmailAndProviderAndIdNot(newEmail, newProvider, userId)) {
-                throw new DataIntegrityViolationException("Duplicated (email, provider)");
-            }
-        }
+
+        var ref = file.isEmpty() ? null : s3StorageService.uploadProfileImage(file);
 
         User updated = User.builder()
+                .id(userId)
                 .name(req.name() != null ? req.name() : user.getName())
                 .email(newEmail)
-                .provider(newProvider)
-                .profileImageBucket(req.profileImageBucket() != null ? req.profileImageBucket() : user.getProfileImageBucket())
-                .profileImageKey(req.profileImageKey() != null ? req.profileImageKey() : user.getProfileImageKey())
+                .walletAddress(user.getWalletAddress())
+                .walletPrivateKey(user.getWalletPrivateKey())
+                .profileImageBucket(ref.bucket())
+                .profileImageKey(ref.key())
+                .role(user.getRole())
+                .provider(user.getProvider())
                 .build();
 
         userRepository.save(updated);
@@ -124,6 +135,35 @@ public class UserService {
     public UserDtos.UserDetailResponse getUserDetail(Integer userId) {
         User u = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
+
+        List<NFT> nfts = nftRepository.findByOwnerId(userId);
+
+        Set<Integer> cardIds = nfts.stream()
+                .map(NFT::getCardId)
+                .filter(Objects::nonNull)
+                .map(Long::intValue)
+                .collect(Collectors.toSet());
+
+        Map<Integer, Card> cardMap = cardRepository.findAllById(cardIds).stream()
+                .collect(Collectors.toMap(Card::getId, Function.identity()));
+
+        List<UserDtos.UserDetailResponse.UserNft> nftDtos = nfts.stream()
+                .map(n -> {
+                    Card c = null;
+                    if (n.getCardId() != null) {
+                        c = cardMap.get(n.getCardId().intValue());
+                    }
+                    return new UserDtos.UserDetailResponse.UserNft(
+                            n.getId() != null ? n.getId().intValue() : null,
+                            c != null ? c.getTitle() : null,
+                            c != null ? c.getAuthorName() : null,
+                            u.getProvider() != null ? u.getProvider().name() : null,
+                            n.getTokenId(),
+                            ipfsService.toIpfsUrl(c.getImgCid(),c.getImgFilename())
+                    );
+                })
+                .toList();
+
         return new UserDtos.UserDetailResponse(
                 u.getId(),
                 u.getName(),
@@ -132,7 +172,8 @@ public class UserService {
                 u.getRole() != null ? u.getRole().name() : null,
                 u.getProvider() != null ? u.getProvider().name() : null,
                 u.getWalletAddress(),
-                u.getCreatedAt()
+                u.getCreatedAt(),
+                nftDtos
         );
     }
 
@@ -176,9 +217,16 @@ public class UserService {
 
         var ref = s3StorageService.uploadProfileImage(file);
 
-        User updated = user.toBuilder()
+        User updated = User.builder()
+                .id(userId)
+                .name(user.getName())
+                .email(user.getEmail())
+                .walletAddress(user.getWalletAddress())
+                .walletPrivateKey(user.getWalletPrivateKey())
                 .profileImageBucket(ref.bucket())
                 .profileImageKey(ref.key())
+                .provider(user.getProvider())
+                .role(user.getRole())
                 .build();
 
         userRepository.save(updated);

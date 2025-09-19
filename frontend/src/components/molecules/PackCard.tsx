@@ -1,11 +1,10 @@
 // src/components/molecules/PackCard.tsx
 'use client';
 import Link from 'next/link';
-import Image from 'next/image';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
-import type { Pack } from '@/types/packMarket';
+import type { Pack, PackStatus } from '@/types/packMarket';
 import { cn } from '@/lib/utils';
 import { usePurchase } from '@/store/purchase';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -13,12 +12,15 @@ import { motion, useReducedMotion } from 'framer-motion';
 
 export default function PackCard({ pack }: { pack: Pack }) {
   // 안전범위 보정(0~slots)
-  const slots = Math.max(1, pack.slots || 1);
-  const remaining = Math.max(0, Math.min(pack.remaining ?? 0, slots));
-  const pct = Math.round((remaining / slots) * 100);
-  const soldOut = pack.status === 'SOLDOUT';
-  const onSale = pack.status === 'ONSALE';
-   const lowStock = onSale && remaining <= Math.max(1, Math.floor(slots * 0.1))
+  const quantity = Math.max(1, pack.quantity || 1);
+  const currentQuantity = Math.max(0, Math.min(pack.currentQuantity ?? 0, quantity));
+  const pct = Math.round((currentQuantity / quantity) * 100);
+
+  const soldOut = pack.status === 'SOLD_OUT';
+  const ended = pack.status === 'ENDED';
+  const onSale = pack.status === 'PUBLIC';
+  const lowStock = onSale && currentQuantity <= Math.max(1, Math.floor(quantity * 0.1));
+  
   const { openWith } = usePurchase();
 
   const onBuy = () => {
@@ -36,22 +38,20 @@ export default function PackCard({ pack }: { pack: Pack }) {
     >
     <Card className="overflow-hidden p-0 gap-2 rounded-xl border-none card-holo-outline">
       {/* 상세로 이동: 이미지 클릭 */}
-      <Link href={`/pack/detail/${pack.id}`} className="group block" aria-label={`${pack.name} 상세로 이동`}>
+      <Link href={`/pack/detail/${pack.packId}`} className="group block" aria-label={`${pack.title} 상세로 이동`}>
         <div className="relative z-0 w-full aspect-[4/3] cursor-pointer rounded-t-[inherit] overflow-hidden">
-          <Image
-            src={pack.cover_image_url ?? '/placeholder.png'}
-            alt={pack.name}
-            fill
-            className="object-cover"
-            // sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
+          <img
+            src={pack.coverImageUrl ?? '/placeholder.png'}
+            alt={pack.title}
+            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
           />
         </div>      
       </Link>
 
       {/* 본문만 패딩 적용 */}      
       <CardContent className="px-5 pb-5 pt-0 space-y-3">
-        <div className="text-base font-semibold leading-tight">{pack.name}</div>
-        <div className="text-xs text-muted-foreground">{pack.provider_name}</div>
+        <div className="text-base font-semibold leading-tight">{pack.title}</div>
+        <div className="text-xs text-muted-foreground">{pack.providerName}</div>
 
         {/* 가격 */}
         <div className="flex items-baseline justify-between">
@@ -64,7 +64,7 @@ export default function PackCard({ pack }: { pack: Pack }) {
         {/* 남은 수량 + 진행 바 */}
         <div className="flex items-center justify-between">
           <span className="text-sm text-muted-foreground">남은 수량</span>
-          <span className="text-base font-semibold">{remaining} / {slots}</span>
+          <span className="text-base font-semibold">{currentQuantity} / {quantity}</span>
         </div>
         {/* Progress: 트랙/인디케이터 색 */}
         <Progress
@@ -87,7 +87,7 @@ export default function PackCard({ pack }: { pack: Pack }) {
           )}
           aria-disabled={!onSale}
         >
-          {soldOut ? "품절" : "구매 가능"}
+          {soldOut ? "품절" : ended ? "판매 종료" : "구매 가능"}
         </Button>
       </CardContent>
     </Card>
