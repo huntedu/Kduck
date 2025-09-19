@@ -5,9 +5,13 @@ import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { getPackDetail } from "@/api/pack";
 import { PackDetailResponse } from "@/api/pack/types";
+
 import { PackDetailInfoSection } from "@/components/templates/PackDetailInfoSection";
 import { PackCompositionCardListSection } from "@/components/templates/PackCompositionCardListSection";
 import { PackPurchaseListSection } from "@/components/templates/PackPurchaseListSection";
+import PackPurchaseDialog from "@/components/organisms/PackPurchaseDialog";
+import PackPurchaseConfirm from "@/components/organisms/PackPurchaseConfirm";
+import PackPurchaseOpen from "@/components/organisms/PackPurchaseOpen";
 import PackDetailLoading from "@/components/skeletons/PackDetailLoading";
 
 
@@ -25,26 +29,31 @@ export default function Page() {
   if (!data) return <div>데이터가 없습니다.</div>;
 
   // PackDetail API 응답 데이터를 하위 컴포넌트용 props로 가공
-  const packData = {
-    coverImageUrl: data.pack.coverImageUrl,
-    title: data.pack.title,
-    description: data.pack.description,
-    providerName: data.pack.providerName,
-    startsAt: data.pack.startsAt,
-    price: data.pack.price,
-    currentQuantity: data.pack.currentQuantity,
-    quantity: data.pack.quantity,
-    endsAt: data.pack.endsAt,
-    purchaseLimit: data.pack.purchaseLimit,
-    onBuy: () => alert("구매 처리 로직"),
-    status: data.pack.status,
-  };
+  // const packData = {
+  //   coverImageUrl: data.pack.coverImageUrl,
+  //   title: data.pack.title,
+  //   description: data.pack.description,
+  //   providerName: data.pack.providerName,
+  //   startsAt: data.pack.startsAt,
+  //   price: data.pack.price,
+  //   currentQuantity: data.pack.currentQuantity,
+  //   quantity: data.pack.quantity,
+  //   endsAt: data.pack.endsAt,
+  //   purchaseLimit: data.pack.purchaseLimit,
+  //   status: data.pack.status,
+  // };
 
   return (
     <div className="container mx-auto px-8 py-8">
-      <PackDetailInfoSection {...packData} />
+      {/* <PackDetailInfoSection {...packData} /> */}
+      <PackDetailInfoSection pack={data.pack} />
       <PackCompositionCardListSection composition={data.composition} />
       {data.pack.status !== "UPCOMING" && <PackPurchaseListSection orders={data.orders.items} />}
+    
+      {/* 구매 모달: 전역 한 번만 렌더 */}
+      <PackPurchaseDialog />
+      <PackPurchaseConfirm />
+      <PackPurchaseOpen />  
     </div>
   );
 }

@@ -1,12 +1,11 @@
 // src/components/molecules/PackDetailBuyButton.tsx
 import { PackDetailButton } from "@/components/atoms";
 import { PackDetailBuyButtonProps } from "@/types/pack";
+import { usePurchase } from "@/store/purchase";
 
-export function PackDetailBuyButton({
-  onBuy,
-  currentQuantity,
-  status,
-}: PackDetailBuyButtonProps) {
+export function PackDetailBuyButton({ currentQuantity, status, pack }: PackDetailBuyButtonProps) {
+  const openWith = usePurchase(state => state.openWith);
+
   // 상태에 따른 버튼 분기 로직 (기존 날짜 계산 등 모두 제거)
   let buttonClass = "";
   let buttonLabel = "";
@@ -43,13 +42,19 @@ export function PackDetailBuyButton({
       buttonClass = "bg-gray-300 text-gray-500 cursor-not-allowed";
       buttonLabel = "상태 알 수 없음";
       isDisabled = true;
+      break;
   }
+  const handleClick = () => {
+    if (!isDisabled) {
+      openWith(pack); // 전역 상태 훅 액션 호출 (모달 열기)
+    }
+  };
 
   return (
     <PackDetailButton
       size="lg"
       className={`mt-auto w-full font-bold ${buttonClass}`}
-      onClick={isDisabled ? undefined : onBuy}
+      onClick={handleClick}
       disabled={isDisabled}
     >
       {buttonLabel}
