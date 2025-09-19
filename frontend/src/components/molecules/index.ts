@@ -10,3 +10,6 @@ export { PackDetailSaleEndsBlock } from "./PackDetailSaleEndsBlock";
 export { PackPurchaseListHeader } from "./PackPurchaseListHeader";
 export { PackPurchaseListRow } from "./PackPurchaseListRow";
 export { PackPurchaseListTitleRow } from "./PackPurchaseListTitleRow";
+
+export { CardDetailInfoHeader } from './CardDetailInfoHeader';
+export { CardDetailInfoBody } from './CardDetailInfoBody';
