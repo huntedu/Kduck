@@ -5,6 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import type { Pack } from '@/types/packMarket';
 import { dDayFromNow, formatKst } from '@/lib/time';
+import SoboroIcon from '@/components/atoms/SoboroIcon';
 
 
 // PackCard와 동일 레이아웃 + 리빌 시각(KST) + 비활성 버튼
@@ -32,10 +33,10 @@ export default function RevealCard({ pack }: { pack: Pack }) {
         {/* 가격 */}
         <div className="flex items-baseline justify-between">
           <span className="text-sm text-muted-foreground">가격</span>
-          <span className="text-lg font-bold">
-            {Number(pack.price).toLocaleString()}{" "}
-            <span className="text-sm font-medium text-muted-foreground">소보로</span>
-          </span>
+          {/* <span className="text-lg font-bold"> */}
+            {/* {Number(pack.price).toLocaleString()}{" "} */}
+              <SoboroIcon value={Number(pack.price).toLocaleString()} size={32} />
+          {/* </span> */}
         </div>
 
         {/* 리빌 시각(KST) */}
@@ -46,7 +47,11 @@ export default function RevealCard({ pack }: { pack: Pack }) {
 
         {/* 팩 미리보기 버튼 클릭 시 상세 페이지로 이동 */}
         <Link href={`/pack/detail/${pack.packId}`}>
-          <Button className="btn btn-outline-glass w-full">팩 미리보기</Button>
+          <Button 
+            className="btn-holo-fill w-full cursor-pointer"
+          >
+            팩 미리보기
+          </Button>
         </Link>
       </CardContent>
     </Card>
