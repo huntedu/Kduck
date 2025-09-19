@@ -11,7 +11,7 @@ export function CtaButton({ className, ...props }: Props) {
     <Button
       size="lg"
       className={cn("px-6",
-        "btn btn-holo-fill h-11 px-8 rounded-full", // ← 파스텔 채움 + 링, pill 형태 
+        "btn btn-holo-fill h-11 px-8 rounded-full cursor-pointer", // ← 파스텔 채움 + 링, pill 형태 
         className)}
       {...props}
     />

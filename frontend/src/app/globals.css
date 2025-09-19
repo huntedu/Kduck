@@ -331,4 +331,18 @@
   }
   .border-gradient[data-gb-hover]:hover::after { opacity: .65; }
 
+  /* ===== KPI Glow ===== */
+  @property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+  .kpi-glow { position: relative; border-radius: 16px; }
+  .kpi-glow::before{
+    content:""; position:absolute; inset:0; padding:1px; border-radius:inherit;
+    background: conic-gradient(from var(--a),
+      rgb(184,51,243), rgb(94,0,255), rgb(0,177,255), rgb(184,51,243));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    animation:kpi-spin 1.8s linear infinite;
+  }
+  @keyframes kpi-spin { to { --a: 360deg; } }
+
 }
