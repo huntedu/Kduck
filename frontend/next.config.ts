@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "w3s.link", pathname: "/ipfs/**" },
+      { protocol: "https", hostname: "soboro-profile.s3.ap-southeast-2.amazonaws.com", pathname: "/profiles/**" },
     ],
   },
 };
