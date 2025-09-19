@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import type { Pack } from '@/api/pack/types';
+import type { Pack } from '@/types/packMarket';
 import { dDayFromNow, formatKst } from '@/lib/time';
 
 

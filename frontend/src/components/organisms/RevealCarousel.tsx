@@ -7,7 +7,7 @@ import {
   CarouselNext, CarouselPrevious
 } from '@/components/ui/carousel';
 import RevealCard from '@/components/molecules/RevealCard';
-import type { Pack } from '@/api/pack/types';
+import type { Pack } from '@/types/packMarket';
 
 
 // 자동 전환/무한 루프 캐러셀
