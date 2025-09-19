@@ -7,8 +7,8 @@ export function MetricCard({ value, label }: Props) {
   return (
     <Card className="text-center flex flex-col items-center w-fit min-w-[120px] px-6 py-4 card-holo-outline">
       <CardHeader className="p-4 flex flex-col items-center">
-        <CardTitle className="text-4xl font-bold text-gray-900 leading-tight whitespace-nowrap">{value}</CardTitle>
-        <CardDescription className="text-gray-600 leading-tight whitespace-nowrap">{label}</CardDescription>
+        <CardTitle className="text-4xl font-bold text-gray-900 dark:text-gray-100 leading-tight whitespace-nowrap">{value}</CardTitle>
+        <CardDescription className="text-gray-600 dark:text-gray-400 leading-tight whitespace-nowrap">{label}</CardDescription>
       </CardHeader>
     </Card>
   )
