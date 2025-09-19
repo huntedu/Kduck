@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
-import type { Pack, PackStatus } from '@/types/packMarket';
+import type { Pack } from '@/types/packMarket';
 import { cn } from '@/lib/utils';
 import { usePurchase } from '@/store/purchase';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -19,7 +19,6 @@ export default function PackCard({ pack }: { pack: Pack }) {
   const soldOut = pack.status === 'SOLD_OUT';
   const ended = pack.status === 'ENDED';
   const onSale = pack.status === 'PUBLIC';
-  const lowStock = onSale && currentQuantity <= Math.max(1, Math.floor(quantity * 0.1));
   
   const { openWith } = usePurchase();
 

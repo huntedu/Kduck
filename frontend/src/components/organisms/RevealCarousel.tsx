@@ -7,7 +7,7 @@ import {
   CarouselNext, CarouselPrevious
 } from '@/components/ui/carousel';
 import RevealCard from '@/components/molecules/RevealCard';
-import type { Pack } from '@/types/packMarket';
+import type { Pack } from '@/api/pack/types';
 
 
 // 자동 전환/무한 루프 캐러셀
@@ -19,7 +19,7 @@ export default function RevealCarousel({ items }: { items: Pack[] }) {
       plugins={[plugin.current]}
       opts={{ align: 'start', loop: true }}
       onMouseEnter={() => plugin.current.stop()}
-      onMouseLeave={() => plugin.current.play()}
+      onMouseLeave={() => plugin.current.reset()}
       className="w-full"
     >
       <CarouselContent className="items-stretch">

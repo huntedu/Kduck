@@ -20,7 +20,7 @@ const themeInitScript = `
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ko">
+    <html lang="ko" suppressHydrationWarning>
       <head>
         {/* 폰트: Pretendard Variable - dynamic subset (unicode-range) */}
         <link 

@@ -36,8 +36,11 @@ export default function NFTCard({ nft }: { nft: MarketCard }) {
           </div>
         </Link>
         <CardContent className="px-5 pb-5 pt-0 space-y-3">
+          <div className="text-xs leading-tight">
+            {nft.packName}
+          </div>
           <div className="text-base font-semibold leading-tight">
-            {nft.packName} {nft.title}
+            {nft.title}
           </div>
           
           <div className="grid grid-cols-1 gap-1.5">

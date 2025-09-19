@@ -70,6 +70,7 @@ export default function RankingSection() {
                     btn btn-outline-glass h-10 px-6 text-sm text-gray-600
                     data-[state=active]:btn-holo-fill
                     data-[state=active]:text-white
+                    cursor-pointer
                   "
                 >
                   {t.label}
