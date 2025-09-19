@@ -1,11 +1,17 @@
 // src/api/card/index.ts
 import axiosInstance from '@/utils/axiosInstance';
 import { CreateCardRequest, CardDetailResponse, CreateCardResponse, PublicCardListResponse } from './types';
+import { adaptCards } from './adapters'
+import type { MarketCard } from '@/types/nftMarket'
 
 // 공개 팩 내 카드 리스트 조회
-export async function getPublicCards(): Promise<PublicCardListResponse> {
-  const response = await axiosInstance.get('/card/public');
-  return response.data;
+// export async function getPublicCards(): Promise<PublicCardListResponse> {
+//   const response = await axiosInstance.get('/card/public');
+//   return response.data;
+// }
+export async function getPublicCards(): Promise<MarketCard[]> {
+  const { data } = await axiosInstance.get<PublicCardListResponse>('/card/public')
+  return adaptCards(data)
 }
 
 // 카드 단일 조회

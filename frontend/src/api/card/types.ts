@@ -5,11 +5,11 @@ export interface Card {
   title: string;
   description: string;
   authorName: string;
-  packName: string;
-  idolName: string;
+  packName: string | null;
+  idolName: string | null;
   authorId: number;
-  imgUrl: string;
-  videoUrl: string;
+  imgUrl: string | null;
+  videoUrl: string | null;
   createdAt: string; // ISO timestamp
 }
 

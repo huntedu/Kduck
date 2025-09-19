@@ -8,6 +8,8 @@ import { PackDetailResponse } from "@/api/pack/types";
 import { PackDetailInfoSection } from "@/components/templates/PackDetailInfoSection";
 import { PackCompositionCardListSection } from "@/components/templates/PackCompositionCardListSection";
 import { PackPurchaseListSection } from "@/components/templates/PackPurchaseListSection";
+import PackDetailLoading from "@/components/skeletons/PackDetailLoading";
+
 
 export default function Page() {
   const { packId } = useParams();
@@ -18,7 +20,7 @@ export default function Page() {
     enabled: !!packId,
   });
 
-  if (isLoading) return <div>Loading...</div>;
+  if (isLoading) return <PackDetailLoading />;
   if (error) return <div>오류가 발생했습니다.</div>;
   if (!data) return <div>데이터가 없습니다.</div>;
 

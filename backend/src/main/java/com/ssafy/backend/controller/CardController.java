@@ -39,4 +39,9 @@ public class CardController {
         cardService.deleteCardById(cardId);
         return ResponseEntity.ok().build();
     }
+
+    @GetMapping("/public")
+    public ResponseEntity<?> getPublicCards(){
+        return ResponseEntity.ok(cardService.getPublicCards());
+    }
 }
