@@ -57,7 +57,7 @@ public class ListingController {
     /* ===== 취소 ===== */
 
     @DeleteMapping("/{listingId}")
-    public ResponseEntity<?> cancel(@PathVariable Long listingId,
+    public ResponseEntity<?> cancel(@PathVariable("listingId") Long listingId,
                                     @RequestBody ListingDtos.CancelRequest req) {
         try {
             svc.cancel(listingId, req);
