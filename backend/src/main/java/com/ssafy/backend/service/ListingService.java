@@ -6,6 +6,7 @@ import com.ssafy.backend.dto.ListingDtos;
 import com.ssafy.backend.repository.ListingRepository;
 import com.ssafy.backend.repository.NftRepository;
 import com.ssafy.backend.repository.SoboruWalletRepository;
+import com.ssafy.backend.repository.TransactionRepository;
 import com.ssafy.backend.repository.UserRepository;
 import com.ssafy.backend.enums.ListingStatus;
 import jakarta.persistence.EntityNotFoundException;
@@ -27,6 +28,7 @@ public class ListingService {
     private final NftRepository nftRepo;
     private final SoboruWalletRepository walletRepo;
     private final Minting minting;
+    private final TransactionRepository txRepo;
 
     /* ===== 조회 ===== */
 
@@ -173,6 +175,18 @@ public class ListingService {
 
         //    6-3) 리스팅 상태 완료
         listing.sold();
+
+        Transaction tx = Transaction.builder()
+        .type(TransactionType.FIXED_PRICE)                 // enum: 고정가 판매 타입 (네 enum명에 맞춰 조정)
+        .price(BigDecimal.valueOf(price))                  // BigDecimal
+        .platformFee(0.0)                                  // 수수료 계산 로직이 있으면 그 값으로 업데이트
+        .status(TransactionStatus.COMPLETED)               // enum: 완료 상태 (네 enum명에 맞춰 SUCCESS/COMPLETED 등)
+        .createdAt(new Timestamp(System.currentTimeMillis()))
+        .seller(seller)
+        .buyer(buyer)
+        .nft(nft)
+        // .listing(listing)                                // 엔티티에 연관 주석 해제했다면 세팅
+        .build();
 
         // 7) 저장
         walletRepo.save(buyerW);
