@@ -1,6 +1,7 @@
 package com.ssafy.backend.repository;
 
 import com.ssafy.backend.domain.Transaction;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -23,6 +24,19 @@ public interface TransactionRepository extends JpaRepository<Transaction,Long> {
     """)
     List<Transaction> findRecentCompletedByCardId(
             @Param("cardId") Integer cardId,
+            Pageable pageable
+    );
+
+    @Query("""
+        select t
+        from Transaction t
+        join fetch t.nft n
+        where (t.buyer.id = :userId or t.seller.id = :userId)
+          and t.status = com.ssafy.backend.enums.TransactionStatus.CONFIRMED
+        order by t.createdAt desc
+    """)
+    List<Transaction> findRecentCompletedTopNByUser(
+            @Param("userId") Integer userId,
             Pageable pageable
     );
 }
