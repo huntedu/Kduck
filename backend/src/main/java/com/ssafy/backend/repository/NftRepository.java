@@ -1,24 +1,26 @@
 package com.ssafy.backend.repository;
 
-import com.ssafy.backend.domain.NFT;
+import com.ssafy.backend.domain.Nft;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+
+import com.ssafy.backend.dto.NftDtos;
 import com.ssafy.backend.dto.NftOwnerDto;
 
 import java.util.Optional;
 
-public interface NftRepository extends JpaRepository<NFT, Long> {
+public interface NftRepository extends JpaRepository<Nft, Long> {
 
-    List<NFT> findByOwnerId(Integer ownerId);
+    List<Nft> findByOwnerId(Integer ownerId);
 
     // 목록: cardId 전체 시리얼과 소유자
     @Query("""
       select new com.ssafy.backend.dto.NftOwnerDto(
         n.id, n.cardId, n.serialNum, u.id
       )
-      from NFT n
+      from Nft n
       join User u on u.id = n.ownerId
       where n.cardId = :cardId
       order by n.serialNum asc
@@ -30,7 +32,7 @@ public interface NftRepository extends JpaRepository<NFT, Long> {
       select new com.ssafy.backend.dto.NftOwnerDto(
         n.id, n.cardId, n.serialNum, u.id
       )
-      from NFT n
+      from Nft n
       join User u on u.id = n.ownerId
       where n.cardId = :cardId and n.serialNum = :serialNum
     """)
@@ -38,5 +40,33 @@ public interface NftRepository extends JpaRepository<NFT, Long> {
         @Param("cardId") Long cardId,
         @Param("serialNum") Integer serialNum
     );
-}
 
+    @Query("""
+      select new com.ssafy.backend.dto.NftDtos.Verification(
+        n.id, n.tokenId
+      )
+      from Nft n
+      where n.ownerId = :ownerId
+    """)
+    List<NftDtos.Verification> findIdInformByOwnerId(@Param("ownerId") Integer ownerId);
+
+    @Query("""
+    select new com.ssafy.backend.dto.NftDtos.Detail(
+      n.id,
+      n.tokenId,
+      n.serialNum,
+      c.title,
+      c.imgFilename,
+      c.imgCid,
+      c.quantity,
+      i.idolName,
+      u.name
+    )
+    from Nft n
+    join Card c on n.cardId = c.id
+    join Idol i on c.idolId = i.id
+    join User u on c.authorId = u.id
+    where n.id in :ids
+    """)
+    List<NftDtos.MyPage> findDetailsByIds(@Param("ids") List<Integer> ids);
+}

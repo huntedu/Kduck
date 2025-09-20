@@ -3,6 +3,8 @@ package com.ssafy.backend.repository;
 import com.ssafy.backend.domain.User;
 import com.ssafy.backend.enums.AuthProvider;
 import com.ssafy.backend.enums.Role;
+
+import jakarta.persistence.criteria.CriteriaBuilder.In;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -19,4 +21,6 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     boolean existsByEmailAndProviderAndIdNot(String newEmail, AuthProvider newProvider, Integer userId);
 
     List<User> findByRole(Role role);
+
+    String findWalletAddressById(Integer userId);
 }
