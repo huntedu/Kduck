@@ -3,3 +3,5 @@ export { PackDetailCompositionCardListSection } from './PackDetailCompositionCar
 export { PackDetailMainInfoCard } from './PackDetailMainInfoCard';
 export { PackDetailPurchaseCard } from './PackDetailPurchaseCard';
 export { PackPurchaseTableSection } from './PackPurchaseTableSection';
+
+export { CardDetailInfoCard } from './CardDetailInfoCard';

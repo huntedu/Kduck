@@ -41,7 +41,7 @@ export default function PackGrid({ packs }: PackGridProps) {
       </div>
       {remaining > 0 && (
         <button 
-          className="mx-auto block rounded-full px-4 py-2 text-sm btn-outline-glass" 
+          className="mx-auto block rounded-full px-4 py-2 text-sm btn-outline-glass cursor-pointer" 
           onClick={() => setLimit(v => v + PAGE_SIZE)}
         >
           {Math.min(remaining, PAGE_SIZE)}개 더보기
