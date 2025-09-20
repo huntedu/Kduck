@@ -145,7 +145,7 @@ public class UserService {
                         n.title(),
                         n.idolName(),
                         n.authorName(),
-                        n.tokenId(),
+                        n.serialNum(),
                         ipfsService.toIpfsUrl(n.imgCid(), n.imgFilename())
                 ))
                 .toList();

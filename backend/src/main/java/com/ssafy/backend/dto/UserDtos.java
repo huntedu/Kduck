@@ -27,7 +27,7 @@ public final class UserDtos {
             String title,
             String artistName,
             String provider,
-            String tokenId,
+            Integer seiralNum,
             String nftImageUrl
         ){}
 
