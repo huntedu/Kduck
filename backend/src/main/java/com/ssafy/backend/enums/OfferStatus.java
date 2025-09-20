@@ -2,7 +2,7 @@ package com.ssafy.backend.enums;
 
 public enum OfferStatus {
     PENDING,
-    ACCEPED,
+    ACCEPTED,
     DECLINED,
     CANCELED,
     EXPIRED

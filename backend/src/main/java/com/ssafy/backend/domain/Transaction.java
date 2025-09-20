@@ -1,12 +1,12 @@
 package com.ssafy.backend.domain;
 
-import com.ssafy.backend.dto.CardDtos;
 import com.ssafy.backend.enums.TransactionStatus;
 import com.ssafy.backend.enums.TransactionType;
 import lombok.*;
 import jakarta.persistence.*;
 
-import java.time.LocalDateTime;
+import java.math.BigDecimal;
+import java.sql.Timestamp;
 
 @Entity
 @Table(name = "transactions")
@@ -25,7 +25,7 @@ public class Transaction {
     private TransactionType type;
 
     @Column(name = "price")
-    private Integer price;
+    private BigDecimal price;
 
     @Column(name = "platform_fee")
     private Double platformFee;
@@ -35,7 +35,7 @@ public class Transaction {
     private TransactionStatus status;
 
     @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt;
+    private Timestamp createdAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "seller_id", nullable = false)

@@ -35,4 +35,15 @@ public class OfferDtos {
             Long nftId,
             Long cardId
     ) {}
+
+    public record OfferTradeResponse(
+            Integer offerId,
+            String cardTitle,
+            String imgUrl,
+            Integer serialNumber,
+            String userName,
+            BigDecimal price,
+            Timestamp createdAt,
+            Timestamp expiredAt
+    ){}
 }
