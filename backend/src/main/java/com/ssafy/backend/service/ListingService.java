@@ -9,12 +9,15 @@ import com.ssafy.backend.repository.SoboruWalletRepository;
 import com.ssafy.backend.repository.TransactionRepository;
 import com.ssafy.backend.repository.UserRepository;
 import com.ssafy.backend.enums.ListingStatus;
+import com.ssafy.backend.enums.TransactionStatus;
+import com.ssafy.backend.enums.TransactionType;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.sql.Timestamp;
 import java.util.List;
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -177,16 +180,16 @@ public class ListingService {
         listing.sold();
 
         Transaction tx = Transaction.builder()
-        .type(TransactionType.FIXED_PRICE)                 // enum: 고정가 판매 타입 (네 enum명에 맞춰 조정)
-        .price(BigDecimal.valueOf(price))                  // BigDecimal
-        .platformFee(0.0)                                  // 수수료 계산 로직이 있으면 그 값으로 업데이트
-        .status(TransactionStatus.COMPLETED)               // enum: 완료 상태 (네 enum명에 맞춰 SUCCESS/COMPLETED 등)
-        .createdAt(new Timestamp(System.currentTimeMillis()))
-        .seller(seller)
-        .buyer(buyer)
-        .nft(nft)
-        // .listing(listing)                                // 엔티티에 연관 주석 해제했다면 세팅
-        .build();
+            .type(TransactionType.LISTING)                 
+            .price(BigDecimal.valueOf(price))                  
+            .platformFee(0.0)                                  
+            .status(TransactionStatus.CONFIRMED)               
+            .createdAt(new Timestamp(System.currentTimeMillis()))
+            .seller(seller)
+            .buyer(buyer)
+            .nft(nft)
+            .listing(listing)                                
+            .build();
 
         // 7) 저장
         walletRepo.save(buyerW);
