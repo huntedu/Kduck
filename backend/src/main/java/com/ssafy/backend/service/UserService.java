@@ -5,6 +5,7 @@ import com.ssafy.backend.blockchain.WalletGenerator;
 import com.ssafy.backend.blockchain.WalletInfo;
 import com.ssafy.backend.domain.*;
 import com.ssafy.backend.dto.UserDtos;
+import com.ssafy.backend.dto.NftDtos;
 import com.ssafy.backend.enums.Role;
 import com.ssafy.backend.repository.*;
 import com.ssafy.backend.s3.S3StorageService;
@@ -286,7 +287,7 @@ public class UserService {
         List<UserDtos.UserRecentTransactionsSimpleResponse.Item> items = new ArrayList<>();
 
         for (Transaction t : top) {
-            NFT nft = t.getNft();
+            Nft nft = t.getNft();
             Card card = cardRepository.findById(nft.getCardId());
 
             String imgUrl = ipfsService.toIpfsUrl(card.getImgCid(), card.getImgFilename());

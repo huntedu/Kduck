@@ -111,7 +111,6 @@ public class OfferService {
             List<Nft> nfts = nftRepository.findByCardId(request.cardId().longValue());
             if (nfts.isEmpty()) return List.of();
 
-<<<<<<< HEAD
             SoboruWallets wallet = walletRepository.findByUserIdForUpdate(buyer.getId())
                     .orElseThrow(() -> new IllegalArgumentException("wallet not found"));
             ensureEnoughBalance(wallet, request.price());
@@ -119,10 +118,7 @@ public class OfferService {
             walletRepository.save(wallet);
             String batchId = java.util.UUID.randomUUID().toString();
 
-            List<NFT> targetNfts = new ArrayList<>();
-=======
             List<Nft> targetNfts = new ArrayList<>();
->>>>>>> feature/170-my-nft-list
             List<Long> targetNftIds = new ArrayList<>();
             for (Nft n : nfts) {
                 Integer ownerId = n.getOwnerId();
@@ -305,7 +301,7 @@ public class OfferService {
             throw new IllegalArgumentException("offer expired");
         }
 
-        NFT nft = nftRepository.findByIdForUpdate(offer.getNft().getId())
+        Nft nft = nftRepository.findByIdForUpdate(offer.getNft().getId())
                 .orElseThrow(() -> new IllegalArgumentException("nft not found"));
         if (!offer.getSeller().getId().equals(nft.getOwnerId()))
             throw new IllegalArgumentException("seller no longer owns this nft");
