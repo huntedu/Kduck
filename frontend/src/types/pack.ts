@@ -1,5 +1,20 @@
 export type PackStatus = 'UPCOMING' | 'PUBLIC' | 'SOLD_OUT' | 'ENDED';
 
+export interface Pack {
+  packId: number;
+  title: string;
+  description: string;
+  providerName: string;
+  purchaseLimit: number;
+  price: number;
+  startsAt: string; // ISO timestamp
+  endsAt: string;
+  currentQuantity: number;
+  quantity: number;
+  coverImageUrl: string;
+  status: PackStatus;
+}
+
 export interface PackCompositionCard {
   cardId: number;
   cardTitle: string;
@@ -19,36 +34,19 @@ export interface PackOrderItem {
 }
 
 export interface PackDetailInfoSectionProps {
-  coverImageUrl: string;
-  title: string;
-  description: string;
-  providerName: string;
-  startsAt: string; // ISO timestamp
-  price: string | number;
-  currentQuantity: number;
-  quantity: number;
-  endsAt: string; // ISO timestamp
-  purchaseLimit: number;
-  onBuy: () => void;
-  status: PackStatus;
+  pack: Pack;
 }
 
 export interface PackDetailPurchaseCardProps {
-  price: string | number;
+  pack: Pack;
   saleEnds: string;
-  endsAt: string; // ISO 날짜 문자열
-  currentQuantity: number;
-  quantity: number;
-  purchaseLimit: number;
-  onBuy: () => void;
-  status: PackStatus;
 }
 
-export type PackDetailBuyButtonProps = {
-  onBuy: () => void;
+export interface PackDetailBuyButtonProps {
   currentQuantity: number;
-  status: PackStatus;
-};
+  status: string;
+  pack: Pack;
+}
 
 export interface PackDetailMainInfoCardProps {
   title: string;

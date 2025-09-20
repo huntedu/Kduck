@@ -32,7 +32,7 @@ export function MainNav() {
         </NavigationMenuItem>
         <NavigationMenuItem>
           <NavigationMenuLink asChild>
-            <Link href="/auction" className={pill}>
+            <Link href="/second-market" className={pill}>
               2차 마켓
             </Link>
           </NavigationMenuLink>

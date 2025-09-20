@@ -12,7 +12,7 @@ export function HeroHeader() {
       >
         Kduck
       </RankingHeading>
-      <LandSubtext className="mb-1">팬덤 NFT 마켓플레이스</LandSubtext>
+      <LandSubtext className="mb-1 text-holo-hero">K-POP 팬을 위한 NFT 마켓플레이스</LandSubtext>
       {/* <RouteLink href="/first-market">NFT 구경하러 가기↗</RouteLink> */}
     </div>
   )

@@ -19,7 +19,7 @@ export default function RevealCarousel({ items }: { items: Pack[] }) {
       plugins={[plugin.current]}
       opts={{ align: 'start', loop: true }}
       onMouseEnter={() => plugin.current.stop()}
-      onMouseLeave={() => plugin.current.play()}
+      onMouseLeave={() => plugin.current.reset()}
       className="w-full"
     >
       <CarouselContent className="items-stretch">

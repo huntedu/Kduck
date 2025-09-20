@@ -5,9 +5,22 @@ import './globals.css';
 import { Toaster } from '@/components/ui/sonner';
 import { Navbar } from '@/components/organisms/Navbar';
 
+
+const themeInitScript = `
+(function () {
+  try {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var el = document.documentElement;
+    el.classList[dark ? 'add' : 'remove']('dark');
+    el.style.colorScheme = dark ? 'dark' : 'light';
+  } catch (_) {}
+})();
+`;
+
 export default async function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ko">
+    <html lang="ko" suppressHydrationWarning>
       <head>
         {/* 폰트: Pretendard Variable - dynamic subset (unicode-range) */}
         <link 
@@ -15,12 +28,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           as="style" 
           crossOrigin='anonymous' 
           href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="font-sans">
         <Providers>
           <Toaster position='top-center' richColors />
           <Navbar />
-          <main className='min-h-dvh'>
+          <main className='min-h-dvh bg-white dark:bg-black'>
             {children}
           </main>
         </Providers>
