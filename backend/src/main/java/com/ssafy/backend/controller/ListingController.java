@@ -1,6 +1,6 @@
 package com.ssafy.backend.controller;
 
-import com.ssafy.backend.domain.Listings;
+import com.ssafy.backend.domain.Listing;
 import com.ssafy.backend.dto.ListingDtos;
 import com.ssafy.backend.service.ListingService;
 import lombok.RequiredArgsConstructor;
@@ -39,7 +39,7 @@ public class ListingController {
 
     @PostMapping
     public ListingDtos.ListingView create(@RequestBody ListingDtos.CreateRequest req) {
-        Listings saved = svc.create(req);
+        Listing saved = svc.create(req);
         return toView(saved);
     }
 
@@ -61,7 +61,7 @@ public class ListingController {
 
     /* ===== mapper ===== */
 
-    private ListingDtos.ListingView toView(Listings l) {
+    private ListingDtos.ListingView toView(Listing l) {
         return new ListingDtos.ListingView(
                 l.getId(),
                 l.getPrice(),
