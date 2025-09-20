@@ -1,5 +1,5 @@
-import axios from 'axios';
 import { useAuthStore } from '@/store/auth';
+import axios from 'axios';
 
 const BASE_URL = 'https://www.kduck.store/api';
 
@@ -19,12 +19,19 @@ axiosInstance.interceptors.response.use(
   (res) => res,
   (error) => {
     const status = error?.response?.status;
-    if (status === 401 || status === 419) {
+    const url = error?.config?.url ?? '';
+
+    const isAuthEndpoint = url.includes('/auth/'); // 예: /auth/me, /auth/logout 등
+
+    if ((status === 401 || status === 419) && isAuthEndpoint) {
       try {
-        // zustand 스토어에 직접 접근해 상태 초기화
-        useAuthStore.getState().clear();
-      } catch {}
+        useAuthStore.getState().reset();
+      } catch (e) {
+        console.warn('auth reset 실패', e);
+      }
     }
+
+
     return Promise.reject(error);
   }
 );

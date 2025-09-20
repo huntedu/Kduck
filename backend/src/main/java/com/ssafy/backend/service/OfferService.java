@@ -1,6 +1,7 @@
 package com.ssafy.backend.service;
 
 import com.ssafy.backend.IPFS.IPFSService;
+import com.ssafy.backend.blockchain.Minting;
 import com.ssafy.backend.domain.*;
 import com.ssafy.backend.dto.OfferDtos;
 import com.ssafy.backend.enums.OfferStatus;
@@ -12,6 +13,8 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.nio.file.AccessDeniedException;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
@@ -28,8 +31,10 @@ public class OfferService {
     private final NftRepository nftRepository;
     private final CardRepository cardRepository;
     private final TransactionRepository transactionRepository;
+    private final SoboruWalletRepository walletRepository;
     private final IPFSService  ipfsService;
     private final EntityManager em;
+    private final Minting minting;
 
     @Transactional
     public OfferDtos.OfferResponse createNftOffer(OfferDtos.CreateNftOfferRequest request) {
@@ -47,6 +52,12 @@ public class OfferService {
         if (seller.getId().equals(buyer.getId())) {
             throw new IllegalArgumentException("cannot offer to your own NFT");
         }
+
+        SoboruWallets wallet = walletRepository.findByUserIdForUpdate(buyer.getId())
+                .orElseThrow(() -> new IllegalArgumentException("wallet not found"));
+        ensureEnoughBalance(wallet, request.price());
+        deduct(wallet, request.price());
+        walletRepository.save(wallet);
 
         Timestamp now = Timestamp.valueOf(LocalDateTime.now());
         Timestamp expiredAt = Timestamp.valueOf(LocalDateTime.now().plusDays(request.duration()));
@@ -82,8 +93,8 @@ public class OfferService {
                 nft.getCardId()
         );
     }
-
-        public List<OfferDtos.OfferResponse> createCardOffer(OfferDtos.CreateCardOfferRequest request) {
+    @Transactional
+    public List<OfferDtos.OfferResponse> createCardOffer(OfferDtos.CreateCardOfferRequest request) {
             User buyer = userRepository.findById(request.userId())
                     .orElseThrow(() -> new IllegalArgumentException("buyer not found"));
 
@@ -99,6 +110,13 @@ public class OfferService {
 
             List<NFT> nfts = nftRepository.findByCardId(request.cardId().longValue());
             if (nfts.isEmpty()) return List.of();
+
+            SoboruWallets wallet = walletRepository.findByUserIdForUpdate(buyer.getId())
+                    .orElseThrow(() -> new IllegalArgumentException("wallet not found"));
+            ensureEnoughBalance(wallet, request.price());
+            deduct(wallet, request.price());
+            walletRepository.save(wallet);
+            String batchId = java.util.UUID.randomUUID().toString();
 
             List<NFT> targetNfts = new ArrayList<>();
             List<Long> targetNftIds = new ArrayList<>();
@@ -137,6 +155,7 @@ public class OfferService {
                         .buyer(buyer)
                         .nft(nft)
                         .card(card)
+                        .batchId(batchId)
                         .build();
 
                 toSave.add(offer);
@@ -267,6 +286,7 @@ public class OfferService {
         return result;
     }
 
+    @Transactional
     public OfferDtos.OfferResponse acceptOffer(Integer offerId, Integer userId) throws Exception {
         Offer offer = offerRepository.findById(offerId)
                 .orElseThrow(() -> new IllegalArgumentException("offer not found"));
@@ -281,13 +301,69 @@ public class OfferService {
             throw new IllegalArgumentException("offer expired");
         }
 
+        NFT nft = nftRepository.findByIdForUpdate(offer.getNft().getId())
+                .orElseThrow(() -> new IllegalArgumentException("nft not found"));
+        if (!offer.getSeller().getId().equals(nft.getOwnerId()))
+            throw new IllegalArgumentException("seller no longer owns this nft");
+
+        String batchId = offer.getBatchId();
+        if (batchId != null && offerRepository.countAcceptedInBatch(batchId) > 0) {
+            throw new IllegalArgumentException("another offer in this batch already accepted");
+        }
+
+        String fromAddr = offer.getSeller().getWalletAddress();
+        String toAddr   = offer.getBuyer().getWalletAddress();
+        if (fromAddr == null || fromAddr.isBlank() || toAddr == null || toAddr.isBlank()) {
+            throw new IllegalArgumentException("wallet address missing");
+        }
+        // users 테이블에서 seller의 개인키 가져오기 (예: User 엔티티에 getWalletPrivateKey() 필드/메서드가 있다고 가정)
+        String ownerPk = offer.getSeller().getWalletPrivateKey();
+        if (ownerPk == null || ownerPk.isBlank()) {
+            throw new IllegalStateException("SELLER_WALLET_PK_NOT_SET");
+}
+        BigInteger tokenId;
+        try {
+            tokenId = new BigInteger(nft.getTokenId());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("invalid tokenId format");
+        }
+
+        minting.transfer(fromAddr, toAddr, tokenId,ownerPk);
+
         Timestamp now = Timestamp.valueOf(LocalDateTime.now());
         offer.setStatus(OfferStatus.ACCEPTED);
 
-        if (offer.getNft() != null) {
-            NFT nft = offer.getNft();
-            nft.setOwnerId(offer.getBuyer().getId());
-            nftRepository.save(nft);
+        nft.setOwnerId(offer.getBuyer().getId());
+        nftRepository.save(nft);
+
+        SoboruWallets sellerWallet = walletRepository.findByUserIdForUpdate(offer.getSeller().getId())
+                .orElseThrow(() -> new IllegalArgumentException("seller wallet not found"));
+        sellerWallet.setBalance(sellerWallet.getBalance().add(offer.getPrice()));
+        walletRepository.save(sellerWallet);
+
+        if (batchId != null) {
+            List<Offer> siblings = offerRepository.findPendingSiblings(batchId);
+            for (Offer s : siblings) {
+                if (!s.getId().equals(offer.getId())) {
+                    s.setStatus(OfferStatus.CANCELED);
+                    s.setCanceledAt(now);
+                }
+            }
+            offerRepository.saveAll(siblings);
+        }
+
+        List<Offer> competitors = offerRepository.findPendingCompetitorsForNft(nft.getId(), offer.getId());
+        for (Offer c : competitors) {
+            c.setStatus(OfferStatus.REJECTED);
+            c.setRejectedAt(now);
+            offerRepository.save(c);
+
+            if (c.getBatchId() == null) {
+                SoboruWallets bw = walletRepository.findByUserIdForUpdate(c.getBuyer().getId())
+                        .orElseThrow(() -> new IllegalArgumentException("buyer wallet not found"));
+                bw.setBalance(bw.getBalance().add(c.getPrice()));
+                walletRepository.save(bw);
+            }
         }
 
         Transaction tx = Transaction.builder()
@@ -306,7 +382,7 @@ public class OfferService {
 
         return new OfferDtos.OfferResponse(
                 offer.getId(),
-                "OFFER",
+                offer.getCard() != null ? "CARD" : "NFT",
                 offer.getPrice(),
                 offer.getStatus(),
                 offer.getCreatedAt(),
@@ -321,6 +397,7 @@ public class OfferService {
         );
     }
 
+    @Transactional
     public OfferDtos.OfferResponse rejectOffer(Integer offerId, Integer userId) throws AccessDeniedException {
         Offer offer = offerRepository.findById(offerId)
                 .orElseThrow(() -> new IllegalArgumentException("Offer not found"));
@@ -333,10 +410,18 @@ public class OfferService {
             throw new IllegalArgumentException("Offer is not pending");
         }
         Timestamp now = Timestamp.valueOf(LocalDateTime.now());
-        offer.setStatus(OfferStatus.DECLINED);
+        offer.setStatus(OfferStatus.REJECTED);
         offer.setRejectedAt(now);
-
         Offer saved = offerRepository.save(offer);
+
+        if (offer.getBatchId() == null) {
+            SoboruWallets bw = walletRepository.findByUserIdForUpdate(offer.getBuyer().getId())
+                    .orElseThrow(() -> new IllegalArgumentException("buyer wallet not found"));
+            bw.setBalance(bw.getBalance().add(offer.getPrice()));
+            walletRepository.save(bw);
+        } else {
+            refundIfBatchAllClosedAndNoAcceptance(offer);
+        }
 
         return new OfferDtos.OfferResponse(
                 saved.getId(),
@@ -355,6 +440,7 @@ public class OfferService {
         );
     }
 
+    @Transactional
     public OfferDtos.OfferResponse cancelOffer(Integer offerId, Integer userId) throws AccessDeniedException {
         Offer offer = offerRepository.findById(offerId)
                 .orElseThrow(() -> new IllegalArgumentException("Offer not found"));
@@ -374,6 +460,15 @@ public class OfferService {
 
         Offer saved = offerRepository.save(offer);
 
+        if (offer.getBatchId() == null) {
+            SoboruWallets bw = walletRepository.findByUserIdForUpdate(offer.getBuyer().getId())
+                    .orElseThrow(() -> new IllegalArgumentException("buyer wallet not found"));
+            bw.setBalance(bw.getBalance().add(offer.getPrice()));
+            walletRepository.save(bw);
+        } else {
+            refundIfBatchAllClosedAndNoAcceptance(offer);
+        }
+
         return new OfferDtos.OfferResponse(
                 saved.getId(),
                 saved.getCard() != null ? "CARD" : "NFT",
@@ -389,5 +484,38 @@ public class OfferService {
                 saved.getNft().getId().longValue(),
                 saved.getCard() != null ? saved.getCard().getId().longValue() : null
         );
+    }
+
+    private static void ensureEnoughBalance(SoboruWallets wallet, BigDecimal required) {
+        if (required == null || required.signum() <= 0) {
+            throw new IllegalArgumentException("price must be > 0");
+        }
+        if (wallet.getBalance() == null) {
+            throw new IllegalArgumentException("wallet has no balance");
+        }
+        if (wallet.getBalance().compareTo(required) < 0) {
+            throw new IllegalArgumentException("insufficient balance");
+        }
+    }
+
+    private static void deduct(SoboruWallets wallet, BigDecimal amount) {
+        wallet.setBalance(wallet.getBalance().subtract(amount));
+    }
+    private void refundIfBatchAllClosedAndNoAcceptance(Offer changed) {
+        String batchId = changed.getBatchId();
+        if (batchId == null) return;
+
+        List<Offer> all = offerRepository.findByBatchId(batchId);
+        boolean anyAccepted = all.stream().anyMatch(o -> o.getStatus() == OfferStatus.ACCEPTED);
+        if (anyAccepted) return;
+
+        boolean anyPending = all.stream().anyMatch(o -> o.getStatus() == OfferStatus.PENDING);
+        if (anyPending) return;
+
+        Integer buyerId = changed.getBuyer().getId();
+        SoboruWallets wallet = walletRepository.findByUserIdForUpdate(buyerId)
+                .orElseThrow(() -> new IllegalArgumentException("buyer wallet not found"));
+        wallet.setBalance(wallet.getBalance().add(changed.getPrice()));
+        walletRepository.save(wallet);
     }
 }

@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 
 import jakarta.persistence.LockModeType;
-import java.time.LocalDateTime;
+import java.sql.Timestamp;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,7 +25,7 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
            order by l.createdAt desc
            """)
     List<Listing> findActiveAll(@Param("status") ListingStatus status,
-                                @Param("now") LocalDateTime now);
+                                @Param("now") Timestamp now);
 
     // 특정 NFT의 활성 리스팅 존재 여부
     @Query("""
@@ -36,11 +36,13 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
            """)
     List<Listing> findActiveByNftId(@Param("nftId") Long nftId,
                                     @Param("status") ListingStatus status,
-                                    @Param("now") LocalDateTime now);
+                                    @Param("now") Timestamp now);
 
     // (선택) 카드별 조회: Nft.card.id로 필터 (엔티티에 card 연관이 있을 때)
     @Query("""
            select l from Listing l
+           join fetch l.seller s
+           join fetch l.nft n
            where l.nft.cardId = :cardId
              and l.status = :status
              and l.expiresAt > :now
@@ -48,5 +50,5 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
            """)
     List<Listing> findActiveByCardId(@Param("cardId") Long cardId,
                                      @Param("status") ListingStatus status,
-                                     @Param("now") LocalDateTime now);
+                                     @Param("now") Timestamp now);
 }

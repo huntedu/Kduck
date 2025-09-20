@@ -23,11 +23,11 @@ public final class UserDtos {
 
     ) {
         public record UserNft(
-            Integer nftId,
+            Long nftId,
             String title,
             String artistName,
             String provider,
-            String tokenId,
+            Integer seiralNum,
             String nftImageUrl
         ){}
 
@@ -69,4 +69,18 @@ public final class UserDtos {
             String provider,
             String walletAddress
     ) {}
+
+    public record UserRecentTransactionsSimpleResponse(
+            List<Item> items
+    ) {
+        public record Item(
+                Long transactionId,
+                String cardCoverImageUrl,
+                String cardName,
+                String nftSerialNumber,
+                String tradeRole,
+                Long price,
+                Timestamp settledAt
+        ) {}
+    }
 }

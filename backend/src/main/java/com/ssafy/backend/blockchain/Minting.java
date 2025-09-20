@@ -3,17 +3,21 @@ package com.ssafy.backend.blockchain;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import org.springframework.web.bind.annotation.*;
 import org.web3j.abi.FunctionEncoder;
+import org.web3j.abi.FunctionReturnDecoder;
+import org.web3j.abi.TypeReference;
 import org.web3j.abi.datatypes.Address;
+import org.web3j.abi.datatypes.Bool;
 import org.web3j.abi.datatypes.Utf8String;
 import org.web3j.abi.datatypes.generated.Bytes32;
+import org.web3j.abi.datatypes.generated.Uint256;
 import org.web3j.crypto.Credentials;
 import org.web3j.crypto.Hash;
 import org.web3j.crypto.RawTransaction;
 import org.web3j.crypto.TransactionEncoder;
 import org.web3j.protocol.Web3j;
 import org.web3j.protocol.core.DefaultBlockParameterName;
+import org.web3j.protocol.core.methods.request.Transaction;
 import org.web3j.protocol.core.methods.response.*;
 import org.web3j.protocol.http.HttpService;
 import org.web3j.tx.response.PollingTransactionReceiptProcessor;
@@ -21,11 +25,8 @@ import org.web3j.utils.Numeric;
 
 import java.math.BigInteger;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
-@RestController
-@RequestMapping("/mint")
 @Component
 public class Minting {
 
@@ -34,6 +35,7 @@ public class Minting {
     @Value("${web3.pk}")              private String pk;
     @Value("${web3.momentAddress}")       private String contractAddr;
     @Value("${web3.chainId}")       private long chainId;                // Polygon Amoy
+    @Value("${web3.operator}")      private String operator;  //관리자 지갑 주소
 
     // ==== EIP-1559 기본값 ====
     @Value("${GAS_LIMIT:500000}")     private BigInteger gasLimit;
@@ -55,24 +57,13 @@ public class Minting {
         receipt = new PollingTransactionReceiptProcessor(web3j, 1500, 40);
     }
 
-    @GetMapping("/mode")
-    public Map<String, Object> mode() throws Exception {
-        EthChainId id = web3j.ethChainId().send();
-        return Map.of("mode", "WEB3",
-                      "chainId", id.getChainId(),
-                      "contract", contractAddr,
-                      "from", creds.getAddress());
-    }
-
     /** 단일 민팅 */
-    @PostMapping
-    public Map<String, Object> mintOne(@RequestParam(name="to") String to,
-                                       @RequestParam(name="uri") String uri,
-                                       @RequestParam(name="metahash") String metahash) throws Exception {
-        String data = FunctionEncoder.encode(new org.web3j.abi.datatypes.Function(
-                "mint",
-                List.of(new Address(to), new Utf8String(uri), new Bytes32(Numeric.hexStringToByteArray(metahash))),
-                List.of()
+    public Map<String, Object> mintOne(String to, String uri, String metahash) {
+        try {
+            String data = FunctionEncoder.encode(new org.web3j.abi.datatypes.Function(
+                    "mint",
+                    List.of(new Address(to), new Utf8String(uri), new Bytes32(Numeric.hexStringToByteArray(metahash))),
+                    List.of()
         ));
 
         EthSendTransaction sent = sendWithRetry(contractAddr, data, BigInteger.ZERO);
@@ -83,7 +74,10 @@ public class Minting {
         TransactionReceipt r = receipt.waitForTransactionReceipt(txHash);
         String tokenId = extractTokenIdFromReceipt(r).orElse("unknown");
         return Map.of("ok", true, "txHash", txHash, "tokenId", tokenId, "to", to, "tokenUri", uri, "tokenHash", metahash);
-    }
+        } catch (Exception e) {
+                return Map.of("ok", false, "error", "MINT_INTERNAL_ERROR: " + e.getMessage());
+        }
+    }    
 
     /* 배치 민팅 
     @PostMapping("/batch")
@@ -97,24 +91,76 @@ public class Minting {
     } */
 
     /** 전송 (safeTransferFrom) */
-    @PostMapping("/transfer")
-    public Map<String, Object> transfer(@RequestParam String from,
-                                        @RequestParam String to,
-                                        @RequestParam BigInteger tokenId) throws Exception {
+    public String transfer(String from, String to, BigInteger tokenId, String ownerPkOrNull) throws Exception {
+        if (ownerPkOrNull != null && !ownerPkOrNull.isBlank()) {
+            approveAllIfNeeded(ownerPkOrNull, from); // 필요 시 승인 + 대기
+        }
         String data = FunctionEncoder.encode(new org.web3j.abi.datatypes.Function(
                 "safeTransferFrom",
-                List.of(new Address(from), new Address(to),
-                        new org.web3j.abi.datatypes.generated.Uint256(tokenId)),
+                List.of(new Address(from), new Address(to), new Uint256(tokenId)),
                 List.of()
         ));
-
         EthSendTransaction sent = sendWithRetry(contractAddr, data, BigInteger.ZERO);
-        if (sent.hasError()) {
-            return Map.of("ok", false, "error", sent.getError().getMessage());
-        }
+        if (sent.hasError()) throw new RuntimeException("transfer error: " + sent.getError().getMessage());
         String txHash = sent.getTransactionHash();
         receipt.waitForTransactionReceipt(txHash);
-        return Map.of("ok", true, "txHash", txHash, "from", from, "to", to, "tokenId", tokenId.toString());
+        return txHash;
+    }
+
+    public boolean isApprovedForAllInternal(String ownerAddr) throws Exception {
+        return isApprovedForAll(ownerAddr, operator);
+    }
+
+    public String approveAllIfNeeded(String ownerPk, String ownerAddr) throws Exception {
+        if (isApprovedForAllInternal(ownerAddr)) return null;
+        EthSendTransaction tx = setApprovalForAll(ownerPk, operator, true);
+        if (tx.hasError()) throw new RuntimeException("approveAll error: " + tx.getError().getMessage());
+        String txHash = tx.getTransactionHash();
+        receipt.waitForTransactionReceipt(txHash);
+        return txHash;
+    }
+
+    /** view: isApprovedForAll(owner, operator) -> bool */
+    private boolean isApprovedForAll(String owner, String operatorAddr) throws Exception {
+        var fn = new org.web3j.abi.datatypes.Function(
+                "isApprovedForAll",
+                List.of(new Address(owner), new Address(operatorAddr)),
+                List.of(new TypeReference<Bool>() {})
+        );
+        String data = FunctionEncoder.encode(fn);
+        EthCall call = web3j.ethCall(
+                Transaction.createEthCallTransaction(owner, contractAddr, data),
+                DefaultBlockParameterName.LATEST
+        ).send();
+
+        var outs = FunctionReturnDecoder.decode(call.getValue(), fn.getOutputParameters());
+        return !outs.isEmpty() && ((Bool) outs.get(0)).getValue();
+    }
+
+    /** tx: setApprovalForAll(operator, approved) — 반드시 ‘소유자’ 키로 서명 */
+    private EthSendTransaction setApprovalForAll(String ownerPk, String operatorAddr, boolean approved) throws Exception {
+        Credentials ownerCred = Credentials.create(ownerPk);
+
+        var fn = new org.web3j.abi.datatypes.Function(
+                "setApprovalForAll",
+                List.of(new Address(operatorAddr), new Bool(approved)),
+                List.of()
+        );
+        String data = FunctionEncoder.encode(fn);
+
+        BigInteger nonce = web3j.ethGetTransactionCount(ownerCred.getAddress(), DefaultBlockParameterName.PENDING)
+                .send().getTransactionCount();
+
+        BigInteger baseFee  = latestBaseFee();
+        BigInteger priority = pickPriorityFee();
+        BigInteger maxFee   = (baseFee == null) ? gwei(maxFeeGweiDefault)
+                : baseFee.multiply(BigInteger.valueOf(2)).add(priority);
+
+        RawTransaction raw = RawTransaction.createTransaction(
+                chainId, nonce, gasLimit, contractAddr, BigInteger.ZERO, data, priority, maxFee
+        );
+        byte[] signed = TransactionEncoder.signMessage(raw, chainId, ownerCred);
+        return web3j.ethSendRawTransaction(Numeric.toHexString(signed)).send();
     }
 
     // ===================== 가스/트랜잭션 유틸 =====================
