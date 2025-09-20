@@ -3,16 +3,10 @@ package com.ssafy.backend.service;
 import com.ssafy.backend.IPFS.IPFSService;
 import com.ssafy.backend.blockchain.WalletGenerator;
 import com.ssafy.backend.blockchain.WalletInfo;
-import com.ssafy.backend.domain.Card;
-import com.ssafy.backend.domain.NFT;
-import com.ssafy.backend.domain.SoboruWallets;
-import com.ssafy.backend.domain.User;
+import com.ssafy.backend.domain.*;
 import com.ssafy.backend.dto.UserDtos;
 import com.ssafy.backend.enums.Role;
-import com.ssafy.backend.repository.CardRepository;
-import com.ssafy.backend.repository.NftRepository;
-import com.ssafy.backend.repository.UserRepository;
-import com.ssafy.backend.repository.SoboruWalletRepository;
+import com.ssafy.backend.repository.*;
 import com.ssafy.backend.s3.S3StorageService;
 import com.ssafy.backend.s3.S3UrlService;
 import com.ssafy.backend.kms.KmsService;
@@ -20,6 +14,7 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.slf4j.Logger;
@@ -44,9 +39,11 @@ public class UserService {
     private final S3StorageService s3StorageService;
     private final S3UrlService s3UrlService;
     private final SoboruWalletRepository SoboruWalletRepository;
+    private final TransactionRepository transactionRepository;
     private final KmsService kmsService;
     private final IPFSService ipfsService;
 
+    private static final int RECENT_LIMIT = 20;
 
     @Transactional
     public UserDtos.UserResponse create(UserDtos.CreateUserRequest request) {
@@ -264,5 +261,36 @@ public class UserService {
         );
         return toResponse(updated);
 
+    }
+
+    public UserDtos.UserRecentTransactionsSimpleResponse getUserRecent(Integer userId) {
+        List<Transaction> top =
+                transactionRepository.findRecentCompletedTopNByUser(userId, PageRequest.of(0, RECENT_LIMIT));
+
+        List<UserDtos.UserRecentTransactionsSimpleResponse.Item> items = new ArrayList<>();
+
+        for (Transaction t : top) {
+            NFT nft = t.getNft();
+            Card card = cardRepository.findById(nft.getCardId());
+
+            String imgUrl = ipfsService.toIpfsUrl(card.getImgCid(), card.getImgFilename());
+            String tradeRole = t.getBuyer().getId().equals(userId) ? "BUY" : "SELL";
+            String serial = nft.getSerialNum() == null ? null : nft.getSerialNum().toString();
+            Long price = (t.getPrice() == null) ? null : t.getPrice().longValue();
+
+            UserDtos.UserRecentTransactionsSimpleResponse.Item item =
+                    new UserDtos.UserRecentTransactionsSimpleResponse.Item(
+                            t.getId(),
+                            imgUrl,
+                            card.getTitle(),
+                            serial,
+                            tradeRole,
+                            price,
+                            t.getCreatedAt()
+                    );
+            items.add(item);
+        }
+
+        return new UserDtos.UserRecentTransactionsSimpleResponse(items);
     }
 }
