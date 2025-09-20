@@ -45,12 +45,7 @@ public class OfferController {
         return ResponseEntity.ok().body(list);
     }
 
-//    @GetMapping("/receive/{userId}")
-//    private ResponseEntity<?> getReceivedOffers(@PathVariable("userId") Integer userId){
-//        List<OfferDtos.OfferReceivedResponse> list = offerService.getReceivedOffers(userId);
-//
-//        return ResponseEntity.ok().body(list);
-//    }
+
 
     @GetMapping("/sent")
     private ResponseEntity<?> getSentOffers(@AuthenticationPrincipal UserPrincipal principal){
@@ -67,12 +62,7 @@ public class OfferController {
 
     }
 
-//    @GetMapping("/sent/{userId}")
-//    private ResponseEntity<?> getReceivedOffers(@PathVariable("userId") Integer userId){
-//        List<OfferDtos.OfferTradeResponse> list = offerService.getSentOffers(userId);
-//
-//        return ResponseEntity.ok().body(list);
-//    }
+
 
     @PostMapping("/accept/{offerId}")
     private ResponseEntity<?> acceptOffer(@PathVariable Integer offerId, @AuthenticationPrincipal UserPrincipal principal) throws Exception {
@@ -91,7 +81,66 @@ public class OfferController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("message", e.getMessage()));
         }
     }
+    @PostMapping(
+            "/{offerId}/reject")
+    public ResponseEntity<?> rejectOffer(
+            @PathVariable Integer offerId,
+            @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "Unauthenticated"));
+        }
 
+        Integer userId = Integer.valueOf(principal.getUserId());
+
+        try {
+            OfferDtos.OfferResponse resp = offerService.rejectOffer(offerId, userId);
+            return ResponseEntity.ok(resp);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("message", e.getMessage()));
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("message", e.getMessage()));
+        }
+    }
+
+    @DeleteMapping("/{offerId}/cancel")
+    public ResponseEntity<?> cancelOffer(
+            @PathVariable Integer offerId,
+            @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "Unauthenticated"));
+        }
+
+        Integer userId = Integer.valueOf(principal.getUserId());
+
+        try {
+            OfferDtos.OfferResponse resp = offerService.cancelOffer(offerId, userId);
+            return ResponseEntity.ok(resp);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("message", e.getMessage()));
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("message", e.getMessage()));
+        }
+    }
+//    @GetMapping("/receive/{userId}")
+//    private ResponseEntity<?> getReceivedOffers(@PathVariable("userId") Integer userId){
+//        List<OfferDtos.OfferReceivedResponse> list = offerService.getReceivedOffers(userId);
+//
+//        return ResponseEntity.ok().body(list);
+//    }
+//    @GetMapping("/sent/{userId}")
+//    private ResponseEntity<?> getReceivedOffers(@PathVariable("userId") Integer userId){
+//        List<OfferDtos.OfferTradeResponse> list = offerService.getSentOffers(userId);
+//
+//        return ResponseEntity.ok().body(list);
+//    }
 //    @PostMapping("/accept/{offerId}")
 //    private ResponseEntity<?> acceptOffer(@PathVariable Integer offerId, @RequestParam(name = "userId") Integer userId) throws Exception {
 //
@@ -105,25 +154,25 @@ public class OfferController {
 //        }
 //    }
 //
-    @PostMapping("/reject/{offerId}")
-    private ResponseEntity<?> rejectOffer(@PathVariable Integer offerId, @RequestParam Integer userId  ) throws Exception{
-        try {
-            OfferDtos.OfferResponse resp = offerService.rejectOffer(offerId, userId);
-            return ResponseEntity.ok(resp);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", e.getMessage()));
-        }
-    }
+//    @PostMapping("/reject/{offerId}")
+//    private ResponseEntity<?> rejectOffer(@PathVariable Integer offerId, @RequestParam Integer userId  ) throws Exception{
+//        try {
+//            OfferDtos.OfferResponse resp = offerService.rejectOffer(offerId, userId);
+//            return ResponseEntity.ok(resp);
+//        } catch (IllegalArgumentException e) {
+//            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", e.getMessage()));
+//        }
+//    }
 //
-    @DeleteMapping("/cancel/{offerId}")
-    private ResponseEntity<?> cancelOffer(@PathVariable Integer offerId, @RequestParam Integer userId ){
-        try {
-            OfferDtos.OfferResponse resp = offerService.cancelOffer(offerId, userId);
-            return ResponseEntity.ok(resp);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", e.getMessage()));
-        } catch (AccessDeniedException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("message", e.getMessage()));
-        }
-    }
+//    @DeleteMapping("/cancel/{offerId}")
+//    private ResponseEntity<?> cancelOffer(@PathVariable Integer offerId, @RequestParam Integer userId ){
+//        try {
+//            OfferDtos.OfferResponse resp = offerService.cancelOffer(offerId, userId);
+//            return ResponseEntity.ok(resp);
+//        } catch (IllegalArgumentException e) {
+//            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", e.getMessage()));
+//        } catch (AccessDeniedException e) {
+//            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("message", e.getMessage()));
+//        }
+//    }
 }
