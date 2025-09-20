@@ -1,6 +1,6 @@
 package com.ssafy.backend.dto;
 
-import java.time.LocalDateTime;
+import java.sql.Timestamp;
 
 public class ListingDtos {
 
@@ -8,7 +8,7 @@ public class ListingDtos {
             Long sellerId,
             Long nftId,
             Long price,
-            LocalDateTime expiresAt  // durationHours 없으면 이 값 사용
+            Timestamp expiresAt  // durationHours 없으면 이 값 사용
     ) {}
 
     public record CancelRequest(
@@ -25,7 +25,7 @@ public class ListingDtos {
             String status,
             Long sellerId,
             Long nftId,
-            LocalDateTime createdAt,
-            LocalDateTime expiresAt
+            Timestamp createdAt,
+            Timestamp expiresAt
     ) {}
 }

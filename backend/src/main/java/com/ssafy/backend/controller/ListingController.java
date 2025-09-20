@@ -4,9 +4,14 @@ import com.ssafy.backend.domain.Listing;
 import com.ssafy.backend.dto.ListingDtos;
 import com.ssafy.backend.service.ListingService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/listings")
@@ -19,44 +24,64 @@ public class ListingController {
 
     // 전체 활성 리스팅
     @GetMapping
-    public List<ListingDtos.ListingView> listAll() {
-        return svc.listAllActive().stream().map(this::toView).toList();
+    public ResponseEntity<List<ListingDtos.ListingView>> listAll() {
+        return ResponseEntity.ok(svc.listAllActive().stream().map(this::toView).toList());
     }
 
-    // 카드별 활성 리스팅 (카드 기준이 필요없으면 이 엔드포인트는 생략해도 됨)
+    // 카드별 활성 리스팅
     @GetMapping("/cards/{cardId}")
-    public List<ListingDtos.ListingView> listByCard(@PathVariable Long cardId) {
-        return svc.listActiveByCard(cardId).stream().map(this::toView).toList();
+    public ResponseEntity<List<ListingDtos.ListingView>> listByCard(@PathVariable Long cardId) {
+        return ResponseEntity.ok(svc.listActiveByCard(cardId).stream().map(this::toView).toList());
     }
 
     // NFT별 활성 리스팅
     @GetMapping("/nfts/{nftId}")
-    public List<ListingDtos.ListingView> listByNft(@PathVariable Long nftId) {
-        return svc.listActiveByNft(nftId).stream().map(this::toView).toList();
+    public ResponseEntity<List<ListingDtos.ListingView>> listByNft(@PathVariable Long nftId) {
+        return ResponseEntity.ok(svc.listActiveByNft(nftId).stream().map(this::toView).toList());
     }
 
     /* ===== 등록 ===== */
 
     @PostMapping
-    public ListingDtos.ListingView create(@RequestBody ListingDtos.CreateRequest req) {
-        Listing saved = svc.create(req);
-        return toView(saved);
+    public ResponseEntity<?> create(@RequestBody ListingDtos.CreateRequest req) {
+        try {
+            Listing saved = svc.create(req);
+            return ResponseEntity.ok(toView(saved));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", e.getMessage()));
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("message", e.getMessage()));
+        }
     }
 
     /* ===== 취소 ===== */
 
     @DeleteMapping("/{listingId}")
-    public void cancel(@PathVariable Long listingId,
-                       @RequestBody ListingDtos.CancelRequest req) {
-        svc.cancel(listingId, req);
+    public ResponseEntity<?> cancel(@PathVariable("listingId") Long listingId,
+                                    @RequestBody ListingDtos.CancelRequest req) {
+        try {
+            svc.cancel(listingId, req);
+            return ResponseEntity.ok(Map.of("message", "Listing canceled"));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", e.getMessage()));
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("message", e.getMessage()));
+        }
     }
 
     /* ===== 구매 ===== */
 
     @PostMapping("/{listingId}/buy")
-    public void buy(@PathVariable Long listingId,
-                    @RequestBody ListingDtos.PurchaseRequest req) {
-        svc.buy(listingId, req);
+    public ResponseEntity<?> buy(@PathVariable Long listingId,
+                                 @RequestBody ListingDtos.PurchaseRequest req) {
+        try {
+            svc.buy(listingId, req);
+            return ResponseEntity.ok(Map.of("message", "Purchase success"));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", e.getMessage()));
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("message", e.getMessage()));
+        }
     }
 
     /* ===== mapper ===== */
@@ -64,7 +89,7 @@ public class ListingController {
     private ListingDtos.ListingView toView(Listing l) {
         return new ListingDtos.ListingView(
                 l.getId(),
-                l.getPrice(),
+                l.getPrice().longValue(), // BigDecimal → long 변환
                 l.getStatus().name(),
                 l.getSeller().getId().longValue(),
                 l.getNft().getId(),
