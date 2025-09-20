@@ -18,7 +18,6 @@ import org.web3j.protocol.core.methods.request.Transaction;
 import org.web3j.protocol.http.HttpService;
 import org.web3j.protocol.core.methods.response.EthCall;
 
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,21 +29,24 @@ public class NftService {
     private final UserRepository userRepository;
 
     @Value("${web3.rpc}") private String rpcUrl;
+    @Value("${web3.momentAddress}") private String contractAddress;
 
-    public List<Integer> verifyUserNfts(Integer userId) throws Exception {
-        // 1. DB에서 tokenId 리스트 가져오기
+    public List<Long> verifyUserNfts(Integer userId) throws Exception {
+
         List<NftDtos.Verification> nftList = nftRepository.findIdInformByOwnerId(userId);
         if (nftList.isEmpty()) return List.of();
 
-        // 2. 유저 지갑 주소 가져오기
         String walletAddress = userRepository.findWalletAddressById(userId);
         if (walletAddress == null) return List.of();
 
+        // 디버깅용
+        System.out.println(walletAddress);
+
         Web3j web3j = Web3j.build(new HttpService(rpcUrl));
-        List<Integer> verifiedIds = new ArrayList<>();
+        List<Long> verifiedIds = new ArrayList<>();
 
         for (NftDtos.Verification nft : nftList) {
-            BigInteger tokenId = BigInteger.valueOf(nft.tokenId());
+            Long tokenId = Long.parseLong(nft.tokenId());
 
             // ownerOf 함수 호출
             Function function = new Function(
@@ -55,11 +57,12 @@ public class NftService {
 
             String encodedFunction = FunctionEncoder.encode(function);
             EthCall response = web3j.ethCall(
-                    Transaction.createEthCallTransaction(null, "<컨트랙트주소>", encodedFunction),
+                    Transaction.createEthCallTransaction(null, contractAddress, encodedFunction),
                     DefaultBlockParameterName.LATEST
             ).send();
 
             String result = response.getValue();
+
             if (result != null && !result.equals("0x")) {
                 String ownerAddress = "0x" + result.substring(result.length() - 40);
 

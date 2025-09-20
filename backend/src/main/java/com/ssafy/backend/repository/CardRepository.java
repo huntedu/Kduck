@@ -53,7 +53,7 @@ public interface CardRepository extends JpaRepository<Card,Integer> {
             count(n.id)   as revealCount
         from Card c
         join c.pack p
-        left join NFT n on n.cardId = c.id
+        left join Nft n on n.cardId = c.id
         where p.startsAt < CURRENT_TIMESTAMP
         group by c, p.title
         order by c.createdAt desc
@@ -69,7 +69,7 @@ public interface CardRepository extends JpaRepository<Card,Integer> {
             count(n.id)   as revealCount
         from Card c
         join c.pack p
-        left join NFT n on n.cardId = c.id
+        left join Nft n on n.cardId = c.id
         where c.id = :cardId
         group by c, p.title
         order by c.createdAt desc

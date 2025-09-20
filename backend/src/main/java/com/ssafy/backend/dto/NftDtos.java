@@ -1,17 +1,15 @@
 package com.ssafy.backend.dto;
 
-public class NftDtos {
-    private NftDtos() {}
+public final class NftDtos {
 
-    // 검증용 DTO
     public record Verification(
-            Integer id,
-            Integer tokenId
+            Long id,
+            String tokenId
     ) {}
 
-    public static record MyPage(
-        Integer id,
-        Integer tokenId,
+    public record MyPage(
+        Long id,
+        String tokenId,
         Integer serialNum,
         String title,
         String imgFilename,
@@ -19,5 +17,5 @@ public class NftDtos {
         Integer quantity,
         String idolName,
         String authorName
-) {}
+    ) {}
 }

@@ -29,7 +29,7 @@ public class UserController {
 
     @GetMapping("/{userId}")
     @Operation(summary = "유저 상세 정보")
-    public ResponseEntity<?> getUserDetail(@PathVariable Integer userId) {
+    public ResponseEntity<?> getUserDetail(@PathVariable Integer userId) throws Exception {
         // NftSerivce
         return ResponseEntity.ok(userService.getUserDetail(userId));
     }
