@@ -9,14 +9,16 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import type { UserSummary } from '@/api/user/types'
 import { useAuthStore } from '@/store/auth';
 import Link from 'next/link'
 
-type Props = { user: UserSummary }
-
-export function UserMenu({ user }: Props) {
+export function UserMenu() {
+    // ✅ store에서 바로 user 가져오기
+  const user = useAuthStore((s) => s.user)
   const logout = useAuthStore((s) => s.logout)
+
+  if (!user) return null // 안전하게 가드
+  
   const initials = user.name?.slice(0, 2) || 'U'
   const balance = (user.wallet?.balance ?? 0).toLocaleString('ko-KR')
 

@@ -13,6 +13,6 @@ public class PackRevealResultDtos {
     @Data
     public static class RevealedCard {
         private Long cardId;
-        private Long nftId;   
+        private Long nftId;
     }
 }
