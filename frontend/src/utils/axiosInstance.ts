@@ -1,5 +1,5 @@
-import axios from 'axios';
 import { useAuthStore } from '@/store/auth';
+import axios from 'axios';
 
 const BASE_URL = 'https://www.kduck.store/api';
 
@@ -21,9 +21,11 @@ axiosInstance.interceptors.response.use(
     const status = error?.response?.status;
     if (status === 401 || status === 419) {
       try {
-        // zustand 스토어에 직접 접근해 상태 초기화
-        useAuthStore.getState().clear();
-      } catch {}
+        // zustand store 직접 접근
+        useAuthStore.getState().reset();
+      } catch (e) {
+        console.warn('auth reset 실패', e);
+      }
     }
     return Promise.reject(error);
   }

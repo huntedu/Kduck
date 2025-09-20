@@ -2,7 +2,7 @@ package com.ssafy.backend.service;
 
 import com.ssafy.backend.blockchain.Minting;
 import com.ssafy.backend.domain.Card;
-import com.ssafy.backend.domain.Nft;
+import com.ssafy.backend.domain.NFT;
 import com.ssafy.backend.domain.Pack;
 import com.ssafy.backend.domain.PackOrder;
 import com.ssafy.backend.domain.PackRevealItem;
@@ -200,7 +200,7 @@ public class PackBuyRevealService {
             String txHash = String.valueOf(mintResult.get("txHash"));
 
             // NFT 저장
-            Nft nft = Nft.builder()
+            NFT nft = NFT.builder()
                     .tokenId(onchainTokenId)
                     .serialNum(serial)
                     .txHash(txHash)
