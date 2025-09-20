@@ -26,7 +26,7 @@ export default function PackPurchaseDialog() {
         <DialogHeader className="text-center space-y-1 sm:text-center">
           <DialogTitle className="text-2xl">구매 모달</DialogTitle>
           <DialogDescription className="text-muted-foreground">
-            컬렉션(팩)을 구매해 랜덤으로 카드 획득하기
+            카드팩을 구매해 랜덤으로 카드 획득하기
           </DialogDescription>
         </DialogHeader>
 
@@ -37,7 +37,7 @@ export default function PackPurchaseDialog() {
               <div
                 role="button"
                 onClick={() => location.assign(`/pack/detail/${pack.packId}`)}
-                className="flex items-center gap-3 rounded-xl border p-3 hover:bg-accent cursor-pointer"
+                className="flex items-center gap-3 kpi-glow p-3 hover:bg-accent cursor-pointer"
               >
                 <div className="relative h-16 w-16 overflow-hidden rounded-md bg-muted">
                   <Image src={pack.coverImageUrl ?? '/placeholder.png'} alt={pack.title} fill className="object-cover" />
@@ -77,7 +77,11 @@ export default function PackPurchaseDialog() {
           </div>
         </div>
 
-        <Button className="w-full" disabled={processing} onClick={askConfirm}>
+        <Button 
+          className="w-full btn-holo-fill kpi-glow cursor-pointer" 
+          disabled={processing} 
+          onClick={askConfirm}
+        >
           {processing ? <span className="inline-flex items-center gap-2"><Loader2 className="size-4 animate-spin" />구매 처리 중</span> : '구매'}
         </Button>
       </DialogContent>
