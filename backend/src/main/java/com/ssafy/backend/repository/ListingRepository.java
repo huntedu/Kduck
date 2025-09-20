@@ -41,6 +41,8 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
     // (선택) 카드별 조회: Nft.card.id로 필터 (엔티티에 card 연관이 있을 때)
     @Query("""
            select l from Listing l
+           join fetch l.seller s
+           join fetch l.nft n
            where l.nft.cardId = :cardId
              and l.status = :status
              and l.expiresAt > :now
