@@ -41,7 +41,7 @@ public class OfferService {
         User buyer = userRepository.findById(request.userId())
                 .orElseThrow(() -> new IllegalArgumentException("buyer not found"));
 
-        NFT nft = nftRepository.findById(Long.valueOf(request.nftId()))
+        Nft nft = nftRepository.findById(Long.valueOf(request.nftId()))
                 .orElseThrow(() -> new IllegalArgumentException("nft not found"));
 
         Integer seller_id = nft.getOwnerId();
@@ -108,9 +108,10 @@ public class OfferService {
                 throw new IllegalArgumentException("price must be > 0");
             }
 
-            List<NFT> nfts = nftRepository.findByCardId(request.cardId().longValue());
+            List<Nft> nfts = nftRepository.findByCardId(request.cardId().longValue());
             if (nfts.isEmpty()) return List.of();
 
+<<<<<<< HEAD
             SoboruWallets wallet = walletRepository.findByUserIdForUpdate(buyer.getId())
                     .orElseThrow(() -> new IllegalArgumentException("wallet not found"));
             ensureEnoughBalance(wallet, request.price());
@@ -119,8 +120,11 @@ public class OfferService {
             String batchId = java.util.UUID.randomUUID().toString();
 
             List<NFT> targetNfts = new ArrayList<>();
+=======
+            List<Nft> targetNfts = new ArrayList<>();
+>>>>>>> feature/170-my-nft-list
             List<Long> targetNftIds = new ArrayList<>();
-            for (NFT n : nfts) {
+            for (Nft n : nfts) {
                 Integer ownerId = n.getOwnerId();
                 if (ownerId == null || ownerId.equals(buyer.getId())) continue;
                 targetNfts.add(n);
@@ -138,7 +142,7 @@ public class OfferService {
 
             List<Offer> toSave = new ArrayList<>();
 
-            for (NFT nft : targetNfts) {
+            for (Nft nft : targetNfts) {
                 if (existingSet.contains(nft.getId())) continue;
 
                 Integer ownerId = nft.getOwnerId();

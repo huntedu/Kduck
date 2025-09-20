@@ -183,7 +183,7 @@ public class PackBuyRevealService {
                 String txHash = String.valueOf(mintResult.get("txHash"));
 
                 // ---------- (C) DB 반영 ----------
-                NFT nft = NFT.builder()
+                Nft nft = Nft.builder()
                         .tokenId(onchainTokenId)
                         .serialNum(serial)
                         .txHash(txHash)

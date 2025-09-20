@@ -42,6 +42,7 @@ public class UserService {
     private final TransactionRepository transactionRepository;
     private final KmsService kmsService;
     private final IPFSService ipfsService;
+    private final NftService nftService;
 
     private static final int RECENT_LIMIT = 20;
 
@@ -129,37 +130,52 @@ public class UserService {
     }
 
     @Transactional
-    public UserDtos.UserDetailResponse getUserDetail(Integer userId) {
+    public UserDtos.UserDetailResponse getUserDetail(Integer userId) throws Exception {
+
         User u = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
 
-        List<NFT> nfts = nftRepository.findByOwnerId(userId);
-
-        Set<Integer> cardIds = nfts.stream()
-                .map(NFT::getCardId)
-                .filter(Objects::nonNull)
-                .map(Long::intValue)
-                .collect(Collectors.toSet());
-
-        Map<Integer, Card> cardMap = cardRepository.findAllById(cardIds).stream()
-                .collect(Collectors.toMap(Card::getId, Function.identity()));
-
-        List<UserDtos.UserDetailResponse.UserNft> nftDtos = nfts.stream()
-                .map(n -> {
-                    Card c = null;
-                    if (n.getCardId() != null) {
-                        c = cardMap.get(n.getCardId().intValue());
-                    }
-                    return new UserDtos.UserDetailResponse.UserNft(
-                            n.getId() != null ? n.getId().intValue() : null,
-                            c != null ? c.getTitle() : null,
-                            c != null ? c.getAuthorName() : null,
-                            u.getProvider() != null ? u.getProvider().name() : null,
-                            n.getTokenId(),
-                            ipfsService.toIpfsUrl(c.getImgCid(),c.getImgFilename())
-                    );
-                })
+        List<Long> verifiedIds = nftService.verifyUserNfts(userId);
+        List<NftDtos.MyPage> nftOverviews = nftRepository.findNftOverviewByIds(verifiedIds);
+    
+        List<UserDtos.UserDetailResponse.UserNft> nftDtos = nftOverviews.stream()
+                .map(n -> new UserDtos.UserDetailResponse.UserNft(
+                        n.id(),
+                        n.title(),
+                        n.idolName(),
+                        n.authorName(),
+                        n.tokenId(),
+                        ipfsService.toIpfsUrl(n.imgCid(), n.imgFilename())
+                ))
                 .toList();
+
+        // List<Nft> nfts = nftRepository.findByOwnerId(userId);
+
+        // Set<Integer> cardIds = nfts.stream()
+        //         .map(Nft::getCardId)
+        //         .filter(Objects::nonNull)
+        //         .map(Long::intValue)
+        //         .collect(Collectors.toSet());
+
+        // Map<Integer, Card> cardMap = cardRepository.findAllById(cardIds).stream()
+        //         .collect(Collectors.toMap(Card::getId, Function.identity()));
+
+        // List<UserDtos.UserDetailResponse.UserNft> nftDtos = nfts.stream()
+        //         .map(n -> {
+        //             Card c = null;
+        //             if (n.getCardId() != null) {
+        //                 c = cardMap.get(n.getCardId().intValue());
+        //             }
+        //             return new UserDtos.UserDetailResponse.UserNft(
+        //                     n.getId() != null ? n.getId().intValue() : null,
+        //                     c != null ? c.getTitle() : null,
+        //                     c != null ? c.getAuthorName() : null,
+        //                     u.getProvider() != null ? u.getProvider().name() : null,
+        //                     n.getTokenId(),
+        //                     ipfsService.toIpfsUrl(c.getImgCid(),c.getImgFilename())
+        //             );
+        //         })
+        //         .toList();
 
         return new UserDtos.UserDetailResponse(
                 u.getId(),
