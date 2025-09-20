@@ -7,9 +7,8 @@ import { CardListingListSectionProps } from "@/types/card";
 import { CardListingFilterBar } from "@/components/organisms/CardListingFilterBar";
 import { CardListingTableSection } from "@/components/organisms/CardListingTableSection";
 
-export function CardListingListSection({ listings }: CardListingListSectionProps) {
+export function CardListingListSection({ listings, card }: CardListingListSectionProps) {
   return (
-    // 'p-8 flex flex-col gap-2 border border-gray-400 h-full'
     <Card className="w-full rounded-xl border border-gray-400 bg-white shadow p-6 mt-8 gap-0">
       <div className="flex items-center gap-2 font-bold text-lg mb-4">
         <CreditCard size={20} />
@@ -18,7 +17,7 @@ export function CardListingListSection({ listings }: CardListingListSectionProps
 
       <CardListingFilterBar />
 
-      <CardListingTableSection listings={listings} />
+      <CardListingTableSection listings={listings} card={card} />
     </Card>
   );
 }

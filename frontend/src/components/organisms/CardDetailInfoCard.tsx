@@ -1,19 +1,22 @@
 // src/components/organisms/CardDetailInfoCard.tsx
 import React, { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
-import { CardDetailInfoCardProps } from "@/types/card";
+// import { useCardPurchase } from "@/store/cardPurchase";
+import { Card as CardType } from "@/api/card/types";
 import { CardDetailInfoHeader, CardDetailInfoBody } from "@/components/molecules";
 
-export function CardDetailInfoCard(props: CardDetailInfoCardProps) {
+export function CardDetailInfoCard({ card }: { card: CardType }) {
+  // const { openWithListing } = useCardPurchase();
+  
   return (
     <Card className="p-8 flex flex-col gap-2 border border-gray-400 h-full">
       <CardDetailInfoHeader />
       <CardDetailInfoBody
-        title={props.title}          // 내부 컴포넌트엔 title prop 전달
-        description={props.description}
-        idolName={props.idolName}
-        authorName={props.authorName}
-        packName={props.packName}
+        title={card.title}
+        description={card.description}
+        idolName={card.idolName ?? ""}
+        authorName={card.authorName}
+        packName={card.packName ?? ""}
       />
       <div className="mt-6">
         <label className="block text-sm font-semibold mb-2">일련번호 소유자 보기</label>
@@ -23,7 +26,7 @@ export function CardDetailInfoCard(props: CardDetailInfoCardProps) {
       </div>
 
       <button
-        onClick={props.onOffer}
+        // onClick={() => openWith(card)}
         className="mt-6 w-full py-2 bg-gradient-to-r from-blue-400 to-purple-600 text-white rounded hover:opacity-90 transition"
       >
         오퍼 보내기
