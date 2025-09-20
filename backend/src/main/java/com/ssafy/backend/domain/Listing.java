@@ -50,7 +50,7 @@ public class Listing {
     // 판매 대상 NFT
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "nft_id", nullable = false)
-    private Nft nft;
+    private NFT nft;
 
     /* ===== 편의 메서드 ===== */
 
