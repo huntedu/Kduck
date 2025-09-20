@@ -18,7 +18,7 @@ export type RankingRowItem = {
 
 export default function RankingRow({ item }: { item: RankingRowItem }) {
   return (
-    <Card className="bg-white shadow-sm card-holo-outline">
+    <Card className="bg-white shadow-sm card-holo-outline kpi-glow">
       <div className={`grid items-center gap-3 pr-4 grid-rows-[64px] ${COLS}`}>
         {/* 1) 순위 */}
         <RankNumber value={item.rank} />
@@ -28,8 +28,8 @@ export default function RankingRow({ item }: { item: RankingRowItem }) {
           <div className="flex items-center gap-3 min-w-0">
             <Thumb src={item.thumb} />
             <div className="min-w-0">
-              <div className="truncate font-medium text-gray-900">{item.title}</div>
-              {item.subtitle && <div className="truncate text-gray-600 text-xs">{item.subtitle}</div>}
+              <div className="truncate font-medium text-gray-900 dark:text-gray-100">{item.title}</div>
+              {item.subtitle && <div className="truncate text-gray-600 dark:text-gray-500 text-xs">{item.subtitle}</div>}
             </div>
           </div>
         </div>

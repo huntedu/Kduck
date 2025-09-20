@@ -30,7 +30,11 @@ public final class PackOrderDtos {
         /** 리빌 결과 한 장 */
         public static record RevealedCard(
                 Long cardId,
-                Long nftId
+                Long nftId,
+                Integer serialNum,     // ✅ 추가: NFT 시리얼번호
+                String cardName,       // ✅ 추가: 카드 이름
+                String imageUrl,       // ✅ 추가: 이미지 ipfs://...
+                String videoUrl
         ) {}
     }
 }

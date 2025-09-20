@@ -5,30 +5,24 @@ import { PackDetailPriceBlock, PackDetailSaleEndsBlock, PackDetailRemainingQuant
 import { PackDetailPurchaseCardProps } from "@/types/pack";
 
 export function PackDetailPurchaseCard({
-  price,
+  pack,
   saleEnds,
-  endsAt,
-  currentQuantity,
-  quantity,
-  purchaseLimit,
-  onBuy,
-  status,
 }: PackDetailPurchaseCardProps) {
-  const isSaleEnded = status === "ENDED";
+  const isSaleEnded = pack.status === "ENDED";
 
   return (
     <Card className="p-8 flex flex-col gap-6 rounded-xl border border-gray-400 h-full">
       <div className="flex justify-between gap-10 pb-4 pr-6">
         <div>
-          <PackDetailPriceBlock price={price} />
+          <PackDetailPriceBlock price={pack.price} />
           <PackDetailSaleEndsBlock saleEnds={saleEnds} isSaleEnded={isSaleEnded} />
         </div>
         <div className="flex flex-col items-start gap-0 min-w-[180px]">
-          <PackDetailRemainingQuantityBlock currentQuantity={currentQuantity} quantity={quantity} />
-          <PackDetailPurchaseLimitBlock purchaseLimit={purchaseLimit} />
+          <PackDetailRemainingQuantityBlock currentQuantity={pack.currentQuantity} quantity={pack.quantity} />
+          <PackDetailPurchaseLimitBlock purchaseLimit={pack.purchaseLimit} />
         </div>
       </div>
-      <PackDetailBuyButton onBuy={onBuy} currentQuantity={currentQuantity} status={status} />
+      <PackDetailBuyButton currentQuantity={pack.currentQuantity} status={pack.status} pack={pack} />
     </Card>
   );
 }

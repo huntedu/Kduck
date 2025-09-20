@@ -12,6 +12,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.web3j.crypto.Hash;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -47,23 +49,9 @@ public class PackBuyRevealService {
         // 0) 멱등
         Optional<PackOrder> existing = orderRepo.findByIdempotencyKey(idemKey);
         if (existing.isPresent()) {
-            PackOrder o = existing.get();
-            var items = revealItemRepo.findAllByPackOrder_Id(o.getId());
-            LocalDateTime openedAt = items.stream()
-                    .map(PackRevealItem::getAssignedAt)
-                    .filter(Objects::nonNull)
-                    .min(LocalDateTime::compareTo)
-                    .orElse(o.getCreatedAt());
-            var revealed = items.stream()
-                    .map(it -> new BuyRevealResponse.RevealedCard(
-                            it.getNft().getCardId(),
-                            it.getNft().getId()
-                    ))
-                    .toList();
-            return new BuyRevealResponse(
-                    o.getId(), o.getPackId(), o.getBuyerId(),
-                    o.getQuantity(), o.getUnitPrice(), o.getTotalPrice(),
-                    o.getCreatedAt(), openedAt, revealed
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "IDEMPOTENCY_KEY_REUSED: 동일 멱등키 요청은 허용되지 않습니다."
             );
         }
 
@@ -213,7 +201,7 @@ public class PackBuyRevealService {
                         .build();
                 revealItemRepo.save(item);
 
-                revealed.add(new BuyRevealResponse.RevealedCard(nft.getCardId(), nft.getId()));
+                revealed.add(new BuyRevealResponse.RevealedCard(nft.getCardId(), nft.getId(),nft.getSerialNum(),picked.getTitle(),imageIpfs,animationIpfs));
             }
         } finally {
             ExecUtils.deleteTreeQuietly(metaRoot);

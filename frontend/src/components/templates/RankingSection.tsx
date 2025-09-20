@@ -44,10 +44,10 @@ export default function RankingSection() {
   }));
 
   return (
-    <section className="bg-gray-100 py-12 px-6">
+    <section className="rounded-xl bg-gray-100 dark:bg-neutral-900 py-8 px-6">
       <div className="max-w-6xl mx-auto">
         <div className="flex items-center justify-between mb-8">
-          <h2 className="text-3xl font-bold text-gray-900">
+          <h2 className="text-3xl font-bold text-gray-900 dark:text-gray-100">
             랭킹
           </h2>
         </div>
@@ -70,6 +70,7 @@ export default function RankingSection() {
                     btn btn-outline-glass h-10 px-6 text-sm text-gray-600
                     data-[state=active]:btn-holo-fill
                     data-[state=active]:text-white
+                    cursor-pointer
                   "
                 >
                   {t.label}

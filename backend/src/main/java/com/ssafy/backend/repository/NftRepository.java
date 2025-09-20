@@ -1,8 +1,11 @@
 package com.ssafy.backend.repository;
 
 import com.ssafy.backend.domain.Nft;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
+
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -40,6 +43,24 @@ public interface NftRepository extends JpaRepository<Nft, Long> {
         @Param("cardId") Long cardId,
         @Param("serialNum") Integer serialNum
     );
+
+    @Query("""
+        select distinct n.ownerId
+        from NFT n
+        where n.cardId = :cardId
+    """)
+    List<Integer> findDistinctOwnerIdsByCardId(@Param("cardId") Integer cardId);
+
+    @Query("""
+        select n
+        from NFT n
+        where n.cardId = :cardId
+    """)
+    List<Nft> findByCardId(@Param("cardId") Long cardId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select n from NFT n where n.id = :id")
+    Optional<Nft> findByIdForUpdate(@Param("id") Long id);
 
     @Query("""
       select new com.ssafy.backend.dto.NftDtos.Verification(

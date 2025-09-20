@@ -6,7 +6,7 @@ import { HeroHeader } from "@/components/organisms/HeroHeader"
 import { KPISection } from "@/components/organisms/KPISection"
 import { CtaGroup } from "@/components/molecules/CtaGroup"
 
-export default function HeroSectionAtomic() {
+export default function HeroSection() {
   return (
     <LandSection>
       <HeroHeader />
