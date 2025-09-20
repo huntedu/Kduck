@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 @Builder
 @Entity
 @Table(name = "nfts")
-public class Nft {
+public class NFT {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

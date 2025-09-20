@@ -21,13 +21,10 @@ import org.springframework.web.multipart.MultipartFile;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -287,7 +284,7 @@ public class UserService {
         List<UserDtos.UserRecentTransactionsSimpleResponse.Item> items = new ArrayList<>();
 
         for (Transaction t : top) {
-            Nft nft = t.getNft();
+            NFT nft = t.getNft();
             Card card = cardRepository.findById(nft.getCardId());
 
             String imgUrl = ipfsService.toIpfsUrl(card.getImgCid(), card.getImgFilename());

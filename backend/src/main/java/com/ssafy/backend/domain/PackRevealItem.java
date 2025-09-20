@@ -20,7 +20,7 @@ public class PackRevealItem {
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "nft_id", nullable = false)
-    private Nft nft;
+    private NFT nft;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "pack_order_id", nullable = false)

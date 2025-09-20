@@ -2,7 +2,7 @@ package com.ssafy.backend.service;
 
 import com.ssafy.backend.blockchain.Minting;
 import com.ssafy.backend.domain.Listing;
-import com.ssafy.backend.domain.Nft;
+import com.ssafy.backend.domain.NFT;
 import com.ssafy.backend.domain.SoboruWallets;
 import com.ssafy.backend.domain.Transaction;
 import com.ssafy.backend.domain.User;
@@ -23,7 +23,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.sql.Timestamp;
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -64,7 +63,7 @@ public class ListingService {
         User seller = userRepo.findById(Math.toIntExact(req.sellerId()))
                 .orElseThrow(() -> new EntityNotFoundException("SELLER_NOT_FOUND"));
 
-        Nft nft = nftRepo.findById(req.nftId())
+        NFT nft = nftRepo.findById(req.nftId())
                 .orElseThrow(() -> new EntityNotFoundException("NFT_NOT_FOUND"));
 
         // 소유자 확인
@@ -146,7 +145,7 @@ public class ListingService {
         }
 
         // 2) NFT 잠금
-        Nft nft = nftRepo.findByIdForUpdate(listing.getNft().getId())
+        NFT nft = nftRepo.findByIdForUpdate(listing.getNft().getId())
                 .orElseThrow(() -> new EntityNotFoundException("NFT_NOT_FOUND"));
 
         // 3) 소보루 지갑 잠금 + 잔액 확인
