@@ -6,6 +6,7 @@ import com.ssafy.backend.IPFS.IPFSService;
 import com.ssafy.backend.s3.S3UrlService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.data.redis.core.RedisCallback;
@@ -21,6 +22,7 @@ import java.util.Map;
 @Component
 @RequiredArgsConstructor
 @Slf4j
+@ConditionalOnProperty(name = "redis.enabled", havingValue = "true")
 public class LeaderboardSnapshotJob {
 
 

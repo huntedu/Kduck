@@ -1,6 +1,7 @@
 package com.ssafy.backend.leaderboard;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.*;
 
 import static com.ssafy.backend.leaderboard.LeaderboardDtos.*;
@@ -8,6 +9,7 @@ import static com.ssafy.backend.leaderboard.LeaderboardDtos.*;
 @RestController
 @RequestMapping("/leaderboards")
 @RequiredArgsConstructor
+@ConditionalOnProperty(name = "redis.enabled", havingValue = "true")
 public class LeaderboardController {
 
     private final LeaderboardQueryService service;
