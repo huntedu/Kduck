@@ -22,7 +22,7 @@ public class SoboruWallets {
     private Integer id;
 
     @Column(nullable = false, precision = 38, scale = 18)
-    private Long balance;
+    private BigDecimal balance;
 
     @Column(name = "user_id", nullable = false)
     private Integer userId;
