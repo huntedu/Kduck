@@ -41,7 +41,7 @@ public class OfferService {
         User buyer = userRepository.findById(request.userId())
                 .orElseThrow(() -> new IllegalArgumentException("buyer not found"));
 
-        Nft nft = nftRepository.findById(Long.valueOf(request.nftId()))
+        NFT nft = nftRepository.findById(Long.valueOf(request.nftId()))
                 .orElseThrow(() -> new IllegalArgumentException("nft not found"));
 
         Integer seller_id = nft.getOwnerId();
@@ -108,7 +108,7 @@ public class OfferService {
                 throw new IllegalArgumentException("price must be > 0");
             }
 
-            List<Nft> nfts = nftRepository.findByCardId(request.cardId().longValue());
+            List<NFT> nfts = nftRepository.findByCardId(request.cardId().longValue());
             if (nfts.isEmpty()) return List.of();
 
             SoboruWallets wallet = walletRepository.findByUserIdForUpdate(buyer.getId())
@@ -118,9 +118,9 @@ public class OfferService {
             walletRepository.save(wallet);
             String batchId = java.util.UUID.randomUUID().toString();
 
-            List<Nft> targetNfts = new ArrayList<>();
+            List<NFT> targetNfts = new ArrayList<>();
             List<Long> targetNftIds = new ArrayList<>();
-            for (Nft n : nfts) {
+            for (NFT n : nfts) {
                 Integer ownerId = n.getOwnerId();
                 if (ownerId == null || ownerId.equals(buyer.getId())) continue;
                 targetNfts.add(n);
@@ -138,7 +138,7 @@ public class OfferService {
 
             List<Offer> toSave = new ArrayList<>();
 
-            for (Nft nft : targetNfts) {
+            for (NFT nft : targetNfts) {
                 if (existingSet.contains(nft.getId())) continue;
 
                 Integer ownerId = nft.getOwnerId();
@@ -301,7 +301,7 @@ public class OfferService {
             throw new IllegalArgumentException("offer expired");
         }
 
-        Nft nft = nftRepository.findByIdForUpdate(offer.getNft().getId())
+        NFT nft = nftRepository.findByIdForUpdate(offer.getNft().getId())
                 .orElseThrow(() -> new IllegalArgumentException("nft not found"));
         if (!offer.getSeller().getId().equals(nft.getOwnerId()))
             throw new IllegalArgumentException("seller no longer owns this nft");
