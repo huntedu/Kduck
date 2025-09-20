@@ -29,6 +29,9 @@ public class Offer {
     @Column(name = "created_at", nullable = false)
     private Timestamp createdAt;
 
+    @Column(name = "accepted_at")
+    private Timestamp acceptedAt;
+
     @Column(name = "expired_at")
     private Timestamp expiredAt;
 
@@ -53,4 +56,7 @@ public class Offer {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "card_id")
     private Card card;
+
+    @Column(name = "batch_id", length = 40)
+    private String batchId;
 }
