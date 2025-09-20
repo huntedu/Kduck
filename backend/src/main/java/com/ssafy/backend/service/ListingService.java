@@ -1,9 +1,11 @@
 package com.ssafy.backend.service;
 
+import com.ssafy.backend.blockchain.Minting;
 import com.ssafy.backend.domain.*;
 import com.ssafy.backend.dto.ListingDtos;
 import com.ssafy.backend.repository.ListingRepository;
 import com.ssafy.backend.repository.NftRepository;
+import com.ssafy.backend.repository.SoboruWalletRepository;
 import com.ssafy.backend.repository.UserRepository;
 import com.ssafy.backend.enums.ListingStatus;
 import jakarta.persistence.EntityNotFoundException;
@@ -13,6 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.math.BigDecimal;
+import java.math.BigInteger;
 
 @Service
 @RequiredArgsConstructor
@@ -21,6 +25,8 @@ public class ListingService {
     private final ListingRepository listingRepo;
     private final UserRepository userRepo;
     private final NftRepository nftRepo;
+    private final SoboruWalletRepository walletRepo;
+    private final Minting minting;
 
     /* ===== 조회 ===== */
 
@@ -112,25 +118,65 @@ public class ListingService {
             listingRepo.save(listing);
             throw new IllegalStateException("LISTING_EXPIRED");
         }
-
+        
+        var seller = listing.getSeller();
         var buyer = userRepo.findById(Math.toIntExact(req.buyerId()))
                 .orElseThrow(() -> new EntityNotFoundException("BUYER_NOT_FOUND"));
 
-        if (listing.getSeller().getId().equals(buyer.getId())) {
+        if (seller.getId().equals(buyer.getId())) {
             throw new IllegalStateException("CANNOT_BUY_OWN_LISTING");
         }
 
-        // === 여기서 결제/정산/온체인 이전 로직 연동 가능 ===
-        // ex) 토큰 결제, 수수료/로열티 정산 등
+        // 3) NFT 잠금
+        var nft = nftRepo.findByIdForUpdate(listing.getNft().getId())
+                .orElseThrow(() -> new EntityNotFoundException("NFT_NOT_FOUND"));
 
-        // NFT 소유권 이전
-        var nft = listing.getNft();
-        nft.setOwnerId(buyer.getId()); // Nft 엔티티에 setOwner(User) 세터가 있어야 함
+        // 4) 소보루 지갑 잠금 + 잔액 확인
+        var buyerW  = walletRepo.findByUserIdForUpdate(buyer.getId())
+                .orElseThrow(() -> new EntityNotFoundException("BUYER_WALLET_NOT_FOUND"));
+        var sellerW = walletRepo.findByUserIdForUpdate(seller.getId())
+                .orElseThrow(() -> new EntityNotFoundException("SELLER_WALLET_NOT_FOUND"));
 
-        // 리스팅 상태 갱신
+        long price = listing.getPrice(); // Listing.price 타입이 Long
+
+        if (buyerW.getBalance().longValue() < price) {
+            throw new IllegalStateException("INSUFFICIENT_SOBORU");
+        }
+        
+        // 5) 온체인 이전 (safeTransferFrom)
+        // - from/to 주소는 User 테이블의 walletAddress 사용
+        String fromAddr = seller.getWalletAddress();
+        String toAddr   = buyer.getWalletAddress();
+        if (fromAddr == null || fromAddr.isBlank() || toAddr == null || toAddr.isBlank()) {
+            throw new IllegalStateException("WALLET_ADDRESS_NOT_SET");
+        }
+
+        // NFT.tokenId는 String이므로 BigInteger로 변환
+        BigInteger tokenId = new BigInteger(nft.getTokenId());
+
+        try {
+            // 컨트랙트 주소는 Minting 안에 주입된 환경변수 사용
+            // 성공하지 못하면 예외를 던지도록 하고, 트랜잭션 전체 롤백
+            minting.transfer(fromAddr, toAddr, tokenId);
+        } catch (Exception chainErr) {
+            // 체인 실패 → DB 변경 없이 롤백
+            throw new IllegalStateException("ONCHAIN_TRANSFER_FAILED: " + chainErr.getMessage(), chainErr);
+        }
+
+        // 6) 온체인 성공 → DB 갱신
+        //    6-1) 소보루 정산(간단 버전: 수수료/로열티 없음)
+        buyerW.setBalance(buyerW.getBalance().subtract(BigDecimal.valueOf(price)));
+        sellerW.setBalance(sellerW.getBalance().add(BigDecimal.valueOf(price)));
+
+        //    6-2) NFT 소유권 이전 (ownerId만 변경)
+        nft.setOwnerId(buyer.getId());
+
+        //    6-3) 리스팅 상태 완료
         listing.sold();
 
-        // 저장
+        // 7) 저장
+        walletRepo.save(buyerW);
+        walletRepo.save(sellerW);
         nftRepo.save(nft);
         listingRepo.save(listing);
     }
