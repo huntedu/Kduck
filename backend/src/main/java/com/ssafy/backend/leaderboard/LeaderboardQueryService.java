@@ -233,4 +233,113 @@ public class LeaderboardQueryService {
                 items
         );
     }
+    public LeaderboardDtos.LeaderboardResponse<LeaderboardDtos.IdolSumItem> getIdolSumMax(int limit) {
+        final int interval = INTERVAL_SECONDS;
+        String latestStr = redis.opsForValue().get("lb:idol:sum:latest");
+        if (latestStr == null) {
+            snapshotJob.snapshotOnce();
+            latestStr = redis.opsForValue().get("lb:idol:sum:latest");
+            if (latestStr == null) {
+                return new LeaderboardDtos.LeaderboardResponse<>(java.time.Instant.now().toString(), interval, java.util.List.of());
+            }
+        }
+        long latest = Long.parseLong(latestStr);
+        long prev   = latest - interval * 1000L;
+
+        String ck = "lb:idol:sum:" + latest, cm = ck + ":meta";
+        String pk = "lb:idol:sum:" + prev;
+
+        java.util.Set<org.springframework.data.redis.core.ZSetOperations.TypedTuple<String>> cur =
+                redis.opsForZSet().reverseRangeWithScores(ck, 0, limit - 1);
+
+        java.util.List<LeaderboardDtos.IdolSumItem> items = new java.util.ArrayList<>();
+        int rank = 0;
+        if (cur != null) {
+            for (org.springframework.data.redis.core.ZSetOperations.TypedTuple<String> t : cur) {
+                if (t.getValue() == null || t.getScore() == null) continue;
+                rank++;
+
+                String idolIdStr = t.getValue();
+                Long prevRank0 = redis.opsForZSet().reverseRank(pk, idolIdStr);
+                Integer prevRank = (prevRank0 == null) ? null : prevRank0.intValue() + 1;
+
+                Object metaRaw = redis.opsForHash().get(cm, idolIdStr);
+                if (metaRaw == null) continue;
+
+                com.fasterxml.jackson.databind.JsonNode m;
+                try { m = objectMapper.readTree(metaRaw.toString()); } catch (Exception e) { continue; }
+
+                LeaderboardDtos.IdolSumPayload payload = new LeaderboardDtos.IdolSumPayload(
+                        m.path("idolId").asInt(),
+                        m.path("idolName").asText(null),
+                        m.path("groupId").asInt(),
+                        m.path("groupName").asText(null),
+                        m.path("idolImageUrl").asText(null),
+                        m.path("totalPrice").asLong(0)
+                );
+
+                Integer rankChange = (prevRank == null) ? null : (prevRank - rank);
+                String rankChangeStatus = toStatus(rankChange);
+
+                items.add(new LeaderboardDtos.IdolSumItem(rank, rankChange, rankChangeStatus, prevRank, payload));
+            }
+        }
+        return new LeaderboardDtos.LeaderboardResponse<>(
+                java.time.Instant.ofEpochMilli(latest).toString(), interval, items
+        );
+    }
+
+    public LeaderboardDtos.LeaderboardResponse<LeaderboardDtos.GroupSumItem> getGroupSumMax(int limit) {
+        final int interval = INTERVAL_SECONDS;
+        String latestStr = redis.opsForValue().get("lb:group:sum:latest");
+        if (latestStr == null) {
+            snapshotJob.snapshotOnce();
+            latestStr = redis.opsForValue().get("lb:group:sum:latest");
+            if (latestStr == null) {
+                return new LeaderboardDtos.LeaderboardResponse<>(java.time.Instant.now().toString(), interval, java.util.List.of());
+            }
+        }
+        long latest = Long.parseLong(latestStr);
+        long prev   = latest - interval * 1000L;
+
+        String ck = "lb:group:sum:" + latest, cm = ck + ":meta";
+        String pk = "lb:group:sum:" + prev;
+
+        java.util.Set<org.springframework.data.redis.core.ZSetOperations.TypedTuple<String>> cur =
+                redis.opsForZSet().reverseRangeWithScores(ck, 0, limit - 1);
+
+        java.util.List<LeaderboardDtos.GroupSumItem> items = new java.util.ArrayList<>();
+        int rank = 0;
+        if (cur != null) {
+            for (org.springframework.data.redis.core.ZSetOperations.TypedTuple<String> t : cur) {
+                if (t.getValue() == null || t.getScore() == null) continue;
+                rank++;
+
+                String groupIdStr = t.getValue();
+                Long prevRank0 = redis.opsForZSet().reverseRank(pk, groupIdStr);
+                Integer prevRank = (prevRank0 == null) ? null : prevRank0.intValue() + 1;
+
+                Object metaRaw = redis.opsForHash().get(cm, groupIdStr);
+                if (metaRaw == null) continue;
+
+                com.fasterxml.jackson.databind.JsonNode m;
+                try { m = objectMapper.readTree(metaRaw.toString()); } catch (Exception e) { continue; }
+
+                LeaderboardDtos.GroupSumPayload payload = new LeaderboardDtos.GroupSumPayload(
+                        m.path("groupId").asInt(),
+                        m.path("groupName").asText(null),
+                        m.path("groupImageUrl").asText(null),
+                        m.path("totalPrice").asLong(0)
+                );
+
+                Integer rankChange = (prevRank == null) ? null : (prevRank - rank);
+                String rankChangeStatus = toStatus(rankChange);
+
+                items.add(new LeaderboardDtos.GroupSumItem(rank, rankChange, rankChangeStatus, prevRank, payload));
+            }
+        }
+        return new LeaderboardDtos.LeaderboardResponse<>(
+                java.time.Instant.ofEpochMilli(latest).toString(), interval, items
+        );
+    }
 }

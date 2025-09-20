@@ -11,7 +11,7 @@ public class LeaderboardDtos {
     ) {}
 
     public record NftPayload(
-            Integer nftId,
+            Long nftId,
             String name,
             String serialNumber,
             Integer price,
@@ -36,7 +36,7 @@ public class LeaderboardDtos {
     ) {}
 
     public record TopNftPayload(
-            Integer nftId,
+            Long nftId,
             String serialNumber,
             Integer price,
             Integer prevPrice,
@@ -54,7 +54,7 @@ public class LeaderboardDtos {
     ) {}
 
     public record NftMeta(
-            Integer nftId,
+            Long nftId,
             String name,
             String serialNumber,
             Integer price,
@@ -69,7 +69,7 @@ public class LeaderboardDtos {
             MiniTopNft topNft
     ) {
         public record MiniTopNft(
-                Integer nftId,
+                Long nftId,
                 String serialNumber,
                 String cardCoverImageUrl
         ) {}
@@ -88,5 +88,37 @@ public class LeaderboardDtos {
             String rankChangeStatus,
             Integer prevRank,
             UserPurchasePayload user
+    ) {}
+
+    public record IdolSumPayload(
+            Integer idolId,
+            String idolName,
+            Integer groupId,
+            String groupName,
+            String idolImageUrl,
+            Long totalPrice
+    ) {}
+
+    public record IdolSumItem(
+            Integer rank,
+            Integer rankChange,
+            String rankChangeStatus,
+            Integer prevRank,
+            IdolSumPayload idol
+    ) {}
+
+    public record GroupSumPayload(
+            Integer groupId,
+            String groupName,
+            String groupImageUrl,
+            Long totalPrice
+    ) {}
+
+    public record GroupSumItem(
+            Integer rank,
+            Integer rankChange,
+            String rankChangeStatus,
+            Integer prevRank,
+            GroupSumPayload group
     ) {}
 }

@@ -14,6 +14,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -33,6 +34,8 @@ public class LeaderboardSnapshotJob {
     private static final int TTL_SECONDS = 48 * 3600;
     private static final int TOP_LIMIT = 100;
 
+    private final String profileBucket = "soboro-profile";
+
     /** 앱 기동 후 3초 뒤 웜업 스냅샷 1회 */
     @EventListener(ApplicationReadyEvent.class)
     public void warmup() {
@@ -48,153 +51,218 @@ public class LeaderboardSnapshotJob {
     }
 
     public void snapshotOnce() {
-        long nowMs = System.currentTimeMillis();
+        long nowMs  = System.currentTimeMillis();
         long bucket = (nowMs / (INTERVAL_SECONDS * 1000L)) * (INTERVAL_SECONDS * 1000L);
 
-        // 1) 키 구성
-        String nftKey     = "lb:nft:max:" + bucket;
-        String nftMetaKey = nftKey + ":meta";
-
-        String userKey     = "lb:user:max:" + bucket;      // 유저별 Top NFT 랭킹
+        // Redis Keys
+        String nftKey      = "lb:nft:max:" + bucket;
+        String nftMetaKey  = nftKey + ":meta";
+        String userKey     = "lb:user:max:" + bucket;
         String userMetaKey = userKey + ":meta";
+        String upKey       = "lb:user:buy:max:" + bucket;
+        String upMetaKey   = upKey + ":meta";
+        String idolKey     = "lb:idol:sum:" + bucket;
+        String idolMetaKey = idolKey + ":meta";
+        String groupKey    = "lb:group:sum:" + bucket;
+        String groupMetaKey= groupKey + ":meta";
 
-        String upKey     = "lb:user:buy:max:" + bucket;    // 유저 총 구매액 랭킹
-        String upMetaKey = upKey + ":meta";
-
-        // 2) 데이터 조회 (JDBC)
-        List<Map<String, Object>> topNfts;
-        List<Map<String, Object>> topUsers;
-        List<Map<String, Object>> topUserPurchases;
+        // Query
+        List<Map<String, Object>> topNfts, topUsers, topUserPurchases, topIdols, topGroups;
         try {
-            topNfts         = repo.findTopNft(TOP_LIMIT);              // NFT 가격 랭킹
-            topUsers        = repo.findTopUser(TOP_LIMIT);             // 유저별 Top NFT 랭킹
-            topUserPurchases= repo.findTopUserTotalPurchase(TOP_LIMIT);// 유저 총 구매액 랭킹
+            topNfts          = repo.findTopNft(TOP_LIMIT);
+            topUsers         = repo.findTopUser(TOP_LIMIT);
+            topUserPurchases = repo.findTopUserTotalPurchase(TOP_LIMIT);
+            topIdols         = repo.findTopIdolSum(TOP_LIMIT);
+            topGroups        = repo.findTopGroupSum(TOP_LIMIT);
         } catch (Exception e) {
             log.error("snapshot query failed", e);
             return;
         }
 
-        // 3) 모두 비어있으면 skip
-        if ((topNfts == null || topNfts.isEmpty())
-                && (topUsers == null || topUsers.isEmpty())
-                && (topUserPurchases == null || topUserPurchases.isEmpty())) {
+        boolean allEmpty =
+                (topNfts == null || topNfts.isEmpty()) &&
+                (topUsers == null || topUsers.isEmpty()) &&
+                (topUserPurchases == null || topUserPurchases.isEmpty()) &&
+                (topIdols == null || topIdols.isEmpty()) &&
+                (topGroups == null || topGroups.isEmpty());
+
+        if (allEmpty) {
             log.warn("snapshot data empty; skip writing to Redis (bucket={})", bucket);
             return;
         }
 
-        // 4) Redis 파이프라인 기록
         redis.executePipelined((RedisCallback<?>) (conn) -> {
 
-            /* ===== (A) NFT 가격 랭킹: lb:nft:max:* ===== */
-            if (topNfts != null) {
+            /* (A) NFT 가격 랭킹 */
+            if (topNfts != null && !topNfts.isEmpty()) {
                 for (Map<String, Object> row : topNfts) {
-                    Integer nftId = (Integer) row.get("nft_id");
-                    String serial = (String) row.get("serial_number");
-                    Integer price = ((Number) row.get("nft_price")).intValue();
-                    String title  = (String) row.get("card_title");
-
-                    // 카드 커버 presigned URL
-                    String coverUrl = ipfsService.toIpfsUrl(
-                            (String) row.get("img_cid"),
-                            (String) row.get("img_filename")
-                    );
-
                     try {
+                        Long nftId    = ((Number) row.get("nft_id")).longValue();
+                        String serial = (String)  row.get("serial_number");
+                        Integer price = ((Number) row.get("nft_price")).intValue();
+                        String title  = (String)  row.get("card_title");
+                        String cover  = ipfsSafe((String) row.get("img_cid"), (String) row.get("img_filename"));
+
                         String metaJson = objectMapper.writeValueAsString(
-                                new LeaderboardDtos.NftMeta(nftId, title, serial, price, coverUrl)
+                                new LeaderboardDtos.NftMeta(nftId, title, serial, price, cover)
                         );
                         conn.zAdd(nftKey.getBytes(), price.doubleValue(), String.valueOf(nftId).getBytes());
                         conn.hSet(nftMetaKey.getBytes(), String.valueOf(nftId).getBytes(), metaJson.getBytes());
-                    } catch (Exception ignored) {}
+                    } catch (Exception ex) {
+                        log.warn("nft snapshot row skip", ex);
+                    }
                 }
-
-                // TTL
                 conn.expire(nftKey.getBytes(), TTL_SECONDS);
                 conn.expire(nftMetaKey.getBytes(), TTL_SECONDS);
-
-                // latest 포인터
                 conn.set("lb:nft:max:latest".getBytes(), String.valueOf(bucket).getBytes());
             }
 
-            /* ===== (B) 유저별 Top NFT 랭킹: lb:user:max:* ===== */
-            if (topUsers != null) {
+            /* (B) 유저별 Top NFT 랭킹 */
+            if (topUsers != null && !topUsers.isEmpty()) {
                 for (Map<String, Object> row : topUsers) {
-                    Integer userId = (Integer) row.get("user_id");
-                    String userName = (String) row.get("user_name");
-
-                    String profileUrl = s3UrlService.presignedGet(
-                            (String) row.get("profile_image_bucket"),
-                            (String) row.get("profile_image_key"),
-                            Duration.ofMinutes(10)
-                    );
-
-                    Integer price = ((Number) row.get("nft_price")).intValue();
-                    Integer nftId = (Integer) row.get("nft_id");
-                    String serial = (String) row.get("serial_number");
-
-                    String coverUrl = ipfsService.toIpfsUrl(
-                            (String) row.get("img_cid"),
-                            (String) row.get("img_filename")
-                    );
-
                     try {
+                        Integer userId   = (Integer) row.get("user_id");
+                        String  userName = (String)  row.get("user_name");
+                        String  profile  = s3PresignedOrNull(profileBucket, (String) row.get("profile_image_key"));
+
+                        Integer price    = ((Number) row.get("nft_price")).intValue();
+                        Long    nftId    = ((Number) row.get("nft_id")).longValue();
+                        String  serial   = (String) row.get("serial_number");
+                        String  cover    = ipfsSafe((String) row.get("img_cid"), (String) row.get("img_filename"));
+
                         String metaJson = objectMapper.writeValueAsString(
                                 new LeaderboardDtos.UserMeta(
-                                        userId, userName, profileUrl, price,
-                                        new LeaderboardDtos.UserMeta.MiniTopNft(nftId, serial, coverUrl)
+                                        userId, userName, profile, price,
+                                        new LeaderboardDtos.UserMeta.MiniTopNft(nftId, serial, cover)
                                 )
                         );
                         conn.zAdd(userKey.getBytes(), price.doubleValue(), String.valueOf(userId).getBytes());
                         conn.hSet(userMetaKey.getBytes(), String.valueOf(userId).getBytes(), metaJson.getBytes());
-                    } catch (Exception ignored) {}
+                    } catch (Exception ex) {
+                        log.warn("userTop snapshot row skip", ex);
+                    }
                 }
-
-                // TTL
                 conn.expire(userKey.getBytes(), TTL_SECONDS);
                 conn.expire(userMetaKey.getBytes(), TTL_SECONDS);
-
-                // latest 포인터
                 conn.set("lb:user:max:latest".getBytes(), String.valueOf(bucket).getBytes());
             }
 
-            /* ===== (C) 유저 총 구매액 랭킹: lb:user:buy:max:* ===== */
-            if (topUserPurchases != null) {
+            /* (C) 유저 총 구매액 랭킹 */
+            if (topUserPurchases != null && !topUserPurchases.isEmpty()) {
                 for (Map<String, Object> row : topUserPurchases) {
-                    Integer userId = (Integer) row.get("user_id");
-                    String userName = (String) row.get("user_name");
-
-                    String profileUrl = s3UrlService.presignedGet(
-                            (String) row.get("profile_image_bucket"),
-                            (String) row.get("profile_image_key"),
-                            Duration.ofMinutes(10)
-                    );
-
-                    Long total = ((Number) row.get("total_purchase")).longValue();
-
                     try {
-                        String metaJson = objectMapper.writeValueAsString(
-                                Map.of(
-                                        "userId", userId,
-                                        "userName", userName,
-                                        "userProfileImageUrl", profileUrl,
-                                        "totalPurchaseAmount", total
-                                )
-                        );
+                        Integer userId   = (Integer) row.get("user_id");
+                        String  userName = (String)  row.get("user_name");
+                        String  profile  = s3PresignedOrNull(profileBucket, (String) row.get("profile_image_key"));
+                        Long    total    = ((Number) row.get("total_purchase")).longValue();
+
+                        // Map.of는 null 불가 → HashMap 사용
+                        Map<String, Object> meta = new HashMap<>();
+                        meta.put("userId", userId);
+                        meta.put("userName", userName);
+                        meta.put("userProfileImageUrl", profile); // null ok
+                        meta.put("totalPurchaseAmount", total);
+
+                        String metaJson = objectMapper.writeValueAsString(meta);
+
                         conn.zAdd(upKey.getBytes(), total.doubleValue(), String.valueOf(userId).getBytes());
                         conn.hSet(upMetaKey.getBytes(), String.valueOf(userId).getBytes(), metaJson.getBytes());
-                    } catch (Exception ignored) {}
+                    } catch (Exception ex) {
+                        log.warn("userBuy snapshot row skip", ex);
+                    }
                 }
-
-                // TTL
                 conn.expire(upKey.getBytes(), TTL_SECONDS);
                 conn.expire(upMetaKey.getBytes(), TTL_SECONDS);
-
-                // latest 포인터
                 conn.set("lb:user:buy:max:latest".getBytes(), String.valueOf(bucket).getBytes());
+            }
+
+            /* (D) 아이돌 합계 랭킹 */
+            if (topIdols != null && !topIdols.isEmpty()) {
+                for (Map<String, Object> row : topIdols) {
+                    try {
+                        Integer idolId    = (Integer) row.get("idol_id");
+                        String  idolName  = (String)  row.get("idol_name");
+                        Integer groupId   = (Integer) row.get("group_id");
+                        String  groupName = (String)  row.get("group_name");
+                        String  idolKey0  = (String)  row.get("idol_img_key");
+                        Long    total     = ((Number) row.get("total_price")).longValue();
+
+                        String idolImageUrl = s3PresignedOrNull(profileBucket, idolKey0);
+
+                        Map<String, Object> meta = new HashMap<>();
+                        meta.put("idolId", idolId);
+                        meta.put("idolName", idolName);
+                        meta.put("groupId", groupId);
+                        meta.put("groupName", groupName);
+                        meta.put("idolImageUrl", idolImageUrl); // null ok
+                        meta.put("totalPrice", total);
+
+                        String metaJson = objectMapper.writeValueAsString(meta);
+
+                        conn.zAdd(idolKey.getBytes(), total.doubleValue(), String.valueOf(idolId).getBytes());
+                        conn.hSet(idolMetaKey.getBytes(), String.valueOf(idolId).getBytes(), metaJson.getBytes());
+                    } catch (Exception ex) {
+                        log.warn("idolSum snapshot row skip", ex);
+                    }
+                }
+                conn.expire(idolKey.getBytes(), TTL_SECONDS);
+                conn.expire(idolMetaKey.getBytes(), TTL_SECONDS);
+                conn.set("lb:idol:sum:latest".getBytes(), String.valueOf(bucket).getBytes());
+            }
+
+            /* (E) 그룹 합계 랭킹 */
+            if (topGroups != null && !topGroups.isEmpty()) {
+                for (Map<String, Object> row : topGroups) {
+                    try {
+                        Integer groupId    = (Integer) row.get("group_id");
+                        String  groupName  = (String)  row.get("group_name");
+                        String  groupKey0  = (String)  row.get("group_img_key");
+                        Long    total      = ((Number) row.get("total_price")).longValue();
+
+                        String groupImageUrl = s3PresignedOrNull(profileBucket, groupKey0);
+
+                        Map<String, Object> meta = new HashMap<>();
+                        meta.put("groupId", groupId);
+                        meta.put("groupName", groupName);
+                        meta.put("groupImageUrl", groupImageUrl); // null ok
+                        meta.put("totalPrice", total);
+
+                        String metaJson = objectMapper.writeValueAsString(meta);
+
+                        conn.zAdd(groupKey.getBytes(), total.doubleValue(), String.valueOf(groupId).getBytes());
+                        conn.hSet(groupMetaKey.getBytes(), String.valueOf(groupId).getBytes(), metaJson.getBytes());
+                    } catch (Exception ex) {
+                        log.warn("groupSum snapshot row skip", ex);
+                    }
+                }
+                conn.expire(groupKey.getBytes(), TTL_SECONDS);
+                conn.expire(groupMetaKey.getBytes(), TTL_SECONDS);
+                conn.set("lb:group:sum:latest".getBytes(), String.valueOf(bucket).getBytes());
             }
 
             return null;
         });
+    }
+
+    // === helpers ===
+    private String ipfsSafe(String cid, String filename) {
+        try {
+            if (cid == null || filename == null) return null;
+            return ipfsService.toIpfsUrl(cid, filename);
+        } catch (Exception e) {
+            log.debug("ipfsSafe failed cid={}, file={}", cid, filename, e);
+            return null;
+        }
+    }
+
+    private String s3PresignedOrNull(String bucket, String key) {
+        try {
+            if (key == null) return null;
+            return s3UrlService.presignedGet(bucket, key, Duration.ofMinutes(10));
+        } catch (Exception e) {
+            log.debug("s3PresignedOrNull failed bucket={}, key={}", bucket, key, e);
+            return null;
+        }
     }
 
 }

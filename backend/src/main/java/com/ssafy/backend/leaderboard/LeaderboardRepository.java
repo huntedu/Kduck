@@ -45,7 +45,7 @@ public class LeaderboardRepository {
                  t.nft_id,
                  t.price
           FROM transactions t
-          WHERE t.status = 'COMPLETED'           -- enum 문자열에 맞게 조정
+          WHERE t.status = 'CONFIRMED'           -- enum 문자열에 맞게 조정
           ORDER BY t.nft_id, t.created_at DESC
         )
         SELECT
@@ -78,7 +78,7 @@ public class LeaderboardRepository {
                  t.nft_id,
                  t.price
           FROM transactions t
-          WHERE t.status = 'COMPLETED'
+          WHERE t.status = 'CONFIRMED'
           ORDER BY t.nft_id, t.created_at DESC
         ),
         user_nft_price AS (
@@ -123,11 +123,50 @@ public class LeaderboardRepository {
               SUM(COALESCE(t.price, 0)) AS total_purchase
             FROM transactions t
             JOIN users u ON u.id = t.buyer_id
-            WHERE t.status = 'COMPLETED'   -- enum 문자열 값에 맞게 조정
+            WHERE t.status = 'CONFIRMED'   -- enum 문자열 값에 맞게 조정
             GROUP BY u.id, u.name, u.profile_image_bucket, u.profile_image_key
             ORDER BY total_purchase DESC, u.id ASC
             LIMIT :limit
             """;
+        return jdbc.queryForList(sql, new MapSqlParameterSource("limit", limit));
+    }
+
+    public List<Map<String, Object>> findTopIdolSum(int limit) {
+        String sql = """
+        SELECT
+          i.id            AS idol_id,
+          i.name          AS idol_name,
+          i.idol_img_key  AS idol_img_key,
+          g.id            AS group_id,
+          g.name          AS group_name,
+          g.group_img_key AS group_img_key,
+          SUM(COALESCE(n.price, 0)) AS total_price
+        FROM nfts n
+        JOIN cards c  ON c.id = n.card_id
+        JOIN idols i  ON i.id = c.idol_id
+        JOIN groups g ON g.id = i.group_id
+        GROUP BY i.id, i.name, i.idol_img_key, g.id, g.name, g.group_img_key
+        ORDER BY total_price DESC, i.id ASC
+        LIMIT :limit
+        """;
+        return jdbc.queryForList(sql, new MapSqlParameterSource("limit", limit));
+    }
+
+    public List<Map<String, Object>> findTopGroupSum(int limit) {
+        String sql = """
+        SELECT
+          g.id            AS group_id,
+          g.name          AS group_name,
+          g.group_img_key AS group_img_key,
+          SUM(COALESCE(n.price, 0)) AS total_price
+        FROM nfts n
+        JOIN cards c  ON c.id = n.card_id
+        JOIN idols i  ON i.id = c.idol_id
+        JOIN groups g ON g.id = i.group_id
+        GROUP BY g.id, g.name, g.group_img_key
+        ORDER BY total_price DESC, g.id ASC
+        LIMIT :limit
+        """;
         return jdbc.queryForList(sql, new MapSqlParameterSource("limit", limit));
     }
 }

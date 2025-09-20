@@ -32,4 +32,16 @@ public class LeaderboardController {
     ) {
         return service.getUserPurchaseMax(limit);
     }
+
+    @GetMapping("/idol/sum")
+    public LeaderboardDtos.LeaderboardResponse<LeaderboardDtos.IdolSumItem> getIdolSum(@RequestParam(defaultValue = "100") int limit) {
+        return service.getIdolSumMax(limit);
+    }
+
+    @GetMapping("/group/sum")
+    public LeaderboardDtos.LeaderboardResponse<LeaderboardDtos.GroupSumItem> getGroupSum(@RequestParam(defaultValue = "100") int limit) {
+        return service.getGroupSumMax(limit);
+    }
+
+
 }
