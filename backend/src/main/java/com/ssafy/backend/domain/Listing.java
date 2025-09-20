@@ -5,7 +5,7 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import com.ssafy.backend.enums.ListingStatus;
 
-import java.time.LocalDateTime;
+import java.sql.Timestamp;
 
 @Getter
 @Setter
@@ -37,10 +37,10 @@ public class Listing {
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt;  // 생성 시각
+    private Timestamp createdAt;  // 생성 시각
 
     @Column(name = "expires_at", nullable = false)
-    private LocalDateTime expiresAt;  // 만료 시각
+    private Timestamp expiresAt;  // 만료 시각
 
     // 판매자
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -61,9 +61,7 @@ public class Listing {
 
     /** 특정 시각 기준 만료 여부 */
     public boolean isExpiredAt(long epochMilli) {
-        return expiresAt != null && expiresAt.isBefore(
-            LocalDateTime.ofEpochSecond(epochMilli / 1000, 0, java.time.ZoneOffset.UTC)
-        );
+        return expiresAt != null && expiresAt.before(new Timestamp(epochMilli));
     }
 
     /** 만료 처리 */
