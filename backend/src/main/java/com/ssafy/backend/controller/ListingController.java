@@ -72,7 +72,7 @@ public class ListingController {
     /* ===== 구매 ===== */
 
     @PostMapping("/{listingId}/buy")
-    public ResponseEntity<?> buy(@PathVariable Long listingId,
+    public ResponseEntity<?> buy(@PathVariable("listingId") Long listingId,
                                  @RequestBody ListingDtos.PurchaseRequest req) {
         try {
             svc.buy(listingId, req);
