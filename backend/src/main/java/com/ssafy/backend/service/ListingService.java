@@ -168,12 +168,18 @@ public class ListingService {
             throw new IllegalStateException("WALLET_ADDRESS_NOT_SET");
         }
 
+        // users 테이블에서 seller의 개인키 가져오기 (예: User 엔티티에 getWalletPrivateKey() 필드/메서드가 있다고 가정)
+        String ownerPk = seller.getWalletPrivateKey();
+        if (ownerPk == null || ownerPk.isBlank()) {
+            throw new IllegalStateException("SELLER_WALLET_PK_NOT_SET");
+}
+
         // tokenId 문자열을 BigInteger로 변환 (10진 문자열 가정)
         BigInteger tokenId = new BigInteger(nft.getTokenId());
 
         try {
             // 실패 시 예외 → 트랜잭션 롤백
-            minting.transfer(fromAddr, toAddr, tokenId);
+            minting.transfer(fromAddr, toAddr, tokenId, ownerPk);
         } catch (Exception chainErr) {
             throw new IllegalStateException("ONCHAIN_TRANSFER_FAILED: " + chainErr.getMessage(), chainErr);
         }

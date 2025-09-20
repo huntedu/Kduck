@@ -29,15 +29,14 @@ export const useAuthStore = createZStore<AuthState & AuthActions>((set, get) => 
   setUser: (u) => set({ user: u }),
 
   hydrate: async (userId: number) => {
-    if (get()._inFlight || get().initialized) return;
-
+    if (get()._inFlight) return;
     set({ loading: true, _inFlight: true });
-    try {
+      try {
       const summary = await getUserSummary(userId);
       set({ user: summary, loading: false, initialized: true });
     } catch {
       // 401 등은 비로그인 상태로 확정
-      set({ user: null, loading: false, initialized: true });
+      set({ user: null, loading: false, initialized: false });
     } finally {
       set({ _inFlight: false });
     }
