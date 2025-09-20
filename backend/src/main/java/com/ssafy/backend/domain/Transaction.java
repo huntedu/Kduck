@@ -49,11 +49,11 @@ public class Transaction {
     @JoinColumn(name = "nft_id", nullable = false)
     private NFT nft;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "listing_id")
-    private Listing listing;
+   @ManyToOne(fetch = FetchType.LAZY)
+   @JoinColumn(name = "listing_id", nullable = false)
+   private Listing listing;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "offer_id")
+    @JoinColumn(name = "offer_id", nullable = false)
     private Offer offer;
 }
