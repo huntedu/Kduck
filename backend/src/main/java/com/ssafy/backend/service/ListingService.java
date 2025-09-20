@@ -31,24 +31,24 @@ public class ListingService {
     /* ===== 조회 ===== */
 
     @Transactional(readOnly = true)
-    public List<Listings> listAllActive() {
+    public List<Listing> listAllActive() {
         return listingRepo.findActiveAll(ListingStatus.ACTIVE, LocalDateTime.now());
     }
 
     @Transactional(readOnly = true)
-    public List<Listings> listActiveByCard(Long cardId) {
+    public List<Listing> listActiveByCard(Long cardId) {
         return listingRepo.findActiveByCardId(cardId, ListingStatus.ACTIVE, LocalDateTime.now());
     }
 
     @Transactional(readOnly = true)
-    public List<Listings> listActiveByNft(Long nftId) {
+    public List<Listing> listActiveByNft(Long nftId) {
         return listingRepo.findActiveByNftId(nftId, ListingStatus.ACTIVE, LocalDateTime.now());
     }
 
     /* ===== 등록 ===== */
 
     @Transactional
-    public Listings create(ListingDtos.CreateRequest req) {
+    public Listing create(ListingDtos.CreateRequest req) {
         var seller = userRepo.findById(Math.toIntExact(req.sellerId()))
                 .orElseThrow(() -> new EntityNotFoundException("SELLER_NOT_FOUND"));
         var nft = nftRepo.findById(req.nftId())
@@ -71,7 +71,7 @@ public class ListingService {
             expiresAt = LocalDateTime.now().plusHours(72);
         }
 
-        var listing = Listings.builder()
+        var listing = Listing.builder()
                 .seller(seller)
                 .nft(nft)
                 .price(req.price())

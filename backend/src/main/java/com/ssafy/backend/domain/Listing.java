@@ -22,7 +22,7 @@ import java.time.LocalDateTime;
         @Index(name = "idx_listings_nft_id", columnList = "nft_id")
     }
 )
-public class Listings {
+public class Listing {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
