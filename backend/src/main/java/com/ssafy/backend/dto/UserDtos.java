@@ -18,8 +18,20 @@ public final class UserDtos {
             String role,       // enum name
             String provider,   // enum name
             String walletAddress,
-            Timestamp joinedAt
-    ) {}
+            Timestamp joinedAt,
+            List<UserNft> nfts
+
+    ) {
+        public record UserNft(
+            Integer nftId,
+            String title,
+            String artistName,
+            String provider,
+            String tokenId,
+            String nftImageUrl
+        ){}
+
+    }
 
     public record UserSummaryResponse(
             Integer userId,
@@ -45,10 +57,7 @@ public final class UserDtos {
 
     public record UpdateUserRequest(
             String name,
-            @Email String email,
-            AuthProvider provider,
-            String profileImageBucket,
-            String profileImageKey
+            @Email String email
     ) {}
 
     public record UserResponse(
@@ -60,4 +69,18 @@ public final class UserDtos {
             String provider,
             String walletAddress
     ) {}
+
+    public record UserRecentTransactionsSimpleResponse(
+            List<Item> items
+    ) {
+        public record Item(
+                Long transactionId,
+                String cardCoverImageUrl,
+                String cardName,
+                String nftSerialNumber,
+                String tradeRole,
+                Long price,
+                Timestamp settledAt
+        ) {}
+    }
 }

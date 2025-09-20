@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.classic.methods.HttpPut;
@@ -40,9 +41,31 @@ public class IPFSService {
   @Value("${storacha.space.did}")          String spaceDid;  // ex) did:key:xxxx
   @Value("${storacha.auth.authorization}") String authz;
   @Value("${storacha.auth.secret}")        String secret;
+  @Value("${ipfs.gatewayBase:https://w3s.link/ipfs}")
+  private String ipfsGatewayBase;
+
 
   private final ObjectMapper mapper;
   private CloseableHttpClient http;
+
+  // --------- CID -> URL (path 스타일) ----------
+  public String toIpfsUrl(String cid) {
+    if (cid == null || cid.isBlank()) return null;
+    String base = ipfsGatewayBase.endsWith("/")
+            ? ipfsGatewayBase.substring(0, ipfsGatewayBase.length() - 1)
+            : ipfsGatewayBase;
+    return base + "/" + cid;
+  }
+
+  // filename까지 붙이는 버전 (디렉터리 CID + 파일명)
+  public String toIpfsUrl(String cid, String filename) {
+    if (cid == null || cid.isBlank()) return null;
+    String url = toIpfsUrl(cid);
+    if (filename == null || filename.isBlank()) return url; // 파일 CID면 filename 없이도 재생 가능
+    // 앞의 슬래시 제거
+    String fname = filename.startsWith("/") ? filename.substring(1) : filename;
+    return url + "/" + fname;
+  }
 
   @PostConstruct
   void init() {
@@ -211,7 +234,35 @@ public class IPFSService {
       }
   }
 
+  // IPFSService.java
+  public Optional<Presigned> tryExtractPresignedFromStoreAdd(List storeResp) {
+      try {
+          return Optional.of(extractPresignedFromStoreAdd(storeResp));
+      } catch (IllegalStateException e) {
+          // 기존 extractPresignedFromStoreAdd는 presigned 없으면 예외를 던짐.
+          // 여기서 status==done 등의 케이스는 빈 Optional로 돌려준다.
+          String status = readStoreStatusSafely(storeResp); // 아래 유틸
+          if ("done".equalsIgnoreCase(status)) return Optional.empty();
+          // queued/executing일 수도 있으므로 Optional.empty() 를 반환하고
+          // 서비스에서 폴링할지 즉시 스킵할지 선택하게 한다.
+          return Optional.empty();
+      }
+  }
 
+  // 응답에서 status를 꺼내는 안전한 파서(구조에 따라 알맞게 구현)
+  public String readStoreStatusSafely(Object storeResp) {
+      try {
+          // 예시: Map으로 내려온다고 가정
+          if (storeResp instanceof java.util.Map<?,?> m) {
+              Object st = m.get("status");
+              return st == null ? "" : String.valueOf(st);
+          }
+          // Jackson JsonNode 등을 쓰는 경우 그에 맞춰 파싱
+          return "";
+      } catch (Exception ignore) {
+          return "";
+      }
+  }
   // --------------------------------------------------
   // Internals
   // --------------------------------------------------
