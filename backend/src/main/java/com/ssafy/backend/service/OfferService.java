@@ -316,6 +316,11 @@ public class OfferService {
         if (fromAddr == null || fromAddr.isBlank() || toAddr == null || toAddr.isBlank()) {
             throw new IllegalArgumentException("wallet address missing");
         }
+        // users 테이블에서 seller의 개인키 가져오기 (예: User 엔티티에 getWalletPrivateKey() 필드/메서드가 있다고 가정)
+        String ownerPk = offer.getSeller().getWalletPrivateKey();
+        if (ownerPk == null || ownerPk.isBlank()) {
+            throw new IllegalStateException("SELLER_WALLET_PK_NOT_SET");
+}
         BigInteger tokenId;
         try {
             tokenId = new BigInteger(nft.getTokenId());
@@ -323,7 +328,7 @@ public class OfferService {
             throw new IllegalArgumentException("invalid tokenId format");
         }
 
-        minting.transfer(fromAddr, toAddr, tokenId);
+        minting.transfer(fromAddr, toAddr, tokenId,ownerPk);
 
         Timestamp now = Timestamp.valueOf(LocalDateTime.now());
         offer.setStatus(OfferStatus.ACCEPTED);
