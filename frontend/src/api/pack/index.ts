@@ -52,7 +52,7 @@ export async function openPack(params: {
 
   const { data } = await axiosInstance.post<PackOpenResponse>(url, {
     quantity,
-    idempotenKey: idem,
+    idempotencyKey: idem,
   });
 
   // orderedAt/ord erdAt 정규화(선택)
