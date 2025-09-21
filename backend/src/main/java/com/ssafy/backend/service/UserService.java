@@ -180,8 +180,8 @@ public class UserService {
                 u.getName(),
                 u.getEmail(),
                 s3UrlService.presignedGet(u.getProfileImageBucket(), u.getProfileImageKey(), Duration.ofMinutes(30)),
-                u.getRole() != null ? u.getRole().name() : null,
-                u.getProvider() != null ? u.getProvider().name() : null,
+                u.getRole(),
+                u.getProvider(),
                 u.getWalletAddress(),
                 u.getCreatedAt(),
                 nftDtos

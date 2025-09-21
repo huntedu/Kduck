@@ -1,6 +1,7 @@
 package com.ssafy.backend.dto;
 
 import com.ssafy.backend.enums.AuthProvider;
+import com.ssafy.backend.enums.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import java.sql.Timestamp;
@@ -15,10 +16,10 @@ public final class UserDtos {
             String name,
             String email,
             String profileImageUrl,
-            String role,       // enum name
-            String provider,   // enum name
+            Role role,       // enum name
+            AuthProvider provider,   // enum name
             String walletAddress,
-            Timestamp joinedAt,
+            Timestamp createdAt,
             List<UserNft> nfts
 
     ) {
