@@ -68,7 +68,7 @@ export default function PackPurchaseDialog() {
             <span>팩 가격 × {qty}</span><span>{items.toLocaleString()} ₩</span>
           </div>
           <div className="flex justify-between text-sm text-muted-foreground">
-            <span>플랫폼 수수료 (1%)</span><span>{fee.toLocaleString()} ₩</span>
+            <span>플랫폼 수수료 ({FEE_RATE})</span><span>{fee.toLocaleString()} ₩</span>
           </div>
           {/* 구분선 */}
           <div className="my-4 border-t" />

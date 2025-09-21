@@ -8,8 +8,8 @@ import SoboroIcon from '@/components/atoms/SoboroIcon';
 import type { Pack } from '@/types/packMarket';
 import { cn } from '@/lib/utils';
 import { usePurchase } from '@/store/purchase';
+import { useIsAuthenticated } from '@/store/auth';
 import { motion, useReducedMotion } from 'framer-motion';
-
 
 
 export default function PackCard({ pack }: { pack: Pack }) {
@@ -23,9 +23,16 @@ export default function PackCard({ pack }: { pack: Pack }) {
   const onSale = pack.status === 'PUBLIC';
   
   const { openWith } = usePurchase();
+  const isAuthed = useIsAuthenticated();
 
   const onBuy = () => {
-    // 항상 로그인된 것으로 가정 → 바로 구매 모달
+    // 로그인 가드
+    if (!isAuthed) {
+      window.alert("로그인이 필요합니다");  // toast로 변경 가능
+      return;
+    }
+
+    // 로그인 시에만 모달 오픈
     openWith(pack);
   };
 
