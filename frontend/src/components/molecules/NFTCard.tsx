@@ -30,7 +30,7 @@ export default function NFTCard({ nft }: { nft: MarketCard }) {
           shadow-sm hover:shadow-lg
         "
       >
-        <Link href={`/nft/detail/${nft.id}`} className="group block" aria-label={`${nft.title} 상세로 이동`}>
+        <Link href={`/card/detail/${nft.id}`} className="group block" aria-label={`${nft.title} 상세로 이동`}>
           <div className="relative w-full aspect-[2/3] rounded-t-[inherit] overflow-hidden">
             <Image src={nft.imgUrl ?? '/placeholder.png'} alt={nft.title} fill className="object-cover" />
           </div>
@@ -73,7 +73,7 @@ export default function NFTCard({ nft }: { nft: MarketCard }) {
             className="w-full rounded-full bg-transparent border-gradient text-muted-foreground hover:bg-transparent"
             data-gb-hover
           >
-            <Link href={`/nft/detail/${nft.id}`}>상세보기</Link>
+            <Link href={`/card/detail/${nft.id}`}>상세보기</Link>
           </Button>
         </CardContent>
       </Card>

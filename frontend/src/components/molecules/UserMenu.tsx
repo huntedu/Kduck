@@ -10,17 +10,25 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { useAuthStore } from '@/store/auth';
+import { useUserSummary } from '@/hooks/useUserSummary'
 import Link from 'next/link'
+import { useMemo } from 'react'
 
 export function UserMenu() {
-    // ✅ store에서 바로 user 가져오기
   const user = useAuthStore((s) => s.user)
-  const logout = useAuthStore((s) => s.logout)
+  const balance = useAuthStore((s) => s.balance)
+  const logout = useAuthStore((s) => s.reset)
+
+  // ✅ 로그인 상태에서만 잔액 주기적 갱신
+  useUserSummary(user?.userId)
 
   if (!user) return null // 안전하게 가드
   
   const initials = user.name?.slice(0, 2) || 'U'
-  const balance = (user.wallet?.balance ?? 0).toLocaleString('ko-KR')
+  const displayBalance = useMemo(
+    () => new Intl.NumberFormat('ko-KR').format(balance),
+    [balance]
+  )
 
   return (
     <DropdownMenu>
