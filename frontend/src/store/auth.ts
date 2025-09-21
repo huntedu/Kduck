@@ -1,65 +1,23 @@
 // src/store/auth.ts
 'use client';
-import type { UserSummary } from '@/api/user/types';
-import { getUserSummary } from '@/api/user';
-import { logout as requestLogout } from '@/api/auth';
-import { createZStore } from './createStore';
-import { useShallow } from 'zustand/react/shallow'
+import { create } from 'zustand';
+import type { User } from '@/api/user/types';
 
 type AuthState = {
-  user: UserSummary  | null;
-  loading: boolean;
+  user: User | null;
   initialized: boolean;
-  _inFlight: boolean;
 };
 
 type AuthActions = {
-  setUser: (user: UserSummary  | null) => void;
-  hydrate: (userId: number) => Promise<void>;
-  logout: () => Promise<void>;
+  setUser: (u: User | null) => void;
+  setInitialized: (v: boolean) => void;
   reset: () => void;
 };
 
-export const useAuthStore = createZStore<AuthState & AuthActions>((set, get) => ({
+export const useAuthStore = create<AuthState & AuthActions>((set) => ({
   user: null,
-  loading: false,
   initialized: false,
-  _inFlight: false,
-
   setUser: (u) => set({ user: u }),
-
-  hydrate: async (userId: number) => {
-    if (get()._inFlight) return;
-    set({ loading: true, _inFlight: true });
-      try {
-      const summary = await getUserSummary(userId);
-      set({ user: summary, loading: false, initialized: true });
-    } catch {
-      // 401 등은 비로그인 상태로 확정
-      set({ user: null, loading: false, initialized: false });
-    } finally {
-      set({ _inFlight: false });
-    }
-  },
-
-  reset: () => set({ user: null, loading: false, initialized: false, _inFlight: false }),
-
-  logout: async () => {
-    try {
-      await requestLogout();
-    } finally {
-      set({ user: null, loading: false });
-    }
-  },
+  setInitialized: (v) => set({ initialized: v }),
+  reset: () => set({ user: null, initialized: true }),
 }));
-
-export const useAuth = () =>
-  useAuthStore(
-    useShallow((s) => ({
-      user: s.user,
-      loading: s.loading,
-      initialized: s.initialized,
-    }))
-  );
-
-export const useIsAuthenticated = () => useAuthStore((s) => Boolean(s.user));
