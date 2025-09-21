@@ -40,7 +40,7 @@ public class NftService {
         if (walletAddress == null) return List.of();
 
         // 디버깅용
-        System.out.println(walletAddress);
+//        System.out.println(walletAddress);
 
         Web3j web3j = Web3j.build(new HttpService(rpcUrl));
         List<Long> verifiedIds = new ArrayList<>();

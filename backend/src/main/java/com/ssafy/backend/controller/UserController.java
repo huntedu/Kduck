@@ -84,6 +84,7 @@ public class UserController {
         return ResponseEntity.ok(userService.changeRole(userId));
     }
 
+    @Operation(summary = "유저 최근 거래(간략)")
     @GetMapping("/transaction/{userId}")
     public ResponseEntity<UserDtos.UserRecentTransactionsSimpleResponse> getUserRecent(
             @PathVariable Integer userId

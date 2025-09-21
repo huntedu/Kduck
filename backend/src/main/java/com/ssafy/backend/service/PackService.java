@@ -65,7 +65,7 @@
 
             // 카드 수량 분배: 팩 개수 / 카드 종류 수 (나머지는 앞에서부터 +1), current = total
             final int kinds = req.composition().size();
-            final int base  = Math.floorDiv(pack.getQuantity(), kinds);
+            final int base  = Math.floorDiv(pack.getQuantity(), kinds)*3;
             final int rem   = pack.getQuantity() % kinds;
 
             int idx = 0;
@@ -89,7 +89,7 @@
             int totalCardRemain = pack.getCompositionItems().stream()
                     .mapToInt(c -> c.getCurrentQuantity() != null ? c.getCurrentQuantity() : 0)
                     .sum();
-            if (totalCardRemain != pack.getQuantity()) {
+            if (totalCardRemain != pack.getQuantity()*3) {
                 throw new IllegalStateException(
                         "CARD_STOCK_MISMATCH: expected " + pack.getQuantity() + " but was " + totalCardRemain);
             }

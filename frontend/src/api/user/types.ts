@@ -1,59 +1,75 @@
 // src/api/user/types.ts
 
+// /api/auth/me
+export interface Me {
+  userId: number;
+  name: string;
+  email: string;
+  profileImageUrl: string | null;
+  role: string;
+  provider: 'google' | 'kakao' | 'GOOGLE' | 'KAKAO' | string;
+  walletAddress: string;
+  walletBalance: number;
+  nft_count: number;
+  createdAt: string;
+  nfts?: nft[];
+}
+
+// /api/user/{userId}
 export interface User {
   userId: number;
   name: string;
   email: string;
-  profileImageUrl: string;
+  profileImageUrl: string | null;
   role: string;
-  provider?: 'google' | 'kakao';
+  provider: 'google' | 'kakao' | 'GOOGLE' | 'KAKAO' | string;
   walletAddress: string;
-  joinedAt: string;
+  walletBalance: number;
+  nft_count: number;
+  createdAt: string;
+  nfts?: nft[];
 }
 
-export type WalletSummary = {
-  balance: number;
-};
+export type nft = {
+  nftid: number;
+  title: string;
+  artistName: string;
+  provider: string;
+  tokenId: string;
+  nftImageUrl: string;
+}
 
+// /api/user/{userId}/summary (모달용)
 export type UserSummary = {
   userId: number;
   name: string;
   email: string;
   profileImageUrl: string | null;
-  wallet: WalletSummary;
+  walletBalance: number;
 };
 
-export interface Provider {
-  providerId: number;
-  name: string;
-  profileImageUrl: string;
-  createdAt: string; // ISO TimeStamp
-}
 
-export type ProviderListResponse = {
-  providers: Provider[];
-};
-
+// /api/user (전체 유저 조회)
 export type UserListResponse = User[];
 
-export interface CreateUserRequest {
-  name: string;
-  email: string;
-}
+// /api/user/transaction/{userId}
+export type RecentTransaction = {
+  transactionId: string;
+  cardCoverImageUrl: string; // URL
+  cardName: string;
+  nftSerialNumber: string;
+  tradeRole: string;
+  price: number;
+  settledAt: string;         // TimeStamp
+};
 
-export interface UpdateUserRequest {
-  userId: number;
-  nickname?: string; // 명세에 nickname만 있음, name과 nickname이 혼용되는지 확인 필요
-  email?: string;
-  profileImageUrl?: string;
-}
-
+// /api/user/{userId}/profile-image 프로필 이미지 수정 요청(명세 기준)
 export interface UpdateProfileImageRequest {
   file: File;
 }
 
-// PATCH 응답 예시: 회원 정보 + 프로필 이미지
-export interface UpdateProfileImageResponse {
+// 프로필 이미지 수정 응답(명세 기준)
+export type UserAfterProfileImage = {
   id: number;
   name: string;
   email: string;
@@ -61,4 +77,22 @@ export interface UpdateProfileImageResponse {
   role: string;
   provider: string;
   walletAddress: string;
+};
+
+// 유저 생성/수정
+export type CreateUserRequest = { name: string; email: string };
+export type UpdateUserRequest = {
+  meta: { name: string; email: string | null };
+  file?: File; // 명세: file 포함 가능
+};
+
+// /api/user/providers (엔터사 정보 조회)
+export interface Provider {
+  providerId: number;
+  name: string;
+  profileImageUrl: string;
+  createdAt: string; // ISO TimeStamp
 }
+export type ProviderListResponse = {
+  providers: Provider[];
+};

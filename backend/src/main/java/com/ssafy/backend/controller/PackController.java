@@ -2,6 +2,8 @@ package com.ssafy.backend.controller;
 
 import com.ssafy.backend.dto.PackDtos;
 import com.ssafy.backend.service.PackService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -10,12 +12,14 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 
+@Tag(name = "Pack", description = "팩 생성/조회/오픈")
 @RestController
 @RequestMapping("/pack")
 @RequiredArgsConstructor
 public class PackController {
     private final PackService packService;
 
+    @Operation(summary = "팩 생성 (커버 업로드 포함)")
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> create(
             @RequestPart("meta") PackDtos.CreatePackRequest request,
@@ -25,6 +29,7 @@ public class PackController {
         return ResponseEntity.ok(response);
     }
 
+    @Operation(summary = "팩 목록 조회", description = "`status`, `limit` 쿼리 제공")
     @GetMapping
     public ResponseEntity<?> getPacks(@RequestParam(required = false) String status,
                                       @RequestParam(required = false) Integer limit){
@@ -34,6 +39,7 @@ public class PackController {
                 .body(packService.getPacks(status, limit));
     }
 
+    @Operation(summary = "팩 상세 조회")
     @GetMapping("/{packId}")
     public ResponseEntity<?> getPackDetail(@PathVariable("packId") Integer packId){
         return ResponseEntity.ok()

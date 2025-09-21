@@ -1,12 +1,13 @@
 // src/api/pack/index.ts
-
 import axiosInstance from '@/utils/axiosInstance';
 import {
   PackListResponse,
   PackDetailResponse,
   CreatePackRequest,
   CreatePackResponse,
+  PackOpenResponse
 } from './types';
+
 
 // 팩 조회 (status, limit)
 export async function getPacks(status: string = '', limit: number = 10): Promise<PackListResponse> {
@@ -34,4 +35,29 @@ export async function createPack(request: CreatePackRequest): Promise<CreatePack
     headers: { 'Content-Type': 'multipart/form-data' },
   });
   return response.data;
+}
+
+// 팩 오픈
+export async function openPack(params: {
+  packId: number;
+  userId: number;          // BE 요구: 쿼리로 전달
+  quantity: number;
+  idempotenKey?: string;   // 서버 철자 그대로
+}): Promise<PackOpenResponse> {
+  const { packId, userId, quantity, idempotenKey } = params;
+  const idem = idempotenKey ?? crypto.randomUUID();
+
+  // axiosInstance가 baseURL에 '/api'를 포함한다고 가정하여 경로는 '/pack/...'
+  const url = `/pack/${packId}/open?userId=${userId}`;
+
+  const { data } = await axiosInstance.post<PackOpenResponse>(url, {
+    quantity,
+    idempotencyKey: idem,
+  });
+
+  // orderedAt/ord erdAt 정규화(선택)
+  if (!data.orderedAt && (data as any).orderdAt) {
+    (data as any).orderedAt = (data as any).orderdAt;
+  }
+  return data;
 }
