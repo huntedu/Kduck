@@ -1,6 +1,7 @@
 package com.ssafy.backend.config;
 
 import com.ssafy.backend.security.CustomOAuth2UserService;
+import com.ssafy.backend.security.DevHeaderAuthFilter;
 import com.ssafy.backend.security.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -19,6 +20,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SecurityConfig {
     private final CustomOAuth2UserService customOAuth2UserService;
+    private final DevHeaderAuthFilter devHeaderAuthFilter;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -55,7 +57,10 @@ public class SecurityConfig {
 
 
                 .logout(Customizer.withDefaults());
-
+        if (devHeaderAuthFilter != null) {
+            http.addFilterBefore(devHeaderAuthFilter,
+                    org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
+        }
         return http.build();
     }
     @Bean
