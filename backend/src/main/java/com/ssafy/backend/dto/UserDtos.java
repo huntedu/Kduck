@@ -4,6 +4,8 @@ import com.ssafy.backend.enums.AuthProvider;
 import com.ssafy.backend.enums.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.List;
 
@@ -19,6 +21,7 @@ public final class UserDtos {
             Role role,       // enum name
             AuthProvider provider,   // enum name
             String walletAddress,
+            Integer walletBalance,
             Timestamp createdAt,
             List<UserNft> nfts
 
@@ -38,7 +41,8 @@ public final class UserDtos {
             Integer userId,
             String name,
             String email,
-            String profileImageUrl
+            String profileImageUrl,
+            Integer walletBalance
     ) {}
 
     public record ProvidersResponse(List<ProviderItem> providers) {

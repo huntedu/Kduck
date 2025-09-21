@@ -10,8 +10,7 @@ public final class CardDtos {
     public record CreateCardRequest(
             String title,
             String description,
-            String authorName,
-            Integer authorId
+            Integer agencyId
     ) {}
 
     public record CardResponse(
