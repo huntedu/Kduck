@@ -1,4 +1,8 @@
 // src/components/atoms/PackDetailThumbnailImage.tsx
 export function PackDetailThumbnailImage({ src, alt }: { src: string; alt: string }) {
-  return <img src={src} alt={alt} className="h-full w-auto object-contain" />;
+  return (
+    <div className="w-full aspect-[9/16] flex items-center justify-center overflow-hidden">
+      <img src={src} alt={alt} className="w-full h-full object-cover rounded-xl" />
+    </div>
+  );
 }

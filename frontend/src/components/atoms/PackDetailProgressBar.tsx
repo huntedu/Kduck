@@ -9,9 +9,13 @@ interface PackDetailProgressBarProps {
 }
 
 export function PackDetailProgressBar({ value, current, total }: PackDetailProgressBarProps) {
+  // const soldOut = current === 0;
   return (
     <div className="relative w-40">
-      <Progress value={value} className="h-6 rounded-full" />
+      <Progress
+        value={value}
+        className={"h-6 rounded-full overflow-hidden border-gradient"}
+      />
       <span className="absolute inset-0 flex items-center justify-center text-white text-base font-medium">
         {current} / {total}
       </span>
