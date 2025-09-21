@@ -10,8 +10,8 @@ interface PackDetailCardThumbnailProps {
 
 export function PackDetailCardThumbnail({ src, alt }: PackDetailCardThumbnailProps) {
   return (
-    <div className="w-20 h-20 flex items-center justify-center rounded-lg border border-gray-300 bg-gray-100 overflow-hidden">
-      <img src={src} alt={alt} className="w-16 h-16 object-contain" />
+    <div className="w-11 h-18 flex items-center justify-center rounded-lg border border-gray-300 bg-gray-100 overflow-hidden">
+      <img src={src} alt={alt} className="w-9 h-16 object-contain rounded-lg" />
     </div>
   );
 }
