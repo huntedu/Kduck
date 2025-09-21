@@ -1,14 +1,17 @@
 package com.ssafy.backend.controller;
 
 import com.ssafy.backend.IPFS.IPFSService;
+import com.ssafy.backend.domain.SoboruWallets;
 import com.ssafy.backend.domain.User;
 import com.ssafy.backend.dto.NftDtos;
 import com.ssafy.backend.dto.UserDtos;
 import com.ssafy.backend.repository.NftRepository;
+import com.ssafy.backend.repository.SoboruWalletRepository;
 import com.ssafy.backend.repository.UserRepository;
 import com.ssafy.backend.s3.S3UrlService;
 import com.ssafy.backend.security.UserPrincipal;
 import com.ssafy.backend.service.NftService;
+import com.ssafy.backend.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.persistence.EntityNotFoundException;
@@ -19,6 +22,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.List;
 
@@ -32,6 +36,8 @@ public class AuthController {
     private final NftService nftService;
     private final NftRepository nftRepository;
     private final IPFSService ipfsService;
+    private final SoboruWalletRepository soboruWalletRepository;
+    private final UserService userService;
 
     @Operation(summary = "구글 로그인 시작")
     @GetMapping("/login/google")
@@ -79,6 +85,9 @@ public class AuthController {
                 ))
                 .toList();
 
+        SoboruWallets wallet = soboruWalletRepository.findByUserIdForUpdate(userId)
+                .orElseThrow(() -> new IllegalArgumentException("wallet not found"));
+
         UserDtos.UserDetailResponse response = new UserDtos.UserDetailResponse(
                 u.getId(),
                 u.getName(),
@@ -87,10 +96,24 @@ public class AuthController {
                 u.getRole(),
                 u.getProvider(),
                 u.getWalletAddress(),
+                wallet==null? 0:wallet.getBalance().intValue(),
                 u.getCreatedAt(),
                 nftDtos
         );
 
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/me/summary")
+    @Operation(summary = "모달용 유저 요약 정보")
+    public ResponseEntity<?> getUserSummary(@AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(java.util.Map.of("message", "Unauthenticated"));
+        }
+
+        Integer userId = Integer.valueOf(principal.getUserId());
+
+        return ResponseEntity.ok(userService.getUserSummary(userId));
     }
 }
