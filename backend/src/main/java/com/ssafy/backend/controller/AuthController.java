@@ -66,42 +66,7 @@ public class AuthController {
         }
 
         Integer userId = Integer.valueOf(principal.getUserId());
-        User u = userRepository.findById(userId)
-                .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
-
-        String profileUrl = s3UrlService.presignedGet(u.getProfileImageBucket(), u.getProfileImageKey(), Duration.ofMinutes(30));
-
-        List<Long> verifiedIds = nftService.verifyUserNfts(userId);
-        List<NftDtos.MyPage> nftOverviews = nftRepository.findNftOverviewByIds(verifiedIds);
-
-        List<UserDtos.UserDetailResponse.UserNft> nftDtos = nftOverviews.stream()
-                .map(n -> new UserDtos.UserDetailResponse.UserNft(
-                        n.id(),
-                        n.title(),
-                        n.idolName(),
-                        n.authorName(),
-                        n.serialNum(),
-                        ipfsService.toIpfsUrl(n.imgCid(), n.imgFilename())
-                ))
-                .toList();
-
-        SoboruWallets wallet = soboruWalletRepository.findByUserIdForUpdate(userId)
-                .orElseThrow(() -> new IllegalArgumentException("wallet not found"));
-
-        UserDtos.UserDetailResponse response = new UserDtos.UserDetailResponse(
-                u.getId(),
-                u.getName(),
-                u.getEmail(),
-                profileUrl,
-                u.getRole(),
-                u.getProvider(),
-                u.getWalletAddress(),
-                wallet==null? 0:wallet.getBalance().intValue(),
-                u.getCreatedAt(),
-                nftDtos
-        );
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(userService.getUserDetail(userId));
     }
 
     @GetMapping("/me/summary")
