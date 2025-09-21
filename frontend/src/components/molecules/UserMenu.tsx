@@ -64,7 +64,7 @@ export function UserMenu() {
         <DropdownMenuSeparator className="my-2" />
 
         <DropdownMenuItem asChild>
-          <Link href="/profile" className="w-full rounded-md px-2 py-1.5 hover:bg-gray-100">프로필/마이페이지</Link>
+          <Link href="/profile/my" className="w-full rounded-md px-2 py-1.5 hover:bg-gray-100">프로필/마이페이지</Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/orders" className="w-full rounded-md px-2 py-1.5 hover:bg-gray-100">오퍼/대시보드</Link>
