@@ -3,6 +3,8 @@ package com.ssafy.backend.controller;
 import com.ssafy.backend.dto.OfferDtos;
 import com.ssafy.backend.security.UserPrincipal;
 import com.ssafy.backend.service.OfferService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,24 +15,28 @@ import java.nio.file.AccessDeniedException;
 import java.util.List;
 import java.util.Map;
 
+@Tag(name = "Offer", description = "오퍼 생성/조회/수락/거절/취소")
 @RestController
 @RequestMapping("/offer")
 @RequiredArgsConstructor
 public class OfferController {
     private final OfferService offerService;
 
+    @Operation(summary = "NFT 대상 오퍼 생성")
     @PostMapping("/nft")
     private ResponseEntity<?> createNftOffer(@RequestBody OfferDtos.CreateNftOfferRequest request){
         OfferDtos.OfferResponse created = offerService.createNftOffer(request);
         return  ResponseEntity.ok().body(created);
     }
 
+    @Operation(summary = "카드 전체 오퍼 생성", description = "카드에 속한 여러 NFT에 일괄 오퍼")
     @PostMapping("/card")
     private ResponseEntity<?> createCardOffer(@RequestBody OfferDtos.CreateCardOfferRequest request){
         List<OfferDtos.OfferResponse> created = offerService.createCardOffer(request);
         return  ResponseEntity.ok().body(created);
     }
 
+    @Operation(summary = "수신한 오퍼 목록 조회", description = "인증 필요")
     @GetMapping("/receive")
     private ResponseEntity<?> getReceivedOffers(@AuthenticationPrincipal UserPrincipal principal){
         if (principal == null) {
@@ -46,7 +52,7 @@ public class OfferController {
     }
 
 
-
+    @Operation(summary = "보낸 오퍼 목록 조회", description = "인증 필요")
     @GetMapping("/sent")
     private ResponseEntity<?> getSentOffers(@AuthenticationPrincipal UserPrincipal principal){
         if (principal == null) {
@@ -63,7 +69,7 @@ public class OfferController {
     }
 
 
-
+    @Operation(summary = "오퍼 수락", description = "인증 필요")
     @PostMapping("/accept/{offerId}")
     private ResponseEntity<?> acceptOffer(@PathVariable Integer offerId, @AuthenticationPrincipal UserPrincipal principal) throws Exception {
         if (principal == null) {
@@ -81,6 +87,8 @@ public class OfferController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("message", e.getMessage()));
         }
     }
+
+    @Operation(summary = "오퍼 거절", description = "인증 필요")
     @PostMapping(
             "/{offerId}/reject")
     public ResponseEntity<?> rejectOffer(
@@ -106,6 +114,7 @@ public class OfferController {
         }
     }
 
+    @Operation(summary = "오퍼 취소", description = "인증 필요")
     @DeleteMapping("/{offerId}/cancel")
     public ResponseEntity<?> cancelOffer(
             @PathVariable Integer offerId,
