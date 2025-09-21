@@ -2,6 +2,8 @@
 'use client';
 import { create } from 'zustand';
 import type { User } from '@/api/user/types';
+import { AxiosInstance } from 'axios';
+import axiosInstance from '@/utils/axiosInstance';
 
 type AuthState = {
   user: User | null;
@@ -15,6 +17,10 @@ type AuthActions = {
   setInitialized: (v: boolean) => void;
   reset: () => void;
 };
+
+export async function logout(): Promise<void> {
+  await axiosInstance.post('./auth/logout', {}, { withCredentials: true })
+}
 
 export const useAuthStore = create<AuthState & AuthActions>((set) => ({
   user: null,

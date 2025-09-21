@@ -13,11 +13,13 @@ import { useAuthStore } from '@/store/auth';
 import { useUserSummary } from '@/hooks/useUserSummary'
 import Link from 'next/link'
 import { useMemo } from 'react'
+import { logout as apiLogout } from '@/api/auth';
+
 
 export function UserMenu() {
   const user = useAuthStore((s) => s.user)
   const balance = useAuthStore((s) => s.balance)
-  const logout = useAuthStore((s) => s.reset)
+  const reset  = useAuthStore((s) => s.reset)
 
   // ✅ 로그인 상태에서만 잔액 주기적 갱신
   useUserSummary(user?.userId)
@@ -72,8 +74,13 @@ export function UserMenu() {
           <button
             className="w-full rounded-md px-2 py-1.5 text-left hover:bg-gray-100"
             onClick={async () => {
-              await logout();
-              window.location.href = '/';
+              try {
+                await apiLogout();
+              } catch {
+              } finally {
+                reset();
+                window.location.href = '/';
+              }
             }}
           >
             로그아웃
