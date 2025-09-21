@@ -89,7 +89,7 @@
             int totalCardRemain = pack.getCompositionItems().stream()
                     .mapToInt(c -> c.getCurrentQuantity() != null ? c.getCurrentQuantity() : 0)
                     .sum();
-            if (totalCardRemain != pack.getQuantity()) {
+            if (totalCardRemain != pack.getQuantity()*3) {
                 throw new IllegalStateException(
                         "CARD_STOCK_MISMATCH: expected " + pack.getQuantity() + " but was " + totalCardRemain);
             }
