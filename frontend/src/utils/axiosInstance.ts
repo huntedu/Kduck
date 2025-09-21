@@ -10,8 +10,6 @@ const axiosInstance = axios.create({
   timeout: 10000,
 });
 
-// 인터셉터 설정 등 공통 기능 추가 가능
-
 export default axiosInstance;
 
 // 응답 인터셉터: 401/419 등 인증 만료 시 전역 상태 정리
@@ -19,19 +17,14 @@ axiosInstance.interceptors.response.use(
   (res) => res,
   (error) => {
     const status = error?.response?.status;
-    const url = error?.config?.url ?? '';
-
-    const isAuthEndpoint = url.includes('/auth/'); // 예: /auth/me, /auth/logout 등
-
-    if ((status === 401 || status === 419) && isAuthEndpoint) {
+    if (status === 401 || status === 419) {
       try {
+        // zustand store 직접 접근
         useAuthStore.getState().reset();
       } catch (e) {
         console.warn('auth reset 실패', e);
       }
     }
-
-
     return Promise.reject(error);
   }
 );
