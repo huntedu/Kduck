@@ -6,6 +6,7 @@ import type {
   RecentTransaction, CreateUserRequest, UpdateUserRequest,
   UserAfterProfileImage,
   UserListResponse,
+  nft,
 } from './types';
 
 // 내 유저 정보 조회(로그인 유저)
@@ -74,4 +75,9 @@ export async function updateUser(userId: number, req: UpdateUserRequest): Promis
     withCredentials: true,
     headers: { 'Content-Type': 'multipart/form-data' },
   });
+}
+
+export async function getUserNfts(userId: number): Promise<nft[]> {
+  const user = await getUser(userId)
+  return user?.nfts ?? []
 }

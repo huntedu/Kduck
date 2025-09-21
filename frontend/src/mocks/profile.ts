@@ -6,7 +6,7 @@ export type EntryItem = {
   status: string;
   date: string;
   imageUrl?: string;
-  amount?: string; // "30,000 소보드" 형태
+  amount?: string; // "30,000 소보로" 형태
   type?: '구매' | '판매'; // 거래 타입
   serialNumber?: string; // 일련번호
 };
@@ -57,7 +57,7 @@ export const mockEntries: EntryItem[] = [
     status: '거래완료', 
     date: '2025.09.25', 
     imageUrl: '/placeholder.png',
-    amount: '30,000 소보드',
+    amount: '30,000 소보로',
     type: '구매',
     serialNumber: '0xabc123'
   },
@@ -67,7 +67,7 @@ export const mockEntries: EntryItem[] = [
     status: '거래완료', 
     date: '2025.09.24', 
     imageUrl: '/placeholder.png',
-    amount: '25,000 소보드',
+    amount: '25,000 소보로',
     type: '판매',
     serialNumber: '0xdef456'
   },
@@ -77,7 +77,7 @@ export const mockEntries: EntryItem[] = [
     status: '거래완료', 
     date: '2025.09.23', 
     imageUrl: '/placeholder.png',
-    amount: '40,000 소보드',
+    amount: '40,000 소보로',
     type: '구매',
     serialNumber: '0xghi789'
   },
@@ -87,7 +87,7 @@ export const mockEntries: EntryItem[] = [
     status: '거래완료', 
     date: '2025.09.22', 
     imageUrl: '/placeholder.png',
-    amount: '35,000 소보드',
+    amount: '35,000 소보로',
     type: '판매',
     serialNumber: '0xjkl012'
   },
@@ -97,7 +97,7 @@ export const mockEntries: EntryItem[] = [
     status: '거래완료', 
     date: '2025.09.21', 
     imageUrl: '/placeholder.png',
-    amount: '28,000 소보드',
+    amount: '28,000 소보로',
     type: '구매',
     serialNumber: '0xmno345'
   },
@@ -107,7 +107,7 @@ export const mockEntries: EntryItem[] = [
     status: '거래완료', 
     date: '2025.09.20', 
     imageUrl: '/placeholder.png',
-    amount: '32,000 소보드',
+    amount: '32,000 소보로',
     type: '판매',
     serialNumber: '0xpqr678'
   },

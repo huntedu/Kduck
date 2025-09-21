@@ -1,52 +1,59 @@
 // src/features/profile/edit/organisms/ProfileEditForm.tsx
-
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { Save, X } from 'lucide-react';
-import SectionCard from '../atoms/SectionCard';
-import ProfileAvatarEdit from '../molecules/ProfileAvatarEdit';
-import ProfileBasicsForm from '../molecules/ProfileBasicsForm';
-import SocialLinksForm from '../molecules/SocialLinksForm';
-import AccountReadonly from '../molecules/AccountReadonly';
-import DangerZone from '../molecules/DangerZone';
 import { useProfileEditForm } from '@/hooks/useProfileEditForm';
-import type { ProfileEditModel } from '@/types/profileEdit';
+import { Save, X } from 'lucide-react';
+import { useRef } from 'react';
+import SectionCard from '../atoms/SectionCard';
+import AccountReadonly from '../molecules/AccountReadonly';
+import ProfileAvatarEdit from '../molecules/ProfileAvatarEdit';
 
-export default function ProfileEditForm({ initial }: { initial: ProfileEditModel }) {
+type Props = {
+  initial: {
+    userId: number;
+    name: string;
+    email: string;
+    profileImageUrl: string | null;
+    provider: string;
+    walletAddress: string;
+    createdAt: string;
+  };
+};
+
+export default function ProfileEditForm({ initial }: Props) {
   const {
-    form, update, reset, save,
+    name, setName,
+    email, setEmail,
+    profileImageUrl,
     isEditing, setIsEditing,
-    profileImage, setProfileImage,
-    dirty,
+    dirty, save, reset, uploadImage,
   } = useProfileEditForm(initial);
+
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const onSaveClick = async () => {
     try {
-      const result = await save();
-      console.log('프로필 저장 결과:', result);
+      await save();
       setIsEditing(false);
     } catch (e: any) {
-      alert(e.message ?? '저장 중 오류가 발생했습니다.');
+      alert(e?.message ?? '저장 중 오류가 발생했습니다.');
     }
   };
 
   return (
     <>
-      {/* 헤더 영역(페이지 템플릿에서 감싸도 됨) */}
+      {/* 헤더 */}
       <div className="mb-8 flex items-center justify-between">
         <div className="flex items-center gap-6">
           <ProfileAvatarEdit
-            name={form.name}
-            src={profileImage}
+            name={name}
+            src={profileImageUrl || undefined}
             editable={isEditing}
-            onUploadClick={() => {
-              // TODO: 파일 업로드 모달/인풋 연결
-              console.log('업로드 클릭');
-            }}
+            onUploadClick={() => fileRef.current?.click()}
           />
           <div>
-            <h2 className="text-2xl font-semibold">{form.name}의 프로필</h2>
+            <h2 className="text-2xl font-semibold">{name}의 프로필</h2>
             <p className="text-gray-600">프로필 정보를 수정하세요</p>
           </div>
         </div>
@@ -65,25 +72,48 @@ export default function ProfileEditForm({ initial }: { initial: ProfileEditModel
           )}
         </div>
       </div>
-      {/* 기본 정보 */}
-      <SectionCard title="기본 정보">
-        <ProfileBasicsForm
-          name={form.name}
-          email={form.email}
-          bio={form.bio}
-          onChange={update}
-          disabled={!isEditing}
-        />
-      </SectionCard>
 
-      {/* 소셜 링크 */}
-      <SectionCard title="소셜 링크">
-        <SocialLinksForm
-          twitter={form.twitter}
-          instagram={form.instagram}
-          onChange={update}
-          disabled={!isEditing}
-        />
+      {/* 숨김 파일 인풋: 이미지 업로드 */}
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          try {
+            await uploadImage(f); // PATCH /user/{id}/profile-image
+          } catch (err: any) {
+            alert(err?.message ?? '이미지 업로드 실패');
+          } finally {
+            e.currentTarget.value = '';
+          }
+        }}
+      />
+
+      {/* 기본 정보(이름/이메일만) */}
+      <SectionCard title="기본 정보">
+        <div className="grid gap-4 md:grid-cols-2">
+          <label className="flex flex-col gap-1">
+            <span className="text-sm text-gray-600">이름</span>
+            <input
+              className="rounded-md border px-3 py-2"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              disabled={!isEditing}
+            />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-sm text-gray-600">이메일</span>
+            <input
+              className="rounded-md border px-3 py-2"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              disabled={!isEditing}
+            />
+          </label>
+        </div>
       </SectionCard>
 
       {/* 계정 정보 (읽기 전용) */}
@@ -92,16 +122,8 @@ export default function ProfileEditForm({ initial }: { initial: ProfileEditModel
           provider={String(initial.provider)}
           email={initial.email}
           walletAddress={initial.walletAddress}
-          joinedAt={initial.joinedAt}
+          joinedAt={initial.createdAt}
           userId={initial.userId}
-        />
-      </SectionCard>
-
-      {/* 위험 구역 */}
-      <SectionCard className="border-red-200 bg-red-50">
-        <DangerZone
-          onDelete={() => console.log('계정 삭제')}
-          onDisconnect={() => console.log('지갑 해제')}
         />
       </SectionCard>
     </>

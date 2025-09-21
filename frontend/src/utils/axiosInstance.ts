@@ -6,8 +6,10 @@ const BASE_URL = 'https://www.kduck.store/api';
 const axiosInstance = axios.create({
   baseURL: BASE_URL,
   withCredentials: true,
-  headers: { 'Content-Type': 'application/json' },
-  timeout: 10000,
+  headers: {
+    'Content-Type': 'application/json',
+    'X-DEV-USER': 'qwer4359@naver.com',
+  },  timeout: 10000,
 });
 
 export default axiosInstance;

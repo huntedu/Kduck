@@ -1,8 +1,8 @@
-// src/components/organisms/EntryList.tsx
+// src/components/organisms/ProfileEntryList.tsx
 "use client";
-import Image from "next/image";
-import { CheckCircle } from "lucide-react";
 import type { EntryItem } from "@/mocks/profile"; // 타입을 mocks에서 가져오기
+import { CheckCircle } from "lucide-react";
+import Image from "next/image";
 
 export function EntryList({ entries }: { entries: EntryItem[] }) {
   if (!entries?.length) {
@@ -47,7 +47,7 @@ export function EntryList({ entries }: { entries: EntryItem[] }) {
               <div className={`text-sm font-medium ${
                 e.type === '구매' ? 'text-blue-600' : 'text-purple-600'
               }`}>
-                {e.type} {e.amount || '30,000 소보드'}
+                {e.type} {e.amount || '30,000 소보로'}
               </div>
               <div className="text-xs text-gray-500">{e.date}</div>
             </div>

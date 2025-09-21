@@ -1,9 +1,9 @@
 // src/components/organisms/PackPurchaseOpen.tsx
 'use client';
-import { usePurchase } from '@/store/purchase';
 import { Button } from '@/components/ui/button';
-import { useRouter } from 'next/navigation';
+import { usePurchase } from '@/store/purchase';
 import { Home, Undo2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 
 export default function PackPurchaseOpen() {
@@ -24,7 +24,7 @@ export default function PackPurchaseOpen() {
           {/* 상단: 마이페이지로 이동 (흰색 버튼) */}
           <Button
             className="w-full bg-white text-black hover:bg-white/90"
-            onClick={() => { closePackOpen(); router.push('/profile') }}
+            onClick={() => { closePackOpen(); router.push('/profile/my') }}
           >
             <Home className="mr-2 size-4" />
             마이페이지로 이동
