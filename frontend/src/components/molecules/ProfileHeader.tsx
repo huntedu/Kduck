@@ -2,8 +2,6 @@
 "use client";
 
 import type { User } from "@/api/user/types";
-import type { UserProfile as StdUserProfile } from "@/api/profile/types";
-import { toUserProfile } from "@/lib/adapters/userProfile";
 
 import { GradientRing } from "@/components/atoms/GradientRing";
 import { StatPill } from "@/components/atoms/StatPill";
@@ -14,13 +12,12 @@ import Link from "next/link";
 import dayjs from "dayjs";
 
 type Props = {
-  user: User | StdUserProfile; // 둘 다 지원
+  user: User;
   showEditButton?: boolean; // 수정 버튼 표시 여부
 };
 
 
 export function ProfileHeader({ user, showEditButton = true }: Props) {
-  const u = toUserProfile(user); // ← 표준화 + 목업 보강
   return (
     <div className="
       rounded-2xl border border-gray-200 p-6 md:p-8
@@ -30,7 +27,7 @@ export function ProfileHeader({ user, showEditButton = true }: Props) {
         <GradientRing>
           <div className="rounded-full bg-white p-[3px]">
             <Avatar className="h-24 w-24">
-              <AvatarImage src={user.profileImageUrl} alt={user.name} />
+              <AvatarImage src={user.profileImageUrl || ''} alt={user.name} />
               <AvatarFallback>{user.name?.[0] || "U"}</AvatarFallback>
             </Avatar>
           </div>
@@ -59,11 +56,10 @@ export function ProfileHeader({ user, showEditButton = true }: Props) {
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-gray-600">
             <StatPill>{user.email}</StatPill>
             <StatPill>{user.role}</StatPill>
-            <StatPill>지갑: {u.walletAddress ? `${u.walletAddress.slice(0, 6)}...` : "연동안됨"}</StatPill>
-            <StatPill>NFT {u.nftCount}개</StatPill>
-            <StatPill>연동: {u.provider}</StatPill>
-            {u.joinedAt && (
-              <StatPill>{dayjs(u.joinedAt).format("YYYY.MM.DD 가입")}</StatPill>
+            <StatPill>지갑: {user.walletAddress ? `${user.walletAddress.slice(0, 6)}...` : "연동안됨"}</StatPill>
+            <StatPill>연동: {user.provider || "unknown"}</StatPill>
+            {user.createdAt && (
+              <StatPill>{dayjs(user.createdAt).format("YYYY.MM.DD 가입")}</StatPill>
             )}
           </div>
         </div>
