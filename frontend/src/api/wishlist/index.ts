@@ -4,22 +4,22 @@ import type { UserWishlistResponse, WishlistCountResponse, WishlistMutateRequest
 
 // 카드별 위시리스트 수 조회
 export async function getWishlistCountByCard(cardId: number): Promise<WishlistCountResponse> {
-  const { data } = await axiosInstance.get(`/api/wishlist/cards/${cardId}`, { withCredentials: true });
+  const { data } = await axiosInstance.get(`/wishlist/cards/${cardId}`, { withCredentials: true });
   return data;
 }
 
 // 위시 등록
 export async function addWishlist(req: WishlistMutateRequest): Promise<void> {
-  await axiosInstance.post('/api/wishlist', req, { withCredentials: true });
+  await axiosInstance.post('/wishlist', req, { withCredentials: true });
 }
 
 // 위시 삭제
 export async function removeWishlist(req: WishlistMutateRequest): Promise<void> {
-  await axiosInstance.delete('/api/wishlist', { data: req, withCredentials: true });
+  await axiosInstance.delete('/wishlist', { data: req, withCredentials: true });
 }
 
 // 유저별 위시리스트 조회
 export async function getUserWishlist(UserId: number): Promise<UserWishlistResponse> {
-    const { data } = await axiosInstance.get(`/api/wishlist/profiles/${UserId}`, { withCredentials: true });
+    const { data } = await axiosInstance.get(`/wishlist/profiles/${UserId}`, { withCredentials: true });
     return data;
   }
