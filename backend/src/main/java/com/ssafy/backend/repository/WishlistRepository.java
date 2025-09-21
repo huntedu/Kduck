@@ -45,10 +45,10 @@ public interface WishlistRepository extends JpaRepository<Wishlist, Long> {
            select 
              c.id        as cardId,
              c.title     as cardTitle,
-             c.imgCid       as imgcid,
-             c.imgFilename  as imgfilename,
-             c.videoCid as videocid,
-             c.videoFilename as videofilename
+             c.imgCid       as imgCid,
+             c.imgFilename  as imgFilename,
+             c.videoCid as videoCid,
+             c.videoFilename as videoFilename
            from Wishlist w
            join w.card c
            where w.user.id = :userId
