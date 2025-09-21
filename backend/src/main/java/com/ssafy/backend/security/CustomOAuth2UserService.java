@@ -2,11 +2,16 @@ package com.ssafy.backend.security;
 
 import com.ssafy.backend.blockchain.WalletGenerator;
 import com.ssafy.backend.blockchain.WalletInfo;
+import com.ssafy.backend.domain.SoboruWallets;
 import com.ssafy.backend.domain.User;
 import com.ssafy.backend.enums.AuthProvider;
 import com.ssafy.backend.enums.Role;
+import com.ssafy.backend.kms.KmsService;
+import com.ssafy.backend.repository.SoboruWalletRepository;
 import com.ssafy.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
@@ -15,14 +20,18 @@ import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class CustomOAuth2UserService extends DefaultOAuth2UserService {
     private final UserRepository userRepository;
     private final WalletGenerator walletGenerator;
+    private final SoboruWalletRepository soboruWalletRepository;
+    private final KmsService kmsService;
 
     @Override
     @Transactional
@@ -44,40 +53,54 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                 : info.getName();
         String email = info.getEmail();
 
-        User user;
-        if (email != null) {
-            user = userRepository.findByEmailAndProvider(email, provider).orElseGet(() -> {
-                // ★ 신규 생성 시 지갑 생성
-                WalletInfo wallet;
-                try { wallet = walletGenerator.createWallet(); }
-                catch (Exception e) { throw new IllegalStateException("지갑 생성 실패", e); }
+        User user = (email != null)
+                ? userRepository.findByEmailAndProvider(email, provider).orElse(null)
+                : null;
 
-                return User.builder()
-                        .name(safeName)
-                        .email(email)
-                        .provider(provider)
-                        .role(Role.USER)
-                        .walletAddress(wallet.getAddress())
-                        .walletPrivateKey(wallet.getPrivateKey())
-                        .build();
-            });
-        } else {
-            // 이메일 없는 프로바이더 대비: placeholder
+        if (user == null) {
             WalletInfo wallet;
-            try { wallet = walletGenerator.createWallet(); }
-            catch (Exception e) { throw new IllegalStateException("지갑 생성 실패", e); }
+            try {
+                wallet = walletGenerator.createWallet();
+            } catch (Exception e) {
+                throw new IllegalStateException("지갑 생성 실패", e);
+            }
 
             user = User.builder()
                     .name(safeName)
-                    .email(provider.name().toLowerCase() + "_" + info.getId() + "@placeholder.local")
+                    .email(email != null ? email : provider.name().toLowerCase() + "_" + info.getId() + "@placeholder.local")
                     .provider(provider)
                     .role(Role.USER)
                     .walletAddress(wallet.getAddress())
-                    .walletPrivateKey(wallet.getPrivateKey())
+                    .walletPrivateKey(kmsService.encrypt(wallet.getPrivateKey()))
                     .build();
+        } else {
+            if (user.getWalletAddress() == null || user.getWalletPrivateKey() == null) {
+                WalletInfo wallet;
+                try {
+                    wallet = walletGenerator.createWallet();
+                } catch (Exception e) {
+                    throw new IllegalStateException("지갑 생성 실패", e);
+                }
+                user = user.toBuilder()
+                        .walletAddress(wallet.getAddress())
+                        .walletPrivateKey(kmsService.encrypt(wallet.getPrivateKey())) // ★ 암호화
+                        .build();
+            }
         }
 
         user = userRepository.save(user);
+
+        if (!soboruWalletRepository.existsByUserId(user.getId())) {
+            SoboruWallets soboruWallet = SoboruWallets.builder()
+                    .userId(user.getId())
+                    .balance(BigDecimal.valueOf(1_000_000L))
+                    .build();
+            try {
+                soboruWalletRepository.save(soboruWallet);
+            } catch (DataIntegrityViolationException dup) {
+                log.warn("Wallet already created concurrently for userId={}", user.getId(), dup);
+            }
+        }
 
         var authorities = List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));
         var customOauth2User = new CustomOauth2User(info, raw.getAttributes(), authorities, provider);
