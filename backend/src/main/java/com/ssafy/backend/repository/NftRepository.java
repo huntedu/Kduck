@@ -87,4 +87,7 @@ public interface NftRepository extends JpaRepository<NFT, Long> {
     where n.id in :ids
     """)
     List<NftDtos.MyPage> findNftOverviewByIds(@Param("ids") List<Long> ids);
+
+    @Query("SELECT COUNT(DISTINCT n.ownerId) FROM NFT n")
+    long countDistinctOwnerId();
 }
