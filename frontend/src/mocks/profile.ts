@@ -1,4 +1,4 @@
-import { UserProfile } from "@/api/profile/types";
+import { User } from "@/api/user/types";
 
 export type EntryItem = {
   id: string;
@@ -11,7 +11,7 @@ export type EntryItem = {
   serialNumber?: string; // 일련번호
 };
 
-export const mockProfile: UserProfile = {
+export const mockProfile: User = {
   userId: 12345,
   name: "크덕",
   email: "duck@example.com",
@@ -19,32 +19,33 @@ export const mockProfile: UserProfile = {
   role: "USER",
   provider: "google",
   walletAddress: "0x1234...abcd",
-  nftCount: 3,
-  joinedAt: "2025-09-16T10:00:00Z",
+  walletBalance: 30_000,
+  nft_count: 3,
+  createdAt: "2025-09-16T10:00:00Z",
   nfts: [
     {
-      nftId: 1,
+      nftid: 1,
       title: "K-POP Special Card #1",
-      artist: "에스파",
+      artistName: "에스파",
       provider: "SM",
       tokenId: "0xabc123",
-      cardImageUrl: "/images/nft-card1.png",
+      nftImageUrl: "/images/nft-card1.png",
     },
     {
-      nftId: 2,
+      nftid: 2,
       title: "Limited Edition #7",
-      artist: "뉴진스",
+      artistName: "뉴진스",
       provider: "HYBE",
       tokenId: "0xdef456",
-      cardImageUrl: "/images/nft-card2.png",
+      nftImageUrl: "/images/nft-card2.png",
     },
     {
-      nftId: 3,
+      nftid: 3,
       title: "Concert Ticket NFT",
-      artist: "세븐틴",
+      artistName: "세븐틴",
       provider: "Pledis",
       tokenId: "0xghi789",
-      cardImageUrl: "/images/nft-card3.png",
+      nftImageUrl: "/images/nft-card3.png",
     },
   ],
 };
