@@ -1,8 +1,11 @@
 package com.ssafy.backend.dto;
 
 import com.ssafy.backend.enums.AuthProvider;
+import com.ssafy.backend.enums.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.List;
 
@@ -15,19 +18,20 @@ public final class UserDtos {
             String name,
             String email,
             String profileImageUrl,
-            String role,       // enum name
-            String provider,   // enum name
+            Role role,       // enum name
+            AuthProvider provider,   // enum name
             String walletAddress,
-            Timestamp joinedAt,
+            Integer walletBalance,
+            Timestamp createdAt,
             List<UserNft> nfts
 
     ) {
         public record UserNft(
-            Integer nftId,
+            Long nftId,
             String title,
             String artistName,
             String provider,
-            String tokenId,
+            Integer seiralNum,
             String nftImageUrl
         ){}
 
@@ -37,7 +41,8 @@ public final class UserDtos {
             Integer userId,
             String name,
             String email,
-            String profileImageUrl
+            String profileImageUrl,
+            Integer walletBalance
     ) {}
 
     public record ProvidersResponse(List<ProviderItem> providers) {
@@ -69,4 +74,18 @@ public final class UserDtos {
             String provider,
             String walletAddress
     ) {}
+
+    public record UserRecentTransactionsSimpleResponse(
+            List<Item> items
+    ) {
+        public record Item(
+                Long transactionId,
+                String cardCoverImageUrl,
+                String cardName,
+                String nftSerialNumber,
+                String tradeRole,
+                Long price,
+                Timestamp settledAt
+        ) {}
+    }
 }

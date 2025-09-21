@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "w3s.link", pathname: "/ipfs/**" },
       { protocol: "https", hostname: "soboro-profile.s3.ap-southeast-2.amazonaws.com", pathname: "/profiles/**" },
+      { protocol: "https", hostname: "picsum.photos", pathname: "/**" }, // Mock 데이터용
+      { protocol: "https", hostname: "randomuser.me", pathname: "/api/portraits/**" }, // Mock 데이터용
     ],
   },
 };

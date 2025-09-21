@@ -9,7 +9,7 @@ const MOCK_NFTS: Nft[] = [
     artist: "Artist A",
     provider: "SM",
     tokenId: "0xabc123",
-    cardImageUrl: "/images/nft-card1.png",
+    cardImageUrl: "\images\nft-pack.png",
   },
   {
     nftId: 2,
@@ -17,7 +17,7 @@ const MOCK_NFTS: Nft[] = [
     artist: "Artist B",
     provider: "HYBE",
     tokenId: "0xdef456",
-    cardImageUrl: "/images/nft-card2.png",
+    cardImageUrl: "\images\nft-pack.png",
   },
 ];
 

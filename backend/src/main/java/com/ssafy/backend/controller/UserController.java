@@ -29,7 +29,8 @@ public class UserController {
 
     @GetMapping("/{userId}")
     @Operation(summary = "유저 상세 정보")
-    public ResponseEntity<?> getUserDetail(@PathVariable Integer userId) {
+    public ResponseEntity<?> getUserDetail(@PathVariable Integer userId) throws Exception {
+        // NftSerivce
         return ResponseEntity.ok(userService.getUserDetail(userId));
     }
 
@@ -81,6 +82,13 @@ public class UserController {
             @PathVariable Integer userId
     ) {
         return ResponseEntity.ok(userService.changeRole(userId));
+    }
+
+    @GetMapping("/transaction/{userId}")
+    public ResponseEntity<UserDtos.UserRecentTransactionsSimpleResponse> getUserRecent(
+            @PathVariable Integer userId
+    ) {
+        return ResponseEntity.ok(userService.getUserRecent(userId));
     }
 
 }

@@ -3,16 +3,27 @@ package com.ssafy.backend.service;
 import com.ssafy.backend.IPFS.ExecUtils;
 import com.ssafy.backend.IPFS.IPFSService;
 import com.ssafy.backend.domain.Card;
+import com.ssafy.backend.domain.Listing;
+import com.ssafy.backend.domain.User;
 import com.ssafy.backend.dto.CardDtos;
+import com.ssafy.backend.enums.ListingStatus;
 import com.ssafy.backend.repository.CardRepository;
+import com.ssafy.backend.repository.ListingRepository;
+import com.ssafy.backend.repository.TransactionRepository;
+import com.ssafy.backend.repository.UserRepository;
+import com.ssafy.backend.s3.S3UrlService;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.beans.factory.annotation.Value;
 
+import java.awt.print.Pageable;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Timestamp;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -23,7 +34,12 @@ import java.util.Objects;
 public class CardService {
 
     private final CardRepository cardRepository;
+    private final UserRepository userRepository;
     private final IPFSService ipfsService;
+    private final ListingRepository listingRepository;
+    private final TransactionRepository transactionRepository;
+    private final S3UrlService  s3UrlService;
+
     public CardDtos.CardResponse create(CardDtos.CreateCardRequest meta,
                                         MultipartFile coverImage,
                                         MultipartFile video) throws Exception {
@@ -45,11 +61,12 @@ public class CardService {
             if (video != null && !video.isEmpty()) {
                 videoCid = uploadSingleToIpfs(rootTmp, "video", video);
             }
-
+            User agency = userRepository.findById(meta.authorId())
+                    .orElseThrow(() -> new EntityNotFoundException("User not found: "));
             Card card = Card.builder()
                     .title(meta.title())
                     .description(meta.description())
-                    .authorName(meta.authorName())
+                    .authorName(agency.getName())
                     .authorId(meta.authorId())
                     .imgCid(imgCid)
                     .videoCid(videoCid)
@@ -107,6 +124,42 @@ public class CardService {
         Card c = card.getCard();
         String imgUrl = ipfsService.toIpfsUrl(c.getImgCid(), c.getImgFilename());
         String videoUrl = ipfsService.toIpfsUrl(c.getVideoCid(), c.getVideoFilename());
+        Timestamp now = new Timestamp(System.currentTimeMillis());
+        List<Listing> activeListings = listingRepository.findActiveByCardId(Long.valueOf(cardId), ListingStatus.ACTIVE, now);
+
+        List<CardDtos.CardDetailResponse.Listing> listingDtos = activeListings.stream()
+                .map(l -> {
+                    var seller = l.getSeller();
+                    var nft = l.getNft();
+                    return new CardDtos.CardDetailResponse.Listing(
+                            l.getId().intValue(),
+                            seller.getId(),
+                            seller.getName(),
+                            s3UrlService.presignedGet(seller.getProfileImageBucket(), seller.getProfileImageBucket(), Duration.ofMinutes(30)),
+                            nft.getSerialNum() == null ? null : nft.getSerialNum().toString(),
+                            null,
+                            new java.sql.Timestamp(l.getExpiresAt().getTime()),
+                            l.getPrice(),
+                            l.getCreatedAt()
+                    );
+                }).toList();
+
+        var top5 = transactionRepository.findRecentCompletedByCardId(cardId, PageRequest.of(0, 5));
+
+        List<CardDtos.CardDetailResponse.Transaction> txDtos = top5.stream()
+                .map(t -> {
+                    var buyer = t.getBuyer();
+                    var nft = t.getNft();
+                    return new CardDtos.CardDetailResponse.Transaction(
+                            t.getId().intValue(),
+                            buyer.getId(),
+                            buyer.getName(),
+                            s3UrlService.presignedGet(buyer.getProfileImageBucket(), buyer.getProfileImageKey(), Duration.ofMinutes(30)),
+                            nft.getSerialNum() == null ? null : nft.getSerialNum().toString(),
+                            t.getPrice(),
+                            t.getCreatedAt()
+                    );
+                }).toList();
 
         return new CardDtos.CardDetailResponse(
                 new CardDtos.CardDetailResponse.Card(
@@ -121,8 +174,8 @@ public class CardService {
                         videoUrl,
                         c.getCreatedAt()
                 ),
-                Collections.emptyList(),
-                Collections.emptyList()
+                txDtos,
+                listingDtos
         );
     }
 

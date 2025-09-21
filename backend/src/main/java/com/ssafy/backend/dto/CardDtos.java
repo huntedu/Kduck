@@ -1,5 +1,6 @@
 package com.ssafy.backend.dto;
 
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.List;
 
@@ -9,7 +10,6 @@ public final class CardDtos {
     public record CreateCardRequest(
             String title,
             String description,
-            String authorName,
             Integer authorId
     ) {}
 
@@ -65,7 +65,7 @@ public final class CardDtos {
                 String userName,
                 String profileImageUrl,
                 String nftSerialNumber,
-                Integer price,
+                BigDecimal price,
                 Timestamp createdAt
         ) {}
 
@@ -77,7 +77,7 @@ public final class CardDtos {
                 String nftSerialNumber,
                 Timestamp startsAt,
                 Timestamp endsAt,
-                Integer price,
+                Long price,
                 Timestamp createdAt
         ) {}
     }

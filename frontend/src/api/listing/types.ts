@@ -1,0 +1,31 @@
+export interface PurchaseRequest {
+  buyerId: number;
+}
+
+export interface Transaction {
+  id: number;
+  refType: string;
+  quantity: number;
+  status: string;
+  completedAt: string;
+  createdAt: string;
+  buyerId: number;
+  sellerId: number;
+  nftId: number;
+  listingId: number;
+  offerId: number | null;
+}
+
+export interface Nft {
+  id: number;
+  userId: number;
+}
+
+export interface PurchaseResponse {
+  transaction: Transaction;
+  nft: Nft;
+}
+
+export interface CancelListingRequest {
+  sellerId: number;
+}

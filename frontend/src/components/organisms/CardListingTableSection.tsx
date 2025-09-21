@@ -3,10 +3,16 @@
 import React from "react";
 import Link from "next/link";
 import { UserIcon, Hash, DollarSign, LinkIcon } from "lucide-react";
+import { useCardPurchase } from "@/store/cardPurchase";
+import { cancelListing } from "@/api/listing";
+import { useMyUserId } from "@/hooks/useMyUserId";
 import { CardListingListSectionProps } from "@/types/card";
 
-export function CardListingTableSection({ listings }: CardListingListSectionProps) {
+// card prop 추가
+export function CardListingTableSection({ listings, card }: CardListingListSectionProps) {
   const hasScroll = listings.length > 4;
+  const { openWithListing } = useCardPurchase();
+  const myUserId = useMyUserId();
 
   return (
     <section className="rounded-xl border p-0 mt-2 bg-gray-50">
@@ -58,9 +64,30 @@ export function CardListingTableSection({ listings }: CardListingListSectionProp
                 <td className="py-4 text-lg font-mono text-gray-700 text-center">{listing.nftSerialNumber}</td>
                 <td className="py-4 text-lg text-gray-700 text-center">{listing.price.toLocaleString()} 소보로</td>
                 <td className="py-4 text-center">
-                  <button className="px-6 py-3 rounded bg-gradient-to-r from-blue-400 to-purple-500 text-white shadow hover:opacity-90 transition">
-                    구매하기
-                  </button>
+                  {myUserId === listing.sellerId ? (
+                      <button
+                        onClick={async () => {
+                          if (window.confirm('판매를 취소하시겠습니까?')) {
+                            try {
+                              await cancelListing(listing.listingId, listing.sellerId);
+                              window.location.reload();
+                            } catch (e) {
+                              alert('판매 취소에 실패했습니다.');
+                            }
+                          }
+                        }}
+                        className="px-5 py-3 rounded bg-gray-200 text-gray-700 hover:bg-gray-300 transition text-base font-medium leading-normal"
+                    >
+                      판매취소
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => openWithListing(listing, card)}
+                        className="px-5 py-3 rounded bg-gradient-to-r from-blue-400 to-purple-500 text-white shadow hover:opacity-90 transition text-base font-medium leading-normal"
+                    >
+                      구매하기
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}
