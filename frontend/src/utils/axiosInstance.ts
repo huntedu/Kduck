@@ -6,7 +6,10 @@ const BASE_URL = 'https://www.kduck.store/api';
 const axiosInstance = axios.create({
   baseURL: BASE_URL,
   withCredentials: true,
-  headers: { 'Content-Type': 'application/json' },
+  headers: { 
+    'Content-Type': 'application/json',
+    'X-DEV-USER': 'paktesoo@gmail.com',   // !!git push할 때 지울것!!
+   },
   timeout: 30000,
 });
 
