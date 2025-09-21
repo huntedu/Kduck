@@ -24,7 +24,7 @@ export default function Providers({ children }: { children: ReactNode }) {
 
     (async () => {
       try {
-        const me = await getMe(); // /auth/me (쿠키 필요, 401이면 throw)
+        const me = await getMe();
         if (cancelled) return;
         setUser(me);
         setInitialized(true);

@@ -1,12 +1,12 @@
 //src/components/molecules/MyNftCard.tsx
 "use client";
 import Image from "next/image";
-import type { Nft } from "@/api/profile/types";
+import type { nft } from "@/api/user/types";
 import { Button } from "@/components/ui/button";
 import { Eye, Heart, ShoppingCart } from "lucide-react";
 
 type Props = {
-  nft: Nft;
+  nft: nft;
   showWishlistActions?: boolean; // 위시리스트에서 사용할 때 다른 액션 표시
 };
 
@@ -20,7 +20,7 @@ export function MyNftCard({ nft, showWishlistActions = false }: Props) {
     ">
       <div className="relative h-48 bg-gray-100">
       <Image
-          src={nft.cardImageUrl || "/images/nft-pack.png"}
+          src={nft.nftImageUrl || "/images/nft-pack.png"}
           alt={nft.title}
           fill
           className="object-cover"
@@ -45,7 +45,7 @@ export function MyNftCard({ nft, showWishlistActions = false }: Props) {
       {/* NFT 정보 */}
       <div className="p-4 space-y-2">
         <h3 className="font-medium text-sm">{nft.title}</h3>
-        <p className="text-xs text-gray-600">아티스트명: {nft.artist}</p>
+        <p className="text-xs text-gray-600">아티스트명: {nft.artistName}</p>
         <p className="text-xs text-gray-600">발행회사: {nft.provider}</p>
         <p className="text-xs text-gray-600">일련번호: {nft.tokenId}</p>
         

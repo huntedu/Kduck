@@ -1,75 +1,77 @@
 // src/api/user/index.ts
 
 import axiosInstance from '@/utils/axiosInstance';
-import {
-  User,
-  UserSummary,
-  ProviderListResponse,
+import type {
+  Me, User, UserSummary, ProviderListResponse,
+  RecentTransaction, CreateUserRequest, UpdateUserRequest,
+  UserAfterProfileImage,
   UserListResponse,
-  CreateUserRequest,
-  UpdateUserRequest,
-  UpdateProfileImageRequest,
-  UpdateProfileImageResponse,
 } from './types';
+
+// 내 유저 정보 조회(로그인 유저)
+export async function getMe(): Promise<Me> {
+  const { data } = await axiosInstance.get('/api/auth/me', { withCredentials: true });
+  return data;
+}
 
 // 유저 전체 조회
 export async function getAllUsers(): Promise<UserListResponse> {
-  const response = await axiosInstance.get('/user');
-  return response.data;
+  const { data } = await axiosInstance.get('/api/auth/me', { withCredentials: true });
+  return data;
 }
 
 // 유저 정보 조회
 export async function getUser(userId: number): Promise<User> {
-  const response = await axiosInstance.get(`/user/${userId}`);
-  return response.data;
+  const { data } = await axiosInstance.get(`/user/${userId}`);
+  return data;
 }
 
 // 모달용 유저 정보 조회
 export async function getUserSummary(userId: number): Promise<UserSummary> {
-  const response = await axiosInstance.get(`/user/${userId}/summary`);
-  return response.data;
+  const { data } = await axiosInstance.get(`/user/${userId}/summary`);
+  return data;
 }
 
-// 엔터사 정보 조회
-export async function getProviders(): Promise<ProviderListResponse> {
-  const response = await axiosInstance.get('/user/provider');
-  return response.data;
+// 유저 상세 페이지 최근 거래 조회
+export async function getUserRecentTransactions(userId: number): Promise<RecentTransaction[]> {
+  const { data } = await axiosInstance.get(`/api/user/transaction/${userId}`, { withCredentials: true });
+  return data;
 }
 
-// 내 정보 조회
-export async function getMe(): Promise<User> {
-  console.log("API 호출 → /auth/me");
-  const response = await axiosInstance.get('/auth/me');
-  console.log("API 응답", response.status, response.data);
-  return response.data;
+// 엔터사 정보(제공자) 목록
+export async function getUserProviders(): Promise<ProviderListResponse> {
+  const { data } = await axiosInstance.get('/api/user/providers', { withCredentials: true });
+  return data;
+}
+
+// 프로필 이미지 수정 (PATCH multipart/form-data)
+export async function patchUserProfileImage(userId: number, file: File): Promise<UserAfterProfileImage> {
+  const fd = new FormData();
+  fd.append('file', file);
+  const { data } = await axiosInstance.patch(`/api/user/${userId}/profile-image`, fd, {
+    withCredentials: true,
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return data;
 }
 
 // 유저 생성
-export async function createUser(request: CreateUserRequest): Promise<User> {
-  const response = await axiosInstance.post('/user', request);
-  return response.data;
+export async function createUser(body: CreateUserRequest): Promise<void> {
+  await axiosInstance.post('/api/user', body, { withCredentials: true });
 }
 
 // 유저 삭제
 export async function deleteUser(userId: number): Promise<void> {
-  await axiosInstance.delete(`/user/${userId}`);
+  await axiosInstance.delete(`/api/user/${userId}`, { withCredentials: true });
 }
 
-// 유저 정보 수정
-export async function updateUser(request: UpdateUserRequest): Promise<User> {
-  const response = await axiosInstance.put(`/user/${request.userId}`, request);
-  return response.data;
-}
-
-// 프로필 이미지 수정
-export async function updateProfileImage(
-  userId: number,
-  request: UpdateProfileImageRequest
-): Promise<UpdateProfileImageResponse> {
-  const formData = new FormData();
-  formData.append('file', request.file);
-  const response = await axiosInstance.patch(`/user/${userId}/profile-image`, formData, {
+// 유저 정보 수정 (UPDATE → PUT/PATCH 명세상 업데이트, multipart)
+export async function updateUser(userId: number, req: UpdateUserRequest): Promise<void> {
+  const fd = new FormData();
+  fd.append('meta', new Blob([JSON.stringify(req.meta)], { type: 'application/json' }));
+  if (req.file) fd.append('file', req.file);
+  await axiosInstance.put(`/api/user/${userId}`, fd, {
+    withCredentials: true,
     headers: { 'Content-Type': 'multipart/form-data' },
   });
-  return response.data;
 }

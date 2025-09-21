@@ -61,13 +61,13 @@ public class CardService {
             if (video != null && !video.isEmpty()) {
                 videoCid = uploadSingleToIpfs(rootTmp, "video", video);
             }
-            User agency = userRepository.findById(meta.authorId())
+            User agency = userRepository.findById(meta.agencyId())
                     .orElseThrow(() -> new EntityNotFoundException("User not found: "));
             Card card = Card.builder()
                     .title(meta.title())
                     .description(meta.description())
                     .authorName(agency.getName())
-                    .authorId(meta.authorId())
+                    .authorId(meta.agencyId())
                     .imgCid(imgCid)
                     .videoCid(videoCid)
                     .imgFilename(imgFilename)
