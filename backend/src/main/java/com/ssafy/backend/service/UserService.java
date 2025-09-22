@@ -93,7 +93,10 @@ public class UserService {
 
         String newEmail = req.email() != null ? req.email() : user.getEmail();
 
-        var ref = file.isEmpty() ? null : s3StorageService.uploadProfileImage(file);
+        var ref = (file != null && !file.isEmpty()) ? s3StorageService.uploadProfileImage(file) : null;
+
+        String bucket = ref != null ? ref.bucket() : user.getProfileImageBucket();
+        String key = ref != null ? ref.key() : user.getProfileImageKey();
 
         User updated = User.builder()
             .id(userId)
@@ -101,8 +104,8 @@ public class UserService {
             .email(newEmail)
             .walletAddress(user.getWalletAddress())
             .walletPrivateKey(user.getWalletPrivateKey())
-            .profileImageBucket(ref.bucket())
-            .profileImageKey(ref.key())
+            .profileImageBucket(bucket)
+            .profileImageKey(key)
             .role(user.getRole())
             .provider(user.getProvider())
             .build();
