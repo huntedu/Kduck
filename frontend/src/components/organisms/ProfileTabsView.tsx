@@ -3,8 +3,8 @@
 import { nft } from "@/api/user/types";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { EntryItem } from "@/mocks/profile"; // 타입을 mocks에서 가져오기
-import { EntryList } from "./ProfileEntryList";
 import { ProfileNftGrid } from "./MyNftGrid";
+import { EntryList } from "./ProfileEntryList";
 import { ProfileWishlistGrid } from "./ProfileWishListGrid";
 
 export function ProfileTabsView({

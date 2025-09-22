@@ -1,16 +1,15 @@
 // src/components/molecules/NFTCard.tsx
 'use client'
-import React, { useState } from "react";
-import Link from 'next/link'
-import Image from 'next/image'
-import { Card, CardContent } from '@/components/ui/card'
-import { Progress } from '@/components/ui/progress'
-import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
-import type { MarketCard } from '@/types/nftMarket'
-import MetaItem from '@/components/atoms/MetaItem'
-import { Flag, Star, Tag } from 'lucide-react'
-import { motion, useReducedMotion } from 'framer-motion'
+import MetaItem from '@/components/atoms/MetaItem';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import type { MarketCard } from '@/types/nftMarket';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Flag, Star, Tag } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useState } from "react";
 
 
 export default function NFTCard({ nft }: { nft: MarketCard }) {
@@ -29,12 +28,7 @@ export default function NFTCard({ nft }: { nft: MarketCard }) {
       whileHover={reduce ? {} : { y: -2, scale: 1.015 }}
       transition={{ type: 'spring', stiffness: 260, damping: 22, mass: 0.6 }}
     >
-      <Card
-        className="
-          overflow-hidden p-0 rounded-xl card-holo-outline backdrop-blur-md
-          shadow-sm hover:shadow-lg
-        "
-      >
+      <Card className="relative isolate overflow-hidden p-0 rounded-xl card-holo-outline backdrop-blur-md shadow-sm hover:shadow-lg">
         <Link href={`/card/detail/${nft.id}`} className="group block" aria-label={`${nft.title} 상세로 이동`}>
           <div
             className="relative w-full aspect-[2/3] rounded-t-[inherit] overflow-hidden"
