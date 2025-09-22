@@ -43,8 +43,10 @@ public class UserService {
     private final KmsService kmsService;
     private final IPFSService ipfsService;
     private final NftService nftService;
+    private final IdolRepository idolRepository;
 
     private static final int RECENT_LIMIT = 20;
+    private final ListingRepository listingRepository;
 
     @Transactional
     public UserDtos.UserResponse create(UserDtos.CreateUserRequest request) {
@@ -162,19 +164,26 @@ public class UserService {
         Map<Integer, Card> cardMap = cardRepository.findAllById(cardIds).stream()
             .collect(Collectors.toMap(Card::getId, Function.identity()));
 
+
+
         List<UserDtos.UserDetailResponse.UserNft> nftDtos = nfts.stream()
             .map(n -> {
+                boolean is_sell = listingRepository.existsByNft(n);
                 Card c = null;
                 if (n.getCardId() != null) {
                     c = cardMap.get(n.getCardId().intValue());
                 }
+
+                Idol idol = idolRepository.findById(Long.valueOf(c.getIdolId())).orElseThrow(() -> new EntityNotFoundException("Idol not found: "));
                 return new UserDtos.UserDetailResponse.UserNft(
                     n.getId() != null ? n.getId() : null,
+                    c.getId(),
                     c != null ? c.getTitle() : null,
+                        idol.getName(),
                     c != null ? c.getAuthorName() : null,
-                    u.getProvider() != null ? u.getProvider().name() : null,
                     n.getSerialNum(),
-                    ipfsService.toIpfsUrl(c.getImgCid(),c.getImgFilename())
+                    ipfsService.toIpfsUrl(c.getImgCid(),c.getImgFilename()),
+                        is_sell ? "SALE" : "NOT_SALE"
                 );
             })
             .toList();
