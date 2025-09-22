@@ -14,7 +14,7 @@ export default function OfferDashboardPage() {
           <AlertDescription className="!justify-items-center !text-center text-sm text-neutral-900 dark:text-neutral-300 leading-relaxed break-keep">
             오퍼 수락 시 수수료가 차감되고 자동 정산됩니다
             <br />
-            거래 완료 시 수수료는 아티스트의 수익으로 일부 귀속됩니다
+            거래 완료 시 수수료의 일부는 아티스트의 수익으로 귀속됩니다
             <br />
             안전한 소보로로 신뢰할 수 있는 거래를 경험하세요
           </AlertDescription>
