@@ -21,3 +21,25 @@ export function dDayFromNow(iso?: string | null): string {
   const days = Math.floor(left / DAY);
   return days === 0 ? 'D-Day' : `D-${days}`;  // 당일 리빌도 D-Day
 }
+
+// 오퍼 잔여 시간 유틸
+/** 만료 여부 */
+export function isExpired(iso?: string | null): boolean {
+  if (!iso) return false;
+  return new Date(iso).getTime() <= Date.now();
+}
+
+/** 남은 시간 포맷: "10일 8시간 11분 32초" (0 이하면 "만료") */
+export function formatRemain(iso?: string | null): string {
+  if (!iso) return '-';
+  let ms = new Date(iso).getTime() - Date.now();
+  if (ms <= 0) return '만료';
+  const S = 1000, M = 60 * S, H = 60 * M, D = 24 * H;
+
+  const d = Math.floor(ms / D); ms -= d * D;
+  const h = Math.floor(ms / H); ms -= h * H;
+  const m = Math.floor(ms / M); ms -= m * M;
+  const s = Math.floor(ms / S);
+
+  return `${d}일 ${h}시간 ${m}분 ${s}초`;
+}
