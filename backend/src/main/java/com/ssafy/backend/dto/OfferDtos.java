@@ -43,6 +43,7 @@ public class OfferDtos {
             Integer serialNumber,
             String userName,
             BigDecimal price,
+            OfferStatus status,
             Timestamp createdAt,
             Timestamp expiredAt
     ){}

@@ -1,25 +1,45 @@
 // src/components/organisms/KPISection.tsx
 "use client";
 import { MetricCard } from "@/components/molecules/MetricCard";
-import { statsOverviewMock } from "@/mocks/statsOverview.mock";
+import { useQuery } from '@tanstack/react-query';
+import { getStatsOverview } from '@/api/kpi';
+
 
 type MetricItem = { value: number | string; label: string };
 
 type Props = { metrics?: MetricItem[] };
 
 export function KPISection({ metrics }: Props) {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['kpi'],
+    queryFn: getStatsOverview,
+  });
+
   const defaultMetrics: MetricItem[] = [
-    { value: statsOverviewMock.ongoingListingsCount, label: "진행중 경매" },
-    { value: statsOverviewMock.totalTradedVolume.toLocaleString(), label: "총 거래량" },
-    { value: statsOverviewMock.HoldingUsersCount, label: "활성 유저" },
+    { value: 0, label: '진행중 판매' },
+    { value: 0, label: '누적 거래' },
+    { value: 0, label: '활성 유저' },
   ];
 
-  const data = metrics ?? defaultMetrics;
+  const apiMetrics: MetricItem[] =
+    data
+      ? [
+          { value: data.listingsCount, label: '진행중 판매' },
+          { value: data.transactionsCount.toLocaleString(), label: '누적 거래' },
+          { value: data.usersCount, label: '활성 유저' },
+        ]
+      : defaultMetrics;
+
+  const view = metrics ?? apiMetrics;
 
   return (
-    <div className="mx-auto flex max-w-5xl justify-center gap-6 mb-10">
-      {data.map((m) => (
-        <MetricCard key={m.label} value={m.value} label={m.label} />
+    <div className="mx-auto mb-10 flex max-w-5xl justify-center gap-6">
+      {view.map((m) => (
+        <MetricCard
+          key={m.label}
+          value={isLoading || isError ? '—' : m.value}
+          label={m.label}
+        />
       ))}
     </div>
   );

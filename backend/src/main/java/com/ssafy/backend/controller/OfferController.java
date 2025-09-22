@@ -90,7 +90,7 @@ public class OfferController {
 
     @Operation(summary = "오퍼 거절", description = "인증 필요")
     @PostMapping(
-            "/{offerId}/reject")
+            "/reject/{offerId}")
     public ResponseEntity<?> rejectOffer(
             @PathVariable Integer offerId,
             @AuthenticationPrincipal UserPrincipal principal
@@ -115,7 +115,7 @@ public class OfferController {
     }
 
     @Operation(summary = "오퍼 취소", description = "인증 필요")
-    @DeleteMapping("/{offerId}/cancel")
+    @DeleteMapping("/cancel/{offerId}")
     public ResponseEntity<?> cancelOffer(
             @PathVariable Integer offerId,
             @AuthenticationPrincipal UserPrincipal principal
@@ -138,6 +138,18 @@ public class OfferController {
                     .body(Map.of("message", e.getMessage()));
         }
     }
+
+    @DeleteMapping("/{offerId}")
+    public ResponseEntity<?> deleteOffer(@PathVariable Integer offerId) {
+        try{
+            offerService.deleteOffer(offerId);
+            return ResponseEntity.ok().build();
+        }catch (IllegalArgumentException e){
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("message", e.getMessage()));
+        }
+    }
+
 //    @GetMapping("/receive/{userId}")
 //    private ResponseEntity<?> getReceivedOffers(@PathVariable("userId") Integer userId){
 //        List<OfferDtos.OfferReceivedResponse> list = offerService.getReceivedOffers(userId);

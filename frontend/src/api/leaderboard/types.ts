@@ -1,73 +1,68 @@
-export interface NftMaxRankingItem {
+// src/api/leaderboard/types.ts
+
+// BE와 1:1
+export interface RankDelta {
   rank: number;
-  nft: {
-    nftId: number;
-    name: string;
-    serialNumber: string;
-    price: number;
-    cardCoverImageUrl: string;
-  };
+  rankChange: number | null;
+  rankChangeStatus: 'UP' | 'DOWN' | 'SAME';
+  prevRank: number | null;
 }
+
 export interface NftMaxRankingResponse {
-  items: NftMaxRankingItem[];
+  asOf: string;
+  snapshotInterval: number;
+  items: Array<
+    {
+      nft: {
+        nftId: number;
+        name: string;
+        serialNumber: string;
+        price: number;
+        prevPrice: number;
+        priceChange: number;
+        priceChangeStatus: 'UP' | 'DOWN' | 'SAME';
+        cardCoverImageUrl: string;
+      };
+    } & RankDelta
+  >;
 }
 
-export interface UserMaxRankingItem {
-  rank: number;
-  user: {
-    userId: number;
-    name: string;
-    profileImageUrl: string;
-  };
-  topNft: {
-    nftId: number;
-    serialNumber: string;
-    price: number;
-    cardCoverImageUrl: string;
-  };
-}
 export interface UserMaxRankingResponse {
-  items: UserMaxRankingItem[];
+  items: Array<{
+    rank: number;
+    user: { userId: number; name: string; profileImageUrl: string };
+    topNft: { nftId: number; serialNumber: string; price: number; cardCoverImageUrl: string };
+  }>;
 }
 
-export interface IdolSumRankingItem {
-  rank: number;
-  idol: {
-    idolId: number;
-    name: string;
-    idolImageUrl: string;
-  };
-  totalValue: number;
-  nftCount: number;
-}
 export interface IdolSumRankingResponse {
-  items: IdolSumRankingItem[];
+  asOf: string;
+  snapshotInterval: number;
+  items: Array<
+    {
+      idol: {
+        idolId: number;
+        idolName: string;
+        groupId: number;
+        groupName: string;
+        idolImageUrl: string;
+        totalPrice: number;
+      };
+    } & RankDelta
+  >;
 }
 
-export interface GroupSumRankingItem {
-  rank: number;
-  group: {
-    groupId: number;
-    name: string;
-    groupImageUrl: string;
-  };
-  totalValue: number;
-  nftCount: number;
-}
 export interface GroupSumRankingResponse {
-  items: GroupSumRankingItem[];
-}
-
-export interface UserSumRankingItem {
-  rank: number;
-  user: {
-    userId: number;
-    name: string;
-    profileImageUrl: string;
-  };
-  totalValue: number;
-  holdingCount: number;
-}
-export interface UserSumRankingResponse {
-  items: UserSumRankingItem[];
+  asOf: string;
+  snapshotInterval: number;
+  items: Array<
+    {
+      group: {
+        groupId: number;
+        groupName: string;
+        groupImageUrl: string;
+        totalPrice: number;
+      };
+    } & RankDelta
+  >;
 }
