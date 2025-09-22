@@ -19,16 +19,16 @@ export function CardNftOwnerFilterBar({
   onReset,
 }: CardNftOwnerFilterBarProps) {
   return (
-    <div className="border rounded-lg p-5 mb-2 bg-gray-50 flex items-center justify-between gap-3">
+    <div className="border rounded-lg p-5 mb-2 bg-gray-50 flex items-center justify-between gap-3 dark:text-black">
       <input
         type="text"
         placeholder="시리얼 넘버, 소유자 검색"
-        className="flex-grow px-3 py-3 border rounded"
+        className="flex-grow px-3 py-3 border rounded dark:border-gray-300"
         value={searchTerm}
         onChange={onSearchTermChange}
       />
       <select
-        className="w-44 px-3 py-3 border rounded"
+        className="w-44 px-3 py-3 border rounded dark:border-gray-300"
         value={sortOrder}
         onChange={onSortOrderChange}
       >

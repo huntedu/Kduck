@@ -1,6 +1,7 @@
 //src/components/molecules/ProfileNftCard.tsx
 "use client";
 import type { nft } from "@/api/user/types";
+import OfferButton from "@/components/atoms/OfferButton";
 import { WishToggleButton } from '@/components/atoms/WishToggleButton';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from '@/components/ui/card';
@@ -32,12 +33,12 @@ export function ProfileNftCard({
   onToggleWishlist,
   wished = false,
 }: Props) {
-  const reduce = useReducedMotion()
-  const title = nft.title || 'Untitled NFT'
-  const artist = nft.artistName || '-'
-  const provider = nft.provider || '-'
-  const seiralNum = nft.seiralNum || 0
-  const imageUrl = nft.nftImageUrl
+  const reduce = useReducedMotion();
+  const title = nft.title || "Untitled NFT";
+  const artist = nft.artistName || "-";
+  const provider = nft.provider || "-";
+  const seiralNum = nft.seiralNum || 0;
+  const imageUrl = nft.nftImageUrl;
   const detailHref = `/card/detail/${nft.cardId}`;
 
   return (
@@ -64,17 +65,8 @@ export function ProfileNftCard({
               <div className="absolute top-2 right-2">
                 <WishToggleButton
                   cardId={nft.cardId}
-                  // userId 미전달 시 ['me'] 캐시에서 추론
-                  onAuthRequired={() => {
-                    // openLoginModal();
-                  }}
-                  // (선택) 외부에 통지 필요하면 onChange로 후속 처리
-                  onChange={(next) => {
-                    onToggleWishlist?.(nft);
-                    console.log('wishlist toggled:', next);
-                  }}
-                  variant="icon-overlay"
                   size="sm"
+                  variant="icon-overlay"
                 />
               </div>
             )}
@@ -126,13 +118,10 @@ export function ProfileNftCard({
               </Button>
             ) : (
               showOfferButton && (
-                <Button
-                  onClick={() => onOffer?.(nft)}
+                <OfferButton
+                  cardId={nft.cardId}
                   className="w-full rounded-full btn-holo-fill text-white"
-                  aria-label="오퍼 보내기"
-                >
-                  Offer
-                </Button>
+                />
               )
             )}
           </div>

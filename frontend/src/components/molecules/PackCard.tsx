@@ -47,7 +47,7 @@ export default function PackCard({ pack }: { pack: Pack }) {
     <Card className="overflow-hidden p-0 gap-2 rounded-xl border-none card-holo-outline">
       {/* 상세로 이동: 이미지 클릭 */}
       <Link href={`/pack/detail/${pack.packId}`} className="group block" aria-label={`${pack.title} 상세로 이동`}>
-        <div className="relative z-0 w-full aspect-[4/3] cursor-pointer rounded-t-[inherit] overflow-hidden">
+        <div className="relative z-0 w-full aspect-[2/3] cursor-pointer rounded-t-[inherit] overflow-hidden">
           <img
             src={pack.coverImageUrl ?? '/placeholder.png'}
             alt={pack.title}

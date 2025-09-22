@@ -9,14 +9,14 @@ import { CardTopTransactionSectionProps } from "@/types/card";
 export function CardTopTransactionSection({ transactions }: CardTopTransactionSectionProps) {
   return (
     <section className="rounded-xl border border-gray-400 p-6 mt-8 bg-white">
-      <div className="flex items-center mb-4 gap-2 font-bold text-lg">
+      <div className="flex items-center mb-4 gap-2 font-bold text-lg dark:text-black">
         <CheckCircle size={20} />
         최고 체결가 NFT Top 5
       </div>
-      <section className="rounded-xl border p-1 mt-3 bg-gray-50">
+      <section className="rounded-xl border p-1 mt-3 bg-gray-50 dark:border-gray-300">
         <table className="w-full text-base">
           <thead>
-            <tr className="border-b">
+            <tr className="border-b dark:border-gray-300">
               <th className="py-3 text-gray-500 font-normal text-center align-middle">
                 <span className="inline-flex items-center justify-center gap-2 w-full">
                   <User size={16} />

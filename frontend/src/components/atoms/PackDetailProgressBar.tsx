@@ -16,7 +16,7 @@ export function PackDetailProgressBar({ value, current, total }: PackDetailProgr
         value={value}
         className={"h-6 rounded-full overflow-hidden border-gradient"}
       />
-      <span className="absolute inset-0 flex items-center justify-center text-white text-base font-medium">
+      <span className="absolute inset-0 flex items-center justify-center text-gray-200 text-base font-semibold">
         {current} / {total}
       </span>
     </div>

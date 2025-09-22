@@ -7,13 +7,11 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Heart, Loader2 } from 'lucide-react';
-import { useMemo } from 'react';
 
 type Props = {
   cardId: number;
   userId?: number;
   onAuthRequired?: () => void;
-  onChange?: (nextWished: boolean) => void;
   variant?: 'icon-overlay' | 'inline';
   className?: string;
   size?: 'sm' | 'md' | 'lg';
@@ -23,37 +21,27 @@ export function WishToggleButton({
   cardId,
   userId,
   onAuthRequired,
-  onChange,
   variant = 'icon-overlay',
   className,
   size = 'sm',
 }: Props) {
   const qc = useQueryClient();
-  const cachedMe = qc.getQueryData<{ userId?: number }>(['me']);
-  const currentUserId = useMemo(() => userId ?? cachedMe?.userId, [userId, cachedMe?.userId]);
+  const key = ['wishlistCount', cardId] as const;
 
   // 1) 최초 상태를 서버에서 조회 (각 카드별)
-  const { data, isLoading: isInitLoading } = useQuery({
-    queryKey: ['wishlistCount', cardId],
+  const { data, isLoading } = useQuery({
+    queryKey: key,
     queryFn: () => getWishlistCountByCard(cardId),
     enabled: Number.isFinite(cardId),
     staleTime: 60_000,
-    refetchOnWindowFocus: false,
   });
 
   const wished = Boolean(data?.wishedByMe);
-  const key = ['wishlistCount', cardId] as const;
 
   // 공통 페이로드
   const buildReq = (): WishlistMutateRequest | null => {
-    if (!currentUserId) return null;
-    return { userId: currentUserId, cardId };
-  };
-
-  const invalidateMyWishlist = async () => {
-    if (currentUserId) {
-      await qc.invalidateQueries({ queryKey: ['wishlist', currentUserId] });
-    }
+    if (!userId) return { userId: 0 as any, cardId };
+    return { userId, cardId };
   };
 
   const addMut = useMutation({
@@ -62,28 +50,8 @@ export function WishToggleButton({
       if (!req) throw new Error('AUTH_REQUIRED');
       await addWishlist(req);
     },
-    onMutate: async () => {
-      await qc.cancelQueries({ queryKey: key });   // 💥 레이스 차단
-      const prev = qc.getQueryData<WishlistCountResponse>(key);
-      // 낙관치
-      qc.setQueryData<WishlistCountResponse>(key, (old) => {
-        const base = old ?? { cardId, wishCount: 0, wishedByMe: false };
-        return { ...base, wishedByMe: true };
-      });
-      onChange?.(true);
-      return { prev }; // 스냅샷 저장
-    },
-    onError: (err, _v, ctx) => {
-      if ((err as Error)?.message === 'AUTH_REQUIRED') onAuthRequired?.();
-      // 롤백
-      if (ctx?.prev) qc.setQueryData(key, ctx.prev);
-      else qc.setQueryData<WishlistCountResponse>(key, { cardId, wishCount: 0, wishedByMe: false });
-      onChange?.(false);
-    },
-    onSettled: () => {
-      qc.invalidateQueries({ queryKey: key });     // 최신값 재검증
-      invalidateMyWishlist();
-    },
+    onError: (err) => { if ((err as Error)?.message === 'AUTH_REQUIRED') onAuthRequired?.(); },
+    onSettled: () => { qc.invalidateQueries({ queryKey: key }); },
   });
 
   const removeMut = useMutation({
@@ -92,42 +60,28 @@ export function WishToggleButton({
       if (!req) throw new Error('AUTH_REQUIRED');
       await removeWishlist(req);
     },
-    onMutate: async () => {
-      await qc.cancelQueries({ queryKey: key });
-      const prev = qc.getQueryData<WishlistCountResponse>(key);
-      qc.setQueryData<WishlistCountResponse>(key, (old) => {
-        const base = old ?? { cardId, wishCount: 0, wishedByMe: true };
-        return { ...base, wishedByMe: false };
-      });
-      onChange?.(false);
-      return { prev };
-    },
-    onError: (err, _v, ctx) => {
-      if ((err as Error)?.message === 'AUTH_REQUIRED') onAuthRequired?.();
-      if (ctx?.prev) qc.setQueryData(key, ctx.prev);
-      else qc.setQueryData<WishlistCountResponse>(key, { cardId, wishCount: 0, wishedByMe: true });
-      onChange?.(true);
-    },
-    onSettled: () => {
-      qc.invalidateQueries({ queryKey: key });
-      invalidateMyWishlist();
-    },
+    onError: (err) => { if ((err as Error)?.message === 'AUTH_REQUIRED') onAuthRequired?.(); },
+    onSettled: () => { qc.invalidateQueries({ queryKey: key }); },
   });
 
   const pending = addMut.isPending || removeMut.isPending;
-  const loading = isInitLoading || pending;
+  const loading = isLoading || pending;
 
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     // 카드 전체가 Link일 수 있으니 버블링 차단
     e.preventDefault();
     e.stopPropagation();
+    if (loading) return;
 
-    if (!currentUserId) {
-      onAuthRequired?.();
-      return;
-    }
-    if (loading) return;  
-    wished ? removeMut.mutate() : addMut.mutate();
+    // 즉시 반전 표시
+    qc.setQueryData<WishlistCountResponse>(key, (prev) => {
+      const base = prev ?? { cardId, wishCount: 0, wishedByMe: false };
+      return { ...base, wishedByMe: !wished };
+    });
+
+    // 서버 반영
+    if (wished) removeMut.mutate();
+    else addMut.mutate();
   };
 
   const isIcon = variant === 'icon-overlay';

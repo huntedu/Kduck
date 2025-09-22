@@ -17,7 +17,7 @@ export default function RevealCard({ pack }: { pack: Pack }) {
     <Card className="group overflow-hidden p-0 gap-2 rounded-xl border-none card-holo-outline">
       {/* 상단 이미지 꽉 차게 */} {/* 이미지 클릭 시 상세 페이지로 이동 */}
       <Link href={`/pack/detail/${pack.packId}`}>
-        <div className="relative z-0 w-full aspect-[4/3] rounded-t-[inherit] overflow-hidden">
+        <div className="relative z-0 w-full aspect-[2/3] rounded-t-[inherit] overflow-hidden">
           <img
             src={pack.coverImageUrl ?? '/placeholder.png'}
             alt={pack.title}

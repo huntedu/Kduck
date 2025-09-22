@@ -7,12 +7,13 @@ const nextConfig: NextConfig = {
   // 이미지 원격 도메인 허용: 카드 imgUrl (ipfs) 용
   images: {
     remotePatterns: [
-      { protocol: 'https', hostname: '**.ipfs.w3s.link' },
-      { protocol: 'https', hostname: 'w3s.link' },
       { protocol: "https", hostname: "w3s.link", pathname: "/ipfs/**" },
+      // 기존 (정적 게이트웨이 경로형: https://w3s.link/ipfs/<cid>/...)
+      // { protocol: "https", hostname: "w3s.link", pathname: "/ipfs/**" },
+      { protocol: "https", hostname: "*.ipfs.w3s.link", pathname: "/**" },
       { protocol: "https", hostname: "soboro-profile.s3.ap-southeast-2.amazonaws.com", pathname: "/profiles/**" },
-      { protocol: "https", hostname: "picsum.photos", pathname: "/**" }, // Mock 데이터용
-      { protocol: "https", hostname: "randomuser.me", pathname: "/api/portraits/**" }, // Mock 데이터용
+      { protocol: "https", hostname: "picsum.photos", pathname: "/**" },
+      { protocol: "https", hostname: "randomuser.me", pathname: "/api/portraits/**" },
     ],
   },
 };
