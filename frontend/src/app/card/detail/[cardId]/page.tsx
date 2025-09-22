@@ -21,7 +21,7 @@ export default function Page() {
   const { cardId } = useParams();
 
   // Mock 데이터 사용
-  // const { data, isLoading, error } = useQuery({
+  // const { data: cardDetailData, isLoading: loadingCard, error: errorCard } = useQuery({
   //   queryKey: ["cardDetail", cardId],
   //   queryFn: () => Promise.resolve(cardDetailMock),
   //   enabled: !!cardId,
