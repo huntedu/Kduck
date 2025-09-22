@@ -51,7 +51,7 @@ export function ProfileNftCard({
     >
       <Card className="overflow-hidden p-0 rounded-xl card-holo-outline backdrop-blur-md shadow-sm hover:shadow-lg">
         {/* 이미지 영역 (상세 링크) */}
-        <Link href={detailHref} className="group block" aria-label={`${title} 상세로 이동`}>
+        <Link href={detailHref} className="group block pointer-events-none" aria-label={`${title} 상세로 이동`}>
           <div className="relative w-full aspect-[2/3] overflow-hidden rounded-t-[inherit] bg-gray-100">
             <Image
               src={imageUrl}
@@ -86,7 +86,7 @@ export function ProfileNftCard({
           </div>
 
           {/* 액션: 디자인은 NFTCard와 통일 (하단 풀폭 버튼) */}
-          <div className="space-y-2 pt-1">
+          <div className="space-y-2 pt-1 relative z-20 pointer-events-auto">
             {/* 상세보기: onView 없으면 Link fallback */}
             {onView ? (
               <Button
@@ -98,8 +98,14 @@ export function ProfileNftCard({
                 상세보기
               </Button>
             ) : (
-              <Button asChild className="w-full rounded-full bg-transparent border-gradient text-muted-foreground hover:bg-transparent" data-gb-hover>
-                <Link href={detailHref}>
+              <Button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); /* 라우터 푸시로 대체해도 OK */ }}
+                asChild
+                className="w-full rounded-full bg-transparent border-gradient text-muted-foreground hover:bg-transparent"
+                data-gb-hover
+              >
+                <Link href={detailHref}>  {/* 이 Link는 asChild로만 쓰이므로 OK */}
                   <Eye className="h-4 w-4 mr-1" />
                   상세보기
                 </Link>
@@ -109,7 +115,8 @@ export function ProfileNftCard({
             {/* 보조 액션: 위시 컨텍스트면 구매, 아니면 오퍼(옵션) */}
             {showWishlistActions ? (
               <Button
-                onClick={() => onBuy?.(nft)}
+                type="button"
+                onClick={(e) => { e.stopPropagation(); onBuy?.(nft); }}
                 className="w-full rounded-full btn-holo-fill text-white"
                 aria-label="구매하기"
               >

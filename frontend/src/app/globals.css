@@ -193,6 +193,12 @@
   }
   .animate-holo { animation: holo-shimmer 2.2s ease-in-out infinite; }
 
+  /* 전역 CSS 한 줄: 카드 외곽 이펙트가 이벤트 안 가로채게 */
+  .card-holo-outline::before,
+  .card-holo-outline::after {
+    pointer-events: none !important;
+  }
+
   /* ===== Buttons (공용 프리셋) ===== */
   .btn{ @apply inline-flex items-center justify-center font-semibold select-none; 
     border-radius: var(--btn-radius, .75rem); 
