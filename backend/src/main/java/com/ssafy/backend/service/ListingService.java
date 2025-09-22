@@ -193,7 +193,7 @@ public class ListingService {
 
         // 5-2) NFT 소유권 이전
         nft.setOwnerId(buyer.getId());
-
+        nft.setPrice(listing.getPrice().doubleValue());
         // 5-3) 리스팅 완료
         listing.sold();
 
