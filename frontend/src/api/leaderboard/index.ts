@@ -1,33 +1,32 @@
+// src/api/leaderboard/index.ts
 import axiosInstance from '@/utils/axiosInstance';
-import {
-  NftMaxRankingResponse,
-  UserMaxRankingResponse,
-  IdolSumRankingResponse,
-  GroupSumRankingResponse,
-  UserSumRankingResponse,
+import { NftMaxRankingResponse, UserMaxRankingResponse, 
+  IdolSumRankingResponse, GroupSumRankingResponse,
 } from './types';
 
+
+// NFT별 최고가 랭킹
 export async function getNftMaxRanking(): Promise<NftMaxRankingResponse> {
-  const response = await axiosInstance.get('/leaderboards/nft/max');
-  return response.data;
+  const { data } = await axiosInstance.get('/leaderboards/nft/max');
+  return data;
 }
 
+// 개별 NFT 최고가 랭킹
 export async function getUserMaxRanking(): Promise<UserMaxRankingResponse> {
-  const response = await axiosInstance.get('/leaderboards/user/max');
-  return response.data;
+  const { data } = await axiosInstance.get('/leaderboards/user/max');
+  return data;
 }
 
+// 개인 아티스별 NFT 랭킹
 export async function getIdolSumRanking(): Promise<IdolSumRankingResponse> {
-  const response = await axiosInstance.get('/leaderboards/idol/sum');
-  return response.data;
+  const { data } = await axiosInstance.get('/leaderboards/idol/sum');
+  return data;
 }
 
+// 그룹별 NFT 총합산 랭킹
 export async function getGroupSumRanking(): Promise<GroupSumRankingResponse> {
-  const response = await axiosInstance.get('/leaderboards/group/sum');
-  return response.data;
+  const { data } = await axiosInstance.get('/leaderboards/group/sum');
+  return data;
 }
 
-export async function getUserSumRanking(): Promise<UserSumRankingResponse> {
-  const response = await axiosInstance.get('/leaderboards/users/sum');
-  return response.data;
-}
+// 개별 NFT 총합산(users/sum)
