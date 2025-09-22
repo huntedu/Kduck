@@ -1,3 +1,4 @@
+// src/components/organisms/CardListingTableSection.tsx
 "use client";
 
 import React from "react";
@@ -8,8 +9,11 @@ import { cancelListing } from "@/api/listing";
 import { useMyUserId } from "@/hooks/useMyUserId";
 import { CardListingListSectionProps } from "@/types/card";
 
-// card prop 추가
-export function CardListingTableSection({ listings, card }: CardListingListSectionProps) {
+interface CardListingTableSectionProps extends CardListingListSectionProps {
+  searchTerm: string;
+}
+
+export function CardListingTableSection({ listings, card, searchTerm }: CardListingTableSectionProps) {
   const hasScroll = listings.length > 4;
   const { openWithListing } = useCardPurchase();
   const myUserId = useMyUserId();
@@ -47,24 +51,35 @@ export function CardListingTableSection({ listings, card }: CardListingListSecti
             </tr>
           </thead>
           <tbody>
-            {listings.map((listing) => (
-              <tr key={listing.listingId} className="border-b last:border-b-0">
-                <td className="py-4 flex items-center gap-4 text-lg text-center justify-center">
-                  <Link href={`/profile/${listing.sellerId}`}>
-                    <a>
+            {listings.length === 0 ? (
+              <tr>
+                <td colSpan={4} className="py-6">
+                  <div className="flex flex-col items-center justify-center gap-4 text-gray-500 text-base min-h-[300px]">
+                    {searchTerm ? (
+                      <p>검색 결과가 없습니다.</p>
+                    ) : (
+                      <p>현재 판매 중인 NFT가 없습니다.</p>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ) : (
+              listings.map((listing) => (
+                <tr key={listing.listingId} className="border-b last:border-b-0">
+                  <td className="py-4 flex items-center gap-4 text-lg text-center justify-center">
+                    <Link href={`/profile/${listing.sellerId}`}>
                       <img
                         src={listing.profileImageUrl}
                         alt={listing.userName}
                         className="w-12 h-12 rounded-full object-cover cursor-pointer"
                       />
-                    </a>
-                  </Link>
-                  <span>{listing.userName}</span>
-                </td>
-                <td className="py-4 text-lg font-mono text-gray-700 text-center">{listing.nftSerialNumber}</td>
-                <td className="py-4 text-lg text-gray-700 text-center">{listing.price.toLocaleString()} 소보로</td>
-                <td className="py-4 text-center">
-                  {myUserId === listing.sellerId ? (
+                    </Link>
+                    <span>{listing.userName}</span>
+                  </td>
+                  <td className="py-4 text-lg font-mono text-gray-700 text-center">{listing.nftSerialNumber}</td>
+                  <td className="py-4 text-lg text-gray-700 text-center">{listing.price.toLocaleString()} 소보로</td>
+                  <td className="py-4 text-center">
+                    {myUserId === listing.sellerId ? (
                       <button
                         onClick={async () => {
                           if (window.confirm('판매를 취소하시겠습니까?')) {
@@ -77,20 +92,21 @@ export function CardListingTableSection({ listings, card }: CardListingListSecti
                           }
                         }}
                         className="px-5 py-3 rounded bg-gray-200 text-gray-700 hover:bg-gray-300 transition text-base font-medium leading-normal"
-                    >
-                      판매취소
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => openWithListing(listing, card)}
+                      >
+                        판매취소
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => openWithListing(listing, card)}
                         className="px-5 py-3 rounded bg-gradient-to-r from-blue-400 to-purple-500 text-white shadow hover:opacity-90 transition text-base font-medium leading-normal"
-                    >
-                      구매하기
-                    </button>
-                  )}
-                </td>
-              </tr>
-            ))}
+                      >
+                        구매하기
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
