@@ -90,7 +90,7 @@ public class OfferController {
 
     @Operation(summary = "오퍼 거절", description = "인증 필요")
     @PostMapping(
-            "/{offerId}/reject")
+            "/reject/{offerId}")
     public ResponseEntity<?> rejectOffer(
             @PathVariable Integer offerId,
             @AuthenticationPrincipal UserPrincipal principal
@@ -115,7 +115,7 @@ public class OfferController {
     }
 
     @Operation(summary = "오퍼 취소", description = "인증 필요")
-    @DeleteMapping("/{offerId}/cancel")
+    @DeleteMapping("/cancel/{offerId}")
     public ResponseEntity<?> cancelOffer(
             @PathVariable Integer offerId,
             @AuthenticationPrincipal UserPrincipal principal
