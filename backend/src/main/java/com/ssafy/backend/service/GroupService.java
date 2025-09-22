@@ -26,7 +26,7 @@ public class GroupService {
     private final S3StorageService s3Storage;
     private final S3UrlService s3UrlService;
 
-    public Object create(GroupIdolDtos.GroupCreateRequest groupCreateRequest, MultipartFile coverImage, Integer userId) throws IOException {
+    public GroupIdolDtos.GroupResponse create(GroupIdolDtos.GroupCreateRequest groupCreateRequest, MultipartFile coverImage, Integer userId) throws IOException {
         if(groupRepository.existsByName(groupCreateRequest.name())){
             throw new DataIntegrityViolationException("Group already exists");
         }
@@ -49,7 +49,12 @@ public class GroupService {
                         .build()
         );
 
-        return saved;
+        return new GroupIdolDtos.GroupResponse(
+                saved.getId(),
+                saved.getName(),
+                saved.getDescription(),
+                s3UrlService.presignedGet("soboro-profile" ,saved.getGroupImgKey(), Duration.ofMinutes(30))
+        );
 
     }
 
@@ -61,6 +66,7 @@ public class GroupService {
         
         for (Group group : groups) {
             response.add(new GroupIdolDtos.GroupResponse(
+                    group.getId(),
                     group.getName(),
                     group.getDescription(),
                     s3UrlService.presignedGet("soboro-profile" ,group.getGroupImgKey(), Duration.ofMinutes(30))
@@ -75,6 +81,7 @@ public class GroupService {
         List<GroupIdolDtos.GroupResponse> response = new ArrayList<>();
         for (Group group : groups) {
             response.add(new GroupIdolDtos.GroupResponse(
+                    group.getId(),
                     group.getName(),
                     group.getDescription(),
                     s3UrlService.presignedGet("soboro-profile" ,group.getGroupImgKey(), Duration.ofMinutes(30))

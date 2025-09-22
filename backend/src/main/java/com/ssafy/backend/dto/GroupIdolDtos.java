@@ -7,6 +7,20 @@ public class GroupIdolDtos {
     ){}
 
     public record GroupResponse(
+            Integer groupId,
+            String name,
+            String description,
+            String imgUrl
+    ){}
+
+    public record idolCreateRequest (
+            Integer groupId,
+            String name,
+            String description
+    ){}
+
+    public record IdolResponse(
+            Integer idolId,
             String name,
             String description,
             String imgUrl
