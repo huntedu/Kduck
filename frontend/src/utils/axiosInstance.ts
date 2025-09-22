@@ -8,7 +8,6 @@ const axiosInstance = axios.create({
   withCredentials: true,
   headers: { 
     'Content-Type': 'application/json',
-    'X-DEV-USER': 'paktesoo@gmail.com',   // !!git push할 때 지울것!!
    },
   timeout: 30000,
 });
