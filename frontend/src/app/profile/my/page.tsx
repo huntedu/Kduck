@@ -1,12 +1,15 @@
 // src/app/profile/my/page.tsx
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
+import { useAuthStore } from '@/store/auth';
+import { LoginRequired } from '@/components/molecules/LoginRequired';
+import { ProfileTemplate } from '@/components/templates/ProfileTemplate';
 import { getMe } from '@/api/user';
 import { getUserWishlist } from '@/api/wishlist/index';
-import { ProfileTemplate } from '@/components/templates/ProfileTemplate';
 import { adaptWishlist } from '@/lib/adaptWishlist';
 import { mockEntries } from '@/mocks/profile';
-import { useQuery } from '@tanstack/react-query';
+
 
 export default function ProfilePage() {
   const { data, isLoading, error } = useQuery({
