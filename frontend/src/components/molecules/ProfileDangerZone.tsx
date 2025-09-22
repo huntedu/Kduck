@@ -1,10 +1,10 @@
-// src/features/profile/edit/molecules/DangerZone.tsx
+// src/features/profile/edit/molecules/ProfileDangerZone.tsx
 
 'use client';
 
 import { Button } from '@/components/ui/button';
 
-export default function DangerZone({
+export default function ProfileDangerZone({
   onDelete, onDisconnect,
 }: {
   onDelete?: () => void;

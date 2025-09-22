@@ -7,9 +7,9 @@ import { GradientRing } from "@/components/atoms/GradientRing";
 import { StatPill } from "@/components/atoms/StatPill";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import dayjs from "dayjs";
 import { Edit } from "lucide-react";
 import Link from "next/link";
-import dayjs from "dayjs";
 
 type Props = {
   user: User;
@@ -17,7 +17,7 @@ type Props = {
 };
 
 
-export function ProfileHeader({ user, showEditButton = true }: Props) {
+export function ProfileHeader({ user, showEditButton }: Props) {
   return (
     <div className="
       rounded-2xl border border-gray-200 p-6 md:p-8
@@ -38,7 +38,7 @@ export function ProfileHeader({ user, showEditButton = true }: Props) {
               {user.name}'s 프로필
             </h1>
             {showEditButton && (
-              <Link href="/profile/edit">
+              <Link href="/profile/my/edit">
                 <Button 
                   variant="outline" 
                   size="sm"

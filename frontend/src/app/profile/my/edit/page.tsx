@@ -1,10 +1,38 @@
-// src/app/profile/edit/page.tsx
+// src/app/profile/my/edit/page.tsx
 'use client';
 
-import ProfileEditTemplate from '@/components/templates/ProfileEditForm';
-import { mockUserEdit } from '@/mocks/profileEdit';
+import { getMe } from '@/api/user';
+import type { Me } from '@/api/user/types';
+import ProfileEditTemplate, { ProfileEditInitial } from '@/components/templates/ProfileEditTemplate';
+import { useQuery } from '@tanstack/react-query';
 
-// TODO: 실제 연동 시 API 로드 후 initial에 주입
+function adapt(me: Me): ProfileEditInitial {
+  return {
+    userId: me.userId,
+    name: me.name ?? '',
+    email: me.email ?? '',
+    profileImageUrl: me.profileImageUrl ?? null,
+    provider: String(me.provider ?? ''),
+    walletAddress: me.walletAddress ?? '',
+    createdAt: me.createdAt ?? '',
+  };
+}
+
 export default function ProfileEditPage() {
-  return <ProfileEditTemplate initial={mockUserEdit} />;  
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['me'],
+    queryFn: getMe,
+    refetchOnWindowFocus: false,
+  });
+
+  if (isLoading) return <div className="p-6">로딩중…</div>;
+  if (error || !data || !Number.isFinite(data.userId)) {
+    return <div className="p-6 text-red-500">사용자 정보를 불러오지 못했습니다.</div>;
+  }
+
+  return (
+    <div className="mx-auto max-w-4xl px-6 py-10 mt-8 mb-16 bg-white rounded-lg shadow-sm">
+      <ProfileEditTemplate initial={adapt(data)} />
+    </div>
+  );
 }
