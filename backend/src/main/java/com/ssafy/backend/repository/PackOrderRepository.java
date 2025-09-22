@@ -21,6 +21,8 @@ public interface PackOrderRepository extends JpaRepository<PackOrder, Long> {
             "where o.packId = :packId and o.buyerId = :buyerId")
     int sumPaidQuantityByBuyer(@Param("packId") Long packId, @Param("buyerId") Integer buyerId);
 
+    int countByPackIdAndBuyerId(long packId, Integer userId);
+
     interface OrderRow {
         Long getOrderId();
         Integer getBuyerId();
