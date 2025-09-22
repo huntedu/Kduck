@@ -1,5 +1,6 @@
 // src/components/molecules/NFTCard.tsx
 'use client'
+import React, { useState } from "react";
 import Link from 'next/link'
 import Image from 'next/image'
 import { Card, CardContent } from '@/components/ui/card'
@@ -14,6 +15,10 @@ import { motion, useReducedMotion } from 'framer-motion'
 
 export default function NFTCard({ nft }: { nft: MarketCard }) {
   const reduce = useReducedMotion()
+
+  const [isHovered, setIsHovered] = useState(false);
+  const [videoError, setVideoError] = useState(false);
+
   const total = Math.max(0, nft.revealCount ?? 0)
   const onSaleCount = Math.max(0, Math.min(nft.sellCount ?? 0, total))
   const pct = total > 0 ? Math.round((onSaleCount / total) * 100) : 0
@@ -31,8 +36,29 @@ export default function NFTCard({ nft }: { nft: MarketCard }) {
         "
       >
         <Link href={`/card/detail/${nft.id}`} className="group block" aria-label={`${nft.title} 상세로 이동`}>
-          <div className="relative w-full aspect-[2/3] rounded-t-[inherit] overflow-hidden">
-            <Image src={nft.imgUrl ?? '/placeholder.png'} alt={nft.title} fill className="object-cover" />
+          <div
+            className="relative w-full aspect-[2/3] rounded-t-[inherit] overflow-hidden"
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+          >
+            {isHovered && nft.videoUrl && !videoError ? (
+              <video
+                src={nft.videoUrl}
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="absolute inset-0 w-full h-full object-cover"
+                onError={() => setVideoError(true)}
+              />
+            ) : (
+              <Image
+                src={nft.imgUrl ?? "/placeholder.png"}
+                alt={nft.title}
+                fill
+                className="object-cover"
+              />
+            )}
           </div>
         </Link>
         <CardContent className="px-5 pb-5 pt-0 space-y-3">
