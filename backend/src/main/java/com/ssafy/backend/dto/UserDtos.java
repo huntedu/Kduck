@@ -28,11 +28,13 @@ public final class UserDtos {
     ) {
         public record UserNft(
             Long nftId,
+            Integer cardId,
             String title,
             String artistName,
             String provider,
             Integer seiralNum,
-            String nftImageUrl
+            String nftImageUrl,
+            String status
         ){}
 
     }

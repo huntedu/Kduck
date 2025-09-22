@@ -66,7 +66,7 @@ public class PackDtos {
     ) {
         public record PackHeader(
                 Integer packId, String title, String description, String providerName,
-                Integer purchaseLimit, Integer price, Timestamp startsAt, Timestamp endsAt,
+                Integer userLimit, Integer orderLimit, Integer price, Timestamp startsAt, Timestamp endsAt,
                 Integer currentQuantity, Integer quantity,
                 String coverImageUrl, PackStatus status
         ) {}
@@ -77,7 +77,7 @@ public class PackDtos {
         public record Orders(List<OrderItem> items) {
             public record OrderItem(
                     Integer orderId, Integer buyerId, String buyerName, String buyerProfileImageUrl,
-                    String nftSerialNumber, Timestamp purchasedAt
+                    List<String> nftSerialNumber, Timestamp purchasedAt
             ) {}
         }
     }

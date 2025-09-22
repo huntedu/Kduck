@@ -1,13 +1,18 @@
 // src/components/organisms/ProfileTabsView.tsx
 "use client";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { NftGrid } from "./MyNftGrid";
-import { EntryList } from "./EntryList";
-import { WishList } from "./WishList";
 import { nft } from "@/api/user/types";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { EntryItem } from "@/mocks/profile"; // 타입을 mocks에서 가져오기
+import { EntryList } from "./ProfileEntryList";
+import { ProfileNftGrid } from "./MyNftGrid";
+import { ProfileWishlistGrid } from "./ProfileWishListGrid";
 
-export function ProfileTabsView({ nfts, entries }: { nfts?: nft[]; entries: EntryItem[] }) {
+export function ProfileTabsView({
+  myNfts = [],
+  wishlistNfts = [],
+  entries,
+  isOwner,
+}: { myNfts?: nft[]; wishlistNfts?: nft[]; entries: EntryItem[], isOwner: boolean }) {
   return (
     <Tabs defaultValue="nfts" className="mt-6">
         <TabsList className="bg-transparent grid w-full grid-cols-3 gap-4">
@@ -29,18 +34,14 @@ export function ProfileTabsView({ nfts, entries }: { nfts?: nft[]; entries: Entr
             </TabsTrigger>
           ))}
         </TabsList>
+        <TabsContent value="nfts" className="mt-4">
+          <ProfileNftGrid nfts={myNfts} isOwner={isOwner} />
+        </TabsContent>
 
-      <TabsContent value="nfts" className="mt-4">
-        <NftGrid nfts={nfts || []} />
-      </TabsContent>
-      
-      <TabsContent value="wishlist" className="mt-4">
-        <WishList nfts={nfts || []} />
-      </TabsContent>
-      
-      <TabsContent value="entries" className="mt-4">
-        <EntryList entries={entries} />
-      </TabsContent>
-    </Tabs>
+        <TabsContent value="wishlist" className="mt-4">
+          <ProfileWishlistGrid nfts={wishlistNfts} isOwner={isOwner} />
+        </TabsContent>
+        <TabsContent value="entries" className="mt-4"><EntryList entries={entries} /></TabsContent>
+      </Tabs>
   );
 }

@@ -1,22 +1,51 @@
-// src/components/organisms/MyNftGrid.tsx
+// src/components/organisms/ProfileNftGrid.tsx
 "use client";
-import type { nft } from "@/api/user/types";
-import { MyNftCard } from "../molecules/MyNftCard";
+import type { nft } from '@/api/user/types';
+import { ProfileNftCard } from '../molecules/ProfileNftCard';
 
-export function NftGrid({ nfts }: { nfts: nft[] }) {
+type Props = {
+  nfts: nft[]
+  isOwner: boolean;
+  onView?: (n: nft) => void;
+  onOffer?: (n: nft) => void;
+  onBuy?: (n: nft) => void;
+  onToggleWishlist?: (n: nft) => void;
+  wishedIds?: number[]; // 위시에 체크된 항목 표시에 사용(옵션)
+};
+
+export function ProfileNftGrid({
+  nfts,
+  isOwner,
+  onView,
+  onOffer,
+  onBuy,
+  onToggleWishlist,
+  wishedIds = [],
+}: Props) {
   if (!nfts?.length) {
-    return (
-      <div className="text-gray-500 text-sm py-10 text-center">
-        보유한 NFT가 없습니다.
-      </div>
-    )
+    return <div className="p-10 text-center text-gray-500">표시할 NFT가 없습니다.</div>;
   }
+
+  const showOfferButton = !isOwner;
+  const showWishlistActions = false;
+  const sellingButton = isOwner;
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
       {nfts.map((n) => (
-        <MyNftCard key={n.nftid} nft={n} />
+        <ProfileNftCard
+          key={n.nftId}
+          nft={n}
+          showOfferButton={showOfferButton}
+          showWishlistActions={showWishlistActions}
+          showSelligButton={sellingButton}
+          onView={onView}
+          onOffer={onOffer}
+          onBuy={onBuy}
+          onToggleWishlist={onToggleWishlist}
+          wished={wishedIds.includes(n.nftId)}
+        />
       ))}
     </div>
-  );
+  )
 }

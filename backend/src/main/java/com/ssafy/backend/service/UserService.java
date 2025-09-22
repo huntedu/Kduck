@@ -25,6 +25,8 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -41,8 +43,10 @@ public class UserService {
     private final KmsService kmsService;
     private final IPFSService ipfsService;
     private final NftService nftService;
+    private final IdolRepository idolRepository;
 
     private static final int RECENT_LIMIT = 20;
+    private final ListingRepository listingRepository;
 
     @Transactional
     public UserDtos.UserResponse create(UserDtos.CreateUserRequest request) {
@@ -55,22 +59,22 @@ public class UserService {
         catch (Exception e) { throw new IllegalStateException("지갑 생성 실패", e); }
 
         User saved = userRepository.save(User.builder()
-                .name(request.name())
-                .email(request.email())
-                .provider(request.provider())
-                .role(Role.USER)
-                .profileImageBucket(null)
-                .profileImageKey(null)
-                .walletAddress(wallet.getAddress())
-                .walletPrivateKey(kmsService.encrypt(wallet.getPrivateKey()))
-                .build());
+            .name(request.name())
+            .email(request.email())
+            .provider(request.provider())
+            .role(Role.USER)
+            .profileImageBucket(null)
+            .profileImageKey(null)
+            .walletAddress(wallet.getAddress())
+            .walletPrivateKey(kmsService.encrypt(wallet.getPrivateKey()))
+            .build());
 
         // 2) 소보로 지갑 생성 (중복 방지)
         if (!SoboruWalletRepository.existsByUserId(saved.getId())) {
             SoboruWallets soboruwallet = SoboruWallets.builder()
-                    .userId(saved.getId())
-                    .balance(BigDecimal.valueOf(1000000)) // 초기 잔액 0
-                    .build();
+                .userId(saved.getId())
+                .balance(BigDecimal.valueOf(1000000)) // 초기 잔액 0
+                .build();
             try {
                 SoboruWalletRepository.save(soboruwallet);
             } catch (DataIntegrityViolationException dup) {
@@ -85,23 +89,23 @@ public class UserService {
     @Transactional
     public UserDtos.UserResponse update(Integer userId, MultipartFile file, UserDtos.UpdateUserRequest req) throws IOException {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
+            .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
 
         String newEmail = req.email() != null ? req.email() : user.getEmail();
 
         var ref = file.isEmpty() ? null : s3StorageService.uploadProfileImage(file);
 
         User updated = User.builder()
-                .id(userId)
-                .name(req.name() != null ? req.name() : user.getName())
-                .email(newEmail)
-                .walletAddress(user.getWalletAddress())
-                .walletPrivateKey(user.getWalletPrivateKey())
-                .profileImageBucket(ref.bucket())
-                .profileImageKey(ref.key())
-                .role(user.getRole())
-                .provider(user.getProvider())
-                .build();
+            .id(userId)
+            .name(req.name() != null ? req.name() : user.getName())
+            .email(newEmail)
+            .walletAddress(user.getWalletAddress())
+            .walletPrivateKey(user.getWalletPrivateKey())
+            .profileImageBucket(ref.bucket())
+            .profileImageKey(ref.key())
+            .role(user.getRole())
+            .provider(user.getProvider())
+            .build();
 
         userRepository.save(updated);
         return toResponse(updated);
@@ -110,13 +114,13 @@ public class UserService {
 
     private UserDtos.UserResponse toResponse(User u) {
         return new UserDtos.UserResponse(
-                u.getId(),
-                u.getName(),
-                u.getEmail(),
-                u.getRole() != null ? u.getRole().name() : null,
-                s3UrlService.presignedGet(u.getProfileImageBucket(), u.getProfileImageKey(), Duration.ofMinutes(30)),
-                u.getProvider() != null ? u.getProvider().name() : null,
-                u.getWalletAddress()
+            u.getId(),
+            u.getName(),
+            u.getEmail(),
+            u.getRole() != null ? u.getRole().name() : null,
+            s3UrlService.presignedGet(u.getProfileImageBucket(), u.getProfileImageKey(), Duration.ofMinutes(30)),
+            u.getProvider() != null ? u.getProvider().name() : null,
+            u.getWalletAddress()
         );
     }
 
@@ -133,50 +137,60 @@ public class UserService {
         User u = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
 
-        List<Long> verifiedIds = nftService.verifyUserNfts(userId);
-        List<NftDtos.MyPage> nftOverviews = nftRepository.findNftOverviewByIds(verifiedIds);
+        // DB기반 블록체인 NFT 목록 조회
+        // List<Long> verifiedIds = nftService.verifyUserNfts(userId);
+        // List<NftDtos.MyPage> nftOverviews = nftRepository.findNftOverviewByIds(verifiedIds);
     
-        List<UserDtos.UserDetailResponse.UserNft> nftDtos = nftOverviews.stream()
-                .map(n -> new UserDtos.UserDetailResponse.UserNft(
-                        n.id(),
-                        n.title(),
-                        n.idolName(),
-                        n.authorName(),
-                        n.serialNum(),
-                        ipfsService.toIpfsUrl(n.imgCid(), n.imgFilename())
-                ))
-                .toList();
+        // List<UserDtos.UserDetailResponse.UserNft> nftDtos = nftOverviews.stream()
+        //         .map(n -> new UserDtos.UserDetailResponse.UserNft(
+        //                 n.id(),
+        //                 n.title(),
+        //                 n.idolName(),
+        //                 n.authorName(),
+        //                 n.serialNum(),
+        //                 ipfsService.toIpfsUrl(n.imgCid(), n.imgFilename())
+        //         ))
+        //         .toList();
+
+        // DB기반 NFT 목록 조회
+        List<NFT> nfts = nftRepository.findByOwnerId(userId);
+
+        Set<Integer> cardIds = nfts.stream()
+            .map(NFT::getCardId)
+            .filter(Objects::nonNull)
+            .map(Long::intValue)
+            .collect(Collectors.toSet());
+
+        Map<Integer, Card> cardMap = cardRepository.findAllById(cardIds).stream()
+            .collect(Collectors.toMap(Card::getId, Function.identity()));
+
+
+
+        List<UserDtos.UserDetailResponse.UserNft> nftDtos = nfts.stream()
+            .map(n -> {
+                boolean is_sell = listingRepository.existsByNft(n);
+                Card c = null;
+                if (n.getCardId() != null) {
+                    c = cardMap.get(n.getCardId().intValue());
+                }
+
+                Idol idol = idolRepository.findById(Long.valueOf(c.getIdolId())).orElseThrow(() -> new EntityNotFoundException("Idol not found: "));
+                return new UserDtos.UserDetailResponse.UserNft(
+                    n.getId() != null ? n.getId() : null,
+                    c.getId(),
+                    c != null ? c.getTitle() : null,
+                        idol.getName(),
+                    c != null ? c.getAuthorName() : null,
+                    n.getSerialNum(),
+                    ipfsService.toIpfsUrl(c.getImgCid(),c.getImgFilename()),
+                        is_sell ? "SALE" : "NOT_SALE"
+                );
+            })
+            .toList();
 
         SoboruWallets wallet = SoboruWalletRepository.findByUserIdForUpdate(userId)
                 .orElseThrow(() -> new IllegalArgumentException("wallet not found"));
 
-        // List<Nft> nfts = nftRepository.findByOwnerId(userId);
-
-        // Set<Integer> cardIds = nfts.stream()
-        //         .map(Nft::getCardId)
-        //         .filter(Objects::nonNull)
-        //         .map(Long::intValue)
-        //         .collect(Collectors.toSet());
-
-        // Map<Integer, Card> cardMap = cardRepository.findAllById(cardIds).stream()
-        //         .collect(Collectors.toMap(Card::getId, Function.identity()));
-
-        // List<UserDtos.UserDetailResponse.UserNft> nftDtos = nfts.stream()
-        //         .map(n -> {
-        //             Card c = null;
-        //             if (n.getCardId() != null) {
-        //                 c = cardMap.get(n.getCardId().intValue());
-        //             }
-        //             return new UserDtos.UserDetailResponse.UserNft(
-        //                     n.getId() != null ? n.getId().intValue() : null,
-        //                     c != null ? c.getTitle() : null,
-        //                     c != null ? c.getAuthorName() : null,
-        //                     u.getProvider() != null ? u.getProvider().name() : null,
-        //                     n.getTokenId(),
-        //                     ipfsService.toIpfsUrl(c.getImgCid(),c.getImgFilename())
-        //             );
-        //         })
-        //         .toList();
 
         return new UserDtos.UserDetailResponse(
                 u.getId(),

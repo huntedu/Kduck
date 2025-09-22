@@ -18,4 +18,13 @@ public final class NftDtos {
         String idolName,
         String authorName
     ) {}
+
+    public record NftOwnerResponse(
+            Long nftId,
+            Long cardId,
+            Integer serialNum,
+            Integer ownerId,
+            String ownerName,
+            String ownerImageUrl
+    ) {}
 }
