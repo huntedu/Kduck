@@ -1,5 +1,6 @@
 package com.ssafy.backend.controller;
 
+import com.ssafy.backend.dto.NftDtos;
 import com.ssafy.backend.dto.NftOwnerDto;
 import com.ssafy.backend.service.NftOwnerService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -22,7 +23,7 @@ public class NftController {
 
     @Operation(summary = "카드별 NFT 소유자 목록 조회")
     @GetMapping("/cards/{cardId}/owners")
-    public List<NftOwnerDto> owners(@PathVariable Long cardId) {
+    public List<NftDtos.NftOwnerResponse> owners(@PathVariable Long cardId) {
         return svc.listOwnersByCard(cardId);
     }
 }
