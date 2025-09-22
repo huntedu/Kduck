@@ -20,7 +20,7 @@ export function CardNftOwnerTableSection({ nftOwners, card, searchTerm }: CardNf
     <section className="rounded-xl border p-0 mt-2 bg-gray-50">
       <div className="rounded-xl m-1 max-h-[415px] min-h-[415px] overflow-y-auto">
         <table className="w-full text-base">
-          <thead className="sticky top-0 bg-gray-50 border-b">
+          <thead className="sticky top-0 bg-gray-50 border-b dark:border-gray-300">
             <tr>
               <th className="py-3 text-gray-500 font-normal text-base text-center align-middle">
                 <span className="inline-flex items-center justify-center gap-2 w-full">
@@ -56,7 +56,7 @@ export function CardNftOwnerTableSection({ nftOwners, card, searchTerm }: CardNf
               </tr>
             ) : (
               nftOwners.map((nftOwner) => (
-                <tr key={nftOwner.nftId} className="border-b last:border-b-0">
+                <tr key={nftOwner.nftId} className="border-b last:border-b-0 dark:border-gray-300">
                   <td className="py-3 flex items-center gap-4 text-base text-center justify-center">
                     <Link href={`/profile/${nftOwner.ownerId}`}>
                         <img

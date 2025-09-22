@@ -25,7 +25,7 @@ export function PackPurchaseListRow({ order }: PackPurchaseListRowProps) {
   return (
     <div className="grid grid-cols-12 items-center px-6 py-4 border-b border-gray-200 last:border-b-0">
       {/* 프로필 썸네일 + 닉네임 */}
-      <div className="col-span-4 flex items-center gap-3 justify-center">
+      <div className="col-span-4 flex items-center gap-3 justify-center dark:text-black">
         <Link href={`/profile/${order.buyerId}`}>
           <PackPurchaseProfileImage src={order.buyerProfileImageUrl} alt={order.buyerName} />
         </Link>
