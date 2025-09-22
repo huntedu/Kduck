@@ -3,6 +3,8 @@ package com.ssafy.backend.controller;
 import com.ssafy.backend.domain.Listing;
 import com.ssafy.backend.dto.ListingDtos;
 import com.ssafy.backend.service.ListingService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+@Tag(name = "Listing", description = "리스팅 조회/등록/취소/구매")
 @RestController
 @RequestMapping("/listings")
 @RequiredArgsConstructor
@@ -20,9 +23,7 @@ public class ListingController {
 
     private final ListingService svc;
 
-    /* ===== 조회 ===== */
-
-    // 전체 활성 리스팅
+    @Operation(summary = "전체 활성 리스팅 조회")
     @GetMapping
     public ResponseEntity<List<ListingDtos.ListingView>> listAll() {
         return ResponseEntity.ok(svc.listAllActive().stream().map(this::toView).toList());
@@ -34,14 +35,13 @@ public class ListingController {
         return ResponseEntity.ok(svc.listActiveByCard(cardId).stream().map(this::toView).toList());
     }
 
-    // NFT별 활성 리스팅
+    @Operation(summary = "NFT별 활성 리스팅 조회")
     @GetMapping("/nfts/{nftId}")
     public ResponseEntity<List<ListingDtos.ListingView>> listByNft(@PathVariable("nftId") Long nftId) {
         return ResponseEntity.ok(svc.listActiveByNft(nftId).stream().map(this::toView).toList());
     }
 
-    /* ===== 등록 ===== */
-
+    @Operation(summary = "리스팅 등록")
     @PostMapping
     public ResponseEntity<?> create(@RequestBody ListingDtos.CreateRequest req) {
         try {
@@ -54,8 +54,7 @@ public class ListingController {
         }
     }
 
-    /* ===== 취소 ===== */
-
+    @Operation(summary = "리스팅 취소")
     @DeleteMapping("/{listingId}")
     public ResponseEntity<?> cancel(@PathVariable("listingId") Long listingId,
                                     @RequestBody ListingDtos.CancelRequest req) {
@@ -69,8 +68,7 @@ public class ListingController {
         }
     }
 
-    /* ===== 구매 ===== */
-
+    @Operation(summary = "리스팅 구매")
     @PostMapping("/{listingId}/buy")
     public ResponseEntity<?> buy(@PathVariable("listingId") Long listingId,
                                  @RequestBody ListingDtos.PurchaseRequest req) {

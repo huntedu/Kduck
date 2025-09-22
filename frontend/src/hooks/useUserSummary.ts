@@ -1,23 +1,40 @@
 // src/hooks/useUserSummary.ts
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { getUserSummary } from '@/api/user'
-import type { UserSummary } from '@/api/user/types'
+import { useAuthStore } from '@/store/auth'
+
+type SummaryLike =
+  | { wallet?: { balance?: number }; walletBalance?: number }
 
 export function useUserSummary(userId?: number) {
-  const [data, setData] = useState<UserSummary | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const setBalance = useAuthStore((s) => s.setBalance)
+  const enabled = !!userId
+  const storeBalance = useAuthStore((s) => s.balance)
 
-  useEffect(() => {
-    if (!userId) return
-    setLoading(true)
-    getUserSummary(userId)
-      .then(setData)
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false))
-  }, [userId])
+  const query = useQuery({
+    queryKey: ['userSummary', userId],
+    queryFn: () => getUserSummary(userId as number),
+    enabled,
+    refetchInterval: enabled ? 30_000 : false,
+    refetchOnWindowFocus: false,
+    retry: 1,
+    staleTime: 15_000,
+  })
+// ✅ 서버가 {wallet:{balance}} 또는 {walletBalance} 둘 중 하나를 내려줘도 동작
+const normalizedBalance = useMemo(() => {
+  const d = query.data as SummaryLike | undefined
+  if (!d) return 0
+  if (typeof d.wallet?.balance === 'number') return d.wallet!.balance!
+  if (typeof d.walletBalance === 'number') return d.walletBalance!
+  return 0
+}, [query.data])
 
-  return { data, loading, error }
+useEffect(() => {
+  if (normalizedBalance !== storeBalance) setBalance(normalizedBalance)
+}, [normalizedBalance, storeBalance, setBalance])
+
+  return { ...query, balance: normalizedBalance }
 }

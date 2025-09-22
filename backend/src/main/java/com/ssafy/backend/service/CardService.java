@@ -4,12 +4,15 @@ import com.ssafy.backend.IPFS.ExecUtils;
 import com.ssafy.backend.IPFS.IPFSService;
 import com.ssafy.backend.domain.Card;
 import com.ssafy.backend.domain.Listing;
+import com.ssafy.backend.domain.User;
 import com.ssafy.backend.dto.CardDtos;
 import com.ssafy.backend.enums.ListingStatus;
 import com.ssafy.backend.repository.CardRepository;
 import com.ssafy.backend.repository.ListingRepository;
 import com.ssafy.backend.repository.TransactionRepository;
+import com.ssafy.backend.repository.UserRepository;
 import com.ssafy.backend.s3.S3UrlService;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -31,6 +34,7 @@ import java.util.Objects;
 public class CardService {
 
     private final CardRepository cardRepository;
+    private final UserRepository userRepository;
     private final IPFSService ipfsService;
     private final ListingRepository listingRepository;
     private final TransactionRepository transactionRepository;
@@ -57,12 +61,13 @@ public class CardService {
             if (video != null && !video.isEmpty()) {
                 videoCid = uploadSingleToIpfs(rootTmp, "video", video);
             }
-
+            User agency = userRepository.findById(meta.agencyId())
+                    .orElseThrow(() -> new EntityNotFoundException("User not found: "));
             Card card = Card.builder()
                     .title(meta.title())
                     .description(meta.description())
-                    .authorName(meta.authorName())
-                    .authorId(meta.authorId())
+                    .authorName(agency.getName())
+                    .authorId(meta.agencyId())
                     .imgCid(imgCid)
                     .videoCid(videoCid)
                     .imgFilename(imgFilename)

@@ -1,16 +1,22 @@
 // src/store/ui.ts
 'use client';
 
-import { createZStore } from './createStore';
+import { create } from 'zustand';
 
 export type AlertType = 'info' | 'success' | 'warn' | 'error';
+
+export type Alert = {
+  id: string
+  message: string
+  type: AlertType
+}
 
 type UIState = {
   /** 로그인 모달 On/Off */
   loginOpen: boolean;
 
   /** 간단한 알림 큐(토스트/알럿) */
-  alerts: Array<{ id: string; message: string; type: AlertType }>;
+  alerts: Alert[]
 };
 
 type UIActions = {
@@ -24,7 +30,7 @@ type UIActions = {
   clearAlerts: () => void;
 };
 
-export const useUIStore = createZStore<UIState & UIActions>(
+export const useUIStore = create<UIState & UIActions>(
   (set) => ({
     loginOpen: false,
     alerts: [],
@@ -33,20 +39,19 @@ export const useUIStore = createZStore<UIState & UIActions>(
     closeLogin: () => set({ loginOpen: false }),
 
     alert: (message, type = 'info') => {
-      const id = globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2);
-      set((s: any) => {
-        s.alerts.push({ id, message, type });
-      });
-      return id;
+      const id =
+      globalThis.crypto?.randomUUID?.() ??
+      Math.random().toString(36).slice(2)
+    const newAlert: Alert = { id, message, type }
+    set((state) => ({ alerts: [...state.alerts, newAlert] }))
+    return id
     },
 
     removeAlert: (id) =>
-      set((s: any) => {
-        s.alerts = s.alerts.filter((a: any) => a.id !== id);
-      }),
-
+      set((state) => ({
+        alerts: state.alerts.filter((a) => a.id !== id),
+      })),
+  
     clearAlerts: () => set({ alerts: [] }),
   }),
-  // UI는 보통 새로고침 때 초기화가 자연스러워서 persist 비권장
-  { persist: false }
 );

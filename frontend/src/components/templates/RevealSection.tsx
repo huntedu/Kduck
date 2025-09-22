@@ -1,4 +1,5 @@
 // src/components/templates/RevealSection.tsx: 리빌 섹션
+import React from 'react';
 import RevealCarousel from '@/components/organisms/RevealCarousel';
 import type { RevealSectionProps } from '@/types/packMarket';
 

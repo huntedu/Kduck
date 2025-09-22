@@ -4,9 +4,11 @@ import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
+import SoboroIcon from '@/components/atoms/SoboroIcon';
 import type { Pack } from '@/types/packMarket';
 import { cn } from '@/lib/utils';
 import { usePurchase } from '@/store/purchase';
+import { useIsAuthenticated } from '@/store/auth';
 import { motion, useReducedMotion } from 'framer-motion';
 
 
@@ -21,9 +23,16 @@ export default function PackCard({ pack }: { pack: Pack }) {
   const onSale = pack.status === 'PUBLIC';
   
   const { openWith } = usePurchase();
+  const isAuthed = useIsAuthenticated();
 
   const onBuy = () => {
-    // 항상 로그인된 것으로 가정 → 바로 구매 모달
+    // 로그인 가드
+    if (!isAuthed) {
+      window.alert("로그인이 필요합니다");  // toast로 변경 가능
+      return;
+    }
+
+    // 로그인 시에만 모달 오픈
     openWith(pack);
   };
 
@@ -55,9 +64,10 @@ export default function PackCard({ pack }: { pack: Pack }) {
         {/* 가격 */}
         <div className="flex items-baseline justify-between">
           <span className="text-sm text-muted-foreground">가격</span>
-          <span className="text-lg font-bold">
+          <SoboroIcon value={Number(pack.price).toLocaleString()} size={32} />
+          {/* <span className="text-lg font-bold">
             {Number(pack.price).toLocaleString()} <span className="text-sm font-medium text-muted-foreground">소보로</span>
-          </span>
+          </span> */}
         </div>
 
         {/* 남은 수량 + 진행 바 */}

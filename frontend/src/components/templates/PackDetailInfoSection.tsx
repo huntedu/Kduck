@@ -4,9 +4,10 @@ import { getRemainingTime } from "@/utils/timeUtils";
 import { Card } from "@/components/ui/card";
 import { PackDetailThumbnailImage } from "@/components/atoms";
 import { PackDetailMainInfoCard, PackDetailPurchaseCard } from "@/components/organisms";
+import { PackCompositionCardListSection } from "@/components/templates/PackCompositionCardListSection";
 import { PackDetailInfoSectionProps } from "@/types/pack";
 
-export function PackDetailInfoSection({ pack }: PackDetailInfoSectionProps) {
+export function PackDetailInfoSection({ pack, composition }: PackDetailInfoSectionProps & { composition: any[] }) {
   const [saleEnds, setSaleEnds] = useState<string | null>(null);
 
   useEffect(() => {
@@ -19,18 +20,17 @@ export function PackDetailInfoSection({ pack }: PackDetailInfoSectionProps) {
 
   return (
     <div className="grid lg:grid-cols-2 grid-cols-1 gap-10 items-stretch w-full">
-      <Card className="p-8 flex justify-center items-center h-full min-h-[300px] lg:min-h-0">
-        {/* API 변수명에 맞춰 thumbnailUrl 대신 coverImageUrl 사용 */}
+      <Card className="p-4 flex justify-center items-center h-full min-h-[300px] lg:min-h-0">
         <PackDetailThumbnailImage src={pack.coverImageUrl} alt="NFT Pack Thumbnail" />
       </Card>
-      <div className="flex flex-col gap-6 h-full">
-        {/* packName → name, company → providerName 등 API명과 동일하게 변경 */}
+      <div className="flex flex-col h-full justify-between gap-2">
         <PackDetailMainInfoCard
           title={pack.title}
           description={pack.description}
           providerName={pack.providerName}
           saleDate={pack.startsAt ? new Date(pack.startsAt).toLocaleDateString() : ""}
         />
+        <PackCompositionCardListSection composition={composition} />
         <PackDetailPurchaseCard
           pack={pack}
           saleEnds={saleEnds ?? ""}

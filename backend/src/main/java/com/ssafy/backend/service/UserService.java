@@ -147,6 +147,9 @@ public class UserService {
                 ))
                 .toList();
 
+        SoboruWallets wallet = SoboruWalletRepository.findByUserIdForUpdate(userId)
+                .orElseThrow(() -> new IllegalArgumentException("wallet not found"));
+
         // List<Nft> nfts = nftRepository.findByOwnerId(userId);
 
         // Set<Integer> cardIds = nfts.stream()
@@ -180,9 +183,10 @@ public class UserService {
                 u.getName(),
                 u.getEmail(),
                 s3UrlService.presignedGet(u.getProfileImageBucket(), u.getProfileImageKey(), Duration.ofMinutes(30)),
-                u.getRole() != null ? u.getRole().name() : null,
-                u.getProvider() != null ? u.getProvider().name() : null,
+                u.getRole(),
+                u.getProvider(),
                 u.getWalletAddress(),
+                wallet==null? 0:wallet.getBalance().intValue(),
                 u.getCreatedAt(),
                 nftDtos
         );
@@ -192,11 +196,16 @@ public class UserService {
     public UserDtos.UserSummaryResponse getUserSummary(Integer userId) {
         User u = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
+
+        SoboruWallets wallet = SoboruWalletRepository.findByUserIdForUpdate(userId)
+                .orElseThrow(() -> new IllegalArgumentException("wallet not found"));
+
         return new UserDtos.UserSummaryResponse(
                 u.getId(),
                 u.getName(),
                 u.getEmail(),
-                s3UrlService.presignedGet(u.getProfileImageBucket(), u.getProfileImageKey(), Duration.ofMinutes(30))
+                s3UrlService.presignedGet(u.getProfileImageBucket(), u.getProfileImageKey(), Duration.ofMinutes(30)),
+                wallet==null? 0:wallet.getBalance().intValue()
         );
     }
 

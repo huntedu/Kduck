@@ -6,13 +6,14 @@ import { useQuery } from "@tanstack/react-query";
 import { getPackDetail } from "@/api/pack";
 import { PackDetailResponse } from "@/api/pack/types";
 
-import { PackDetailInfoSection } from "@/components/templates/PackDetailInfoSection";
+// import { PackDetailInfoSection } from "@/components/templates/PackDetailInfoSection";
 import { PackCompositionCardListSection } from "@/components/templates/PackCompositionCardListSection";
 import { PackPurchaseListSection } from "@/components/templates/PackPurchaseListSection";
 import PackPurchaseDialog from "@/components/organisms/PackPurchaseDialog";
 import PackPurchaseConfirm from "@/components/organisms/PackPurchaseConfirm";
 import PackPurchaseOpen from "@/components/organisms/PackPurchaseOpen";
 import PackDetailLoading from "@/components/skeletons/PackDetailLoading";
+import { PackDetailInfoSection } from '@/components/templates/PackDetailInfoSection';
 
 
 export default function Page() {
@@ -46,8 +47,9 @@ export default function Page() {
   return (
     <div className="container mx-auto px-8 py-8">
       {/* <PackDetailInfoSection {...packData} /> */}
-      <PackDetailInfoSection pack={data.pack} />
-      <PackCompositionCardListSection composition={data.composition} />
+      {/* <PackDetailInfoSection pack={data.pack} />
+      <PackCompositionCardListSection composition={data.composition} /> */}
+      <PackDetailInfoSection pack={data.pack} composition={data.composition}/>
       {data.pack.status !== "UPCOMING" && <PackPurchaseListSection orders={data.orders.items} />}
     
       {/* 구매 모달: 전역 한 번만 렌더 */}

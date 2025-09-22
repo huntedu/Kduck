@@ -10,17 +10,27 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { useAuthStore } from '@/store/auth';
+import { useUserSummary } from '@/hooks/useUserSummary'
 import Link from 'next/link'
+import { useMemo } from 'react'
+import { logout as apiLogout } from '@/api/auth';
+
 
 export function UserMenu() {
-    // ✅ store에서 바로 user 가져오기
   const user = useAuthStore((s) => s.user)
-  const logout = useAuthStore((s) => s.logout)
+  const balance = useAuthStore((s) => s.balance)
+  const reset  = useAuthStore((s) => s.reset)
+
+  // ✅ 로그인 상태에서만 잔액 주기적 갱신
+  useUserSummary(user?.userId)
 
   if (!user) return null // 안전하게 가드
   
   const initials = user.name?.slice(0, 2) || 'U'
-  const balance = (user.wallet?.balance ?? 0).toLocaleString('ko-KR')
+  const displayBalance = useMemo(
+    () => new Intl.NumberFormat('ko-KR').format(balance),
+    [balance]
+  )
 
   return (
     <DropdownMenu>
@@ -47,14 +57,14 @@ export function UserMenu() {
         <div className="mb-2 rounded-lg bg-gray-50 p-2 text-sm">
           <div className="flex items-center justify-between">
             <span className="text-gray-600">지갑 잔액</span>
-            <span className="font-semibold">{balance} 소보로</span>
+            <span className="font-semibold">{displayBalance} 소보로</span>
           </div>
         </div>
 
         <DropdownMenuSeparator className="my-2" />
 
         <DropdownMenuItem asChild>
-          <Link href="/profile" className="w-full rounded-md px-2 py-1.5 hover:bg-gray-100">프로필/마이페이지</Link>
+          <Link href="/profile/my" className="w-full rounded-md px-2 py-1.5 hover:bg-gray-100">프로필/마이페이지</Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/orders" className="w-full rounded-md px-2 py-1.5 hover:bg-gray-100">오퍼/대시보드</Link>
@@ -64,8 +74,13 @@ export function UserMenu() {
           <button
             className="w-full rounded-md px-2 py-1.5 text-left hover:bg-gray-100"
             onClick={async () => {
-              await logout();
-              window.location.href = '/';
+              try {
+                await apiLogout();
+              } catch {
+              } finally {
+                reset();
+                window.location.href = '/';
+              }
             }}
           >
             로그아웃

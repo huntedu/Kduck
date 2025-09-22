@@ -60,7 +60,7 @@ export default function NFTCard({ nft }: { nft: MarketCard }) {
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-semibold">{onSaleCount} / {total}</span>
                 </div>
-                <Progress value={pct} className="h-2 rounded-full overflow-hidden bg-muted" />
+                <Progress value={pct} className="h-2 rounded-full overflow-hidden bg-muted w-full" />
               </>
             )}  
           </MetaItem>

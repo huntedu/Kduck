@@ -29,4 +29,6 @@ public interface UserRepository extends JpaRepository<User, Integer> {
         where u.id = :userId
     """)
     String findWalletAddressById(Integer userId);
+
+    User findByEmail(String email);
 }

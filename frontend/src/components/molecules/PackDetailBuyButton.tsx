@@ -19,22 +19,22 @@ export function PackDetailBuyButton({ currentQuantity, status, pack }: PackDetai
       break;
     case "PUBLIC":
       if (currentQuantity > 0) {
-        buttonClass = "bg-black text-white";
+        buttonClass = "btn-holo-fill text-white";
         buttonLabel = "구매 가능";
         isDisabled = false;
       } else {
-        buttonClass = "bg-gray-300 text-gray-500 cursor-not-allowed";
+        buttonClass = "btn-outline-glass cursor-not-allowed";
         buttonLabel = "품절";
         isDisabled = true;
       }
       break;
     case "UPCOMING":
-      buttonClass = "bg-gray-300 text-gray-500 cursor-not-allowed";
+      buttonClass = "btn-outline-glass cursor-not-allowed";
       buttonLabel = "판매 예정";
       isDisabled = true;
       break;
     case "SOLD_OUT":
-      buttonClass = "bg-gray-300 text-gray-500 cursor-not-allowed";
+      buttonClass = "btn-outline-glass cursor-not-allowed";
       buttonLabel = "품절";
       isDisabled = true;
       break;

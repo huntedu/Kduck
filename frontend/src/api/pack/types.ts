@@ -85,3 +85,25 @@ export interface CreatePackResponse {
     probability: number;
   }>;
 }
+
+// 팩 구매
+export interface PackOpenItem {
+  cardId: number;
+  nftId: number;
+  serialNum: number;
+  cardName: string;
+  imageUrl: string | null;
+  videoUrl: string | null;
+}
+
+export interface PackOpenResponse {
+  orderId: number;
+  packId: number;
+  quantity: number;
+  unitPrice: string;   // BigDecimal -> string
+  totalPrice: string;  // BigDecimal -> string
+  orderedAt?: string;  // 서버가 orderdAt로 보낼 수도 있어 양쪽 허용
+  orderdAt?: string;
+  openedAt?: string | null;
+  items: PackOpenItem[];
+}
