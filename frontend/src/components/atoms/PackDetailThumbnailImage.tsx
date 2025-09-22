@@ -1,7 +1,7 @@
 // src/components/atoms/PackDetailThumbnailImage.tsx
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 
 interface PackDetailThumbnailImageProps {
   src: string;
@@ -30,6 +30,7 @@ export function PackDetailThumbnailImage({ src, videoUrl, alt }: PackDetailThumb
           onError={() => setVideoError(true)}
           onCanPlay={() => setVideoError(false)}
           onClick={handleVideoClick}
+          preload="metadata"
         />
       ) : (
         <img src={src} alt={alt} className="w-full h-full object-cover rounded-xl" />
