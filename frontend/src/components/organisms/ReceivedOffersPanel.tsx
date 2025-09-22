@@ -7,8 +7,8 @@ import { getReceivedOffers, acceptOffer, rejectOffer } from '@/api/dashboard';
 import OfferConfirmDialog from '@/components/molecules/OfferConfirmDialog';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
-import { isExpired, formatRemain } from '@/lib/time';
-import { MailOpen } from 'lucide-react';
+import { isExpired, formatRemain, formatKst } from '@/lib/time';
+import { Mailbox } from 'lucide-react';
 
 
 const fmtNum = (v: unknown) => new Intl.NumberFormat('ko-KR').format(Number.parseFloat(String(v)));
@@ -54,17 +54,17 @@ export default function ReceivedOffersPanel() {
   return (
     <div>
       <header className="flex gap-2 p-1">
-        <MailOpen />
+        <Mailbox />
         <h2 className="text-base font-semibold pb-2">받은 오퍼</h2>
       </header>
       <section className="rounded-xl border-gradient bg-white/10 shadow-sm py-5">
         {/* 5열 헤더: 카드정보 / 보낸 유저 / 가격 / 남은시간 / 버튼 */}
-        <div className="grid grid-cols-12 p-3 text-xs text-gray-500 dark:text-gray-100">
+        <div className="grid grid-cols-12 p-4 text-xs text-gray-500 dark:text-gray-100">
           <div className="col-span-3 text-center">오퍼 대상 카드</div>
-          <div className="col-span-2 text-center">보낸 유저</div>
+          <div className="col-span-2 text-center">보낸 상대</div>
           <div className="col-span-2 text-center">제안 가격 (소보로)</div>
           <div className="col-span-3 text-center">남은 시간</div>
-          <div className="col-span-2 text-center">상태/응답</div>
+          <div className="col-span-2 flex items-center justify-center">상태/응답</div>
         </div>
 
         <div className="max-h-[60vh] md:max-h-[520px] overflow-y-auto p-3">
@@ -121,20 +121,22 @@ export default function ReceivedOffersPanel() {
 
                     {/* 남은 시간 */}
                     <div className="col-span-3 text-center">
-                      <span
-                        className={
-                          'inline-flex items-center px-2 py-0.5 text-[11px] ' +
-                          (expired
-                            ? 'bg-rose-50 text-rose-600 ring-rose-200'
-                            : 'text-gray-600 dark:text-gray-200')
-                        }
-                      >
-                        {expired ? '만료' : formatRemain(o.expiredAt)}
-                      </span>
+                      {actionable ? (
+                        <span className="inline-flex h-5 items-center text-[11px] text-gray-600 dark:text-gray-200">
+                          {formatRemain(o.expiredAt)}
+                        </span>
+                      ) : (
+                        <span
+                          className="inline-flex h-5 items-center text-[11px] text-muted-foreground"
+                          title={formatKst(o.expiredAt)}
+                        >
+                          --
+                        </span>
+                      )}
                     </div>
 
                     {/* 액션 */}
-                    <div className="col-span-2 flex justify-center gap-2">
+                    <div className="col-span-2 flex items-center justify-center gap-1">
                         {actionable ? (
                           <>
                           {/* 거절: 파스텔 아웃라인 */}
@@ -145,9 +147,13 @@ export default function ReceivedOffersPanel() {
                                 size="sm"
                                 variant="ghost"
                                 disabled={disabled}
-                                className={disabled ? "pointer-events-none opacity-60" : ""}
                               >
-                                <button className="btn btn-outline-glass border-gradient" /* cursor-pointer 제거 */>
+                                <button
+                                  type="button"
+                                  className={`btn btn-outline-glass border-gradient ${
+                                    disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
+                                  }`}
+                                >
                                   거절
                                 </button>
                               </Button>
@@ -166,7 +172,12 @@ export default function ReceivedOffersPanel() {
                                 disabled={disabled}
                                 className={disabled ? "pointer-events-none opacity-60" : ""}
                               >
-                                <button className="btn-holo-fill">
+                                <button
+                                  type="button"
+                                  className={`btn-holo-fill ${
+                                    disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
+                                  }`}
+                                >
                                   수락
                                 </button>
                               </Button>

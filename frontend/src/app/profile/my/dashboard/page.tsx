@@ -7,7 +7,7 @@ import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 
 export default function OfferDashboardPage() {
   return (
-    <div className="mx-auto w-4/5 py-6 space-y-6">
+    <div className="mx-auto w-4/5 py-10 space-y-8">
       <div className="mx-auto w-full">
         <Alert className="block bg-white/10 backdrop-blur px-3 py-5 text-center border-gradient">
           <AlertTitle className="text-lg font-semibold dark:text-white/90 pb-3">거래/오퍼 시스템 안내 사항</AlertTitle>
@@ -23,7 +23,7 @@ export default function OfferDashboardPage() {
 
       <DashboardTabBar active="offer" />
 
-      <div className="grid gap-6">
+      <div className="grid gap-10">
         <ReceivedOffersPanel />
         <SentOffersPanel />
       </div>

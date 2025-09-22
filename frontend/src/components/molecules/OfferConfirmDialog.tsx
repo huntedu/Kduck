@@ -55,6 +55,11 @@ export default function OfferConfirmDialog({
   const [open, setOpen] = React.useState(false);
   const isDisabled = !!disabled;
 
+  // disabled로 전환되면 열려있던 다이얼로그 닫기
+  React.useEffect(() => {
+    if (isDisabled && open) setOpen(false);
+  }, [isDisabled, open]);
+
   // 1) 제네릭 고정
   const enhancedTrigger = React.cloneElement<ButtonLikeProps>(trigger, {
     disabled: isDisabled || trigger.props.disabled,
@@ -89,7 +94,7 @@ export default function OfferConfirmDialog({
           <AlertDialogCancel disabled={isDisabled}>{cancelText ?? t.cancel}</AlertDialogCancel>
           <AlertDialogAction
             disabled={isDisabled}
-            onClick={() => { if (!isDisabled) onConfirm(); }}
+            onClick={() => { if (isDisabled) return; onConfirm(); }}
           >
             {confirmText ?? t.confirm}
           </AlertDialogAction>
