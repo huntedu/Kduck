@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { getSentOffers } from '@/api/dashboard';
 
 
+const isExpired = (iso: string) => new Date(iso).getTime() <= Date.now();
+
 export default function SentOffersPanel() {
   const { data, isLoading, isError } = useQuery({
     queryKey: ['offers','sent'],
@@ -23,15 +25,25 @@ export default function SentOffersPanel() {
         {!isLoading && !isError && (!data || data.length === 0) && (
           <div className="p-4 text-sm text-muted-foreground">보낸 오퍼가 없습니다.</div>
         )}
-        {!isLoading && !isError && data && data.length > 0 && (
+
+        {data && data.length > 0 && (
           <ul className="divide-y">
             {data.map(o => (
               <li key={o.offerId} className="flex items-center justify-between gap-3 px-4 py-3">
                 <div className="min-w-0">
                   <div className="text-sm font-medium truncate">{o.cardTitle}</div>
-                  <div className="text-xs text-muted-foreground">#{o.serialNumber} · {o.userName}</div>
+                  <div className="text-xs text-muted-foreground">
+                    #{o.serialNumber} · {o.userName}
+                  </div>
                 </div>
-                <div className="text-sm font-semibold">{Number(o.price).toLocaleString()} 소보로</div>
+                <div className="flex items-center gap-3">
+                  <span className="text-sm font-semibold">
+                    {new Intl.NumberFormat('ko-KR').format(Number(o.price))} 소보로
+                  </span>
+                  <span className={`text-xs ${isExpired(o.expiredAt) ? 'text-destructive' : 'text-muted-foreground'}`}>
+                    {isExpired(o.expiredAt) ? '만료' : new Date(o.expiredAt).toLocaleString()}
+                  </span>
+                </div>
               </li>
             ))}
           </ul>

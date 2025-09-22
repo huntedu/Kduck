@@ -18,4 +18,4 @@ export default function DashboardTabBar({ active }: { active: 'offer' | 'sale' }
       </Link>
     </nav>
   );
-};
+}

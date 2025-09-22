@@ -6,7 +6,7 @@ import SentOffersPanel from '@/components/organisms/SentOffersPanel';
 
 export default function OfferDashboardPage() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 space-y-6">
+    <div className="mx-auto w-4/5 py-6 space-y-6">
       <section className="rounded-xl border bg-gradient-to-r from-fuchsia-500/10 to-sky-400/10 p-6">
         <h1 className="text-lg font-semibold">오퍼 대시보드</h1>
         <p className="mt-2 text-sm text-muted-foreground">
