@@ -19,13 +19,14 @@ public class IpfsProxyController {
     }
 
     // 실제 비디오를 스트리밍 해주는 엔드포인트
-    @GetMapping("/ipfs-proxy/{cid}/{filename}/**")
+    @GetMapping("/ipfs-proxy/{cid}/{filename}")
     public void ipfsProxy(@PathVariable("cid") String cid,
-                          HttpServletRequest req,
-                          HttpServletResponse res) throws Exception {
-        String path = req.getRequestURI().replaceFirst(".*/ipfs-proxy/" + cid + "/", "");
-        proxy.pipeRange(cid, path, req, res);
+                        @PathVariable("filename") String filename,
+                        HttpServletRequest req,
+                        HttpServletResponse res) throws Exception {
+        proxy.pipeRange(cid, filename, req, res);
     }
+
 
     // 👉 DTO 생성할 때 이 메서드로 절대 URL을 만들 수 있음
     public String buildProxyUrl(String cid, String filename) {
