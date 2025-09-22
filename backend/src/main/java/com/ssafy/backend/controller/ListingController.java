@@ -29,14 +29,15 @@ public class ListingController {
         return ResponseEntity.ok(svc.listAllActive().stream().map(this::toView).toList());
     }
 
-    @Operation(summary = "카드별 활성 리스팅 조회")
-    public ResponseEntity<List<ListingDtos.ListingView>> listByCard(@PathVariable Long cardId) {
+    // 카드별 활성 리스팅
+    @GetMapping("/cards/{cardId}")
+    public ResponseEntity<List<ListingDtos.ListingView>> listByCard(@PathVariable("cardId") Long cardId) {
         return ResponseEntity.ok(svc.listActiveByCard(cardId).stream().map(this::toView).toList());
     }
 
     @Operation(summary = "NFT별 활성 리스팅 조회")
     @GetMapping("/nfts/{nftId}")
-    public ResponseEntity<List<ListingDtos.ListingView>> listByNft(@PathVariable Long nftId) {
+    public ResponseEntity<List<ListingDtos.ListingView>> listByNft(@PathVariable("nftId") Long nftId) {
         return ResponseEntity.ok(svc.listActiveByNft(nftId).stream().map(this::toView).toList());
     }
 

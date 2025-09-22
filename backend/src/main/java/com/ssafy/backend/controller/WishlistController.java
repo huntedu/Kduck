@@ -40,6 +40,7 @@ public class WishlistController {
     }
 
     @Operation(summary = "프로필 위시리스트 조회")
+    @GetMapping("/profiles/{userId}")
     public ResponseEntity<WishlistDtos.ProfileListResponse> profileWishlist(
             @PathVariable("userId") Integer userId
     ) {
