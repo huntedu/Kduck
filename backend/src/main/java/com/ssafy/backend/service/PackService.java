@@ -4,6 +4,7 @@
     import com.ssafy.backend.domain.Card;
     import com.ssafy.backend.domain.Pack;
     import com.ssafy.backend.dto.PackDtos;
+    import com.ssafy.backend.dto.PackOrderDtos;
     import com.ssafy.backend.enums.PackStatus;
     import com.ssafy.backend.repository.CardRepository;
     import com.ssafy.backend.repository.PackOrderRepository;
@@ -11,6 +12,7 @@
     import com.ssafy.backend.s3.S3StorageService;
     import com.ssafy.backend.s3.S3UrlService;
     import io.micrometer.common.lang.Nullable;
+    import jakarta.persistence.EntityNotFoundException;
     import jakarta.transaction.Transactional;
     import lombok.RequiredArgsConstructor;
     import org.springframework.stereotype.Service;
@@ -251,5 +253,27 @@
             if (endsAt != null && !endsAt.toInstant().isAfter(now))   return com.ssafy.backend.enums.PackStatus.ENDED;
             if (remainingQuantity <= 0)                                return com.ssafy.backend.enums.PackStatus.SOLD_OUT;
             return com.ssafy.backend.enums.PackStatus.PUBLIC;
+        }
+
+        @Transactional
+        public PackOrderDtos.PackRemainingCountResponse getRemainingCount(Integer userId, Integer packId) {
+            Pack pack = packRepository.findById(packId)
+                    .orElseThrow(() -> new EntityNotFoundException("PACK_NOT_FOUND"));
+
+            Integer limit = pack.getPerWalletLimit(); // null == unlimited
+
+            int purchased = orderRepository.countByPackIdAndBuyerId(pack.getId().longValue(), userId);
+
+            if (limit == null) {
+                return new PackOrderDtos.PackRemainingCountResponse(
+                        packId, userId, null, purchased, null
+                );
+            }
+
+            long remaining = Math.max(0, (long)limit - purchased);
+
+            return new PackOrderDtos.PackRemainingCountResponse(
+                    packId, userId, limit, purchased, (int) remaining
+            );
         }
     }

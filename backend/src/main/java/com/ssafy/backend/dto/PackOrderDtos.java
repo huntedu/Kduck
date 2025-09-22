@@ -37,5 +37,13 @@ public final class PackOrderDtos {
                 String videoUrl
         ) {}
     }
+
+    public record PackRemainingCountResponse(
+            Integer packId,
+            Integer userId,
+            Integer perWalletLimit,
+            Integer purchasedCount,
+            Integer remainingCount
+    ) {}
 }
 
