@@ -210,6 +210,7 @@ public class OfferService {
                         serialNumber,
                         sendUsername,
                         o.getPrice(),
+                        o.getStatus(),
                         o.getCreatedAt(),
                         o.getExpiredAt()
 
@@ -227,6 +228,7 @@ public class OfferService {
                         serialNumber,
                         sendUsername,
                         o.getPrice(),
+                        o.getStatus(),
                         o.getCreatedAt(),
                         o.getExpiredAt()
 
@@ -261,6 +263,7 @@ public class OfferService {
                         serialNumber,
                         sendUsername,
                         o.getPrice(),
+                        o.getStatus(),
                         o.getCreatedAt(),
                         o.getExpiredAt()
 
@@ -278,6 +281,7 @@ public class OfferService {
                         serialNumber,
                         sendUsername,
                         o.getPrice(),
+                        o.getStatus(),
                         o.getCreatedAt(),
                         o.getExpiredAt()
 
@@ -520,5 +524,9 @@ public class OfferService {
                 .orElseThrow(() -> new IllegalArgumentException("buyer wallet not found"));
         wallet.setBalance(wallet.getBalance().add(changed.getPrice()));
         walletRepository.save(wallet);
+    }
+
+    public void deleteOffer(Integer offerId) {
+        offerRepository.deleteById(offerId);
     }
 }
