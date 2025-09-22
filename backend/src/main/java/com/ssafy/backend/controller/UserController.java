@@ -3,15 +3,20 @@ package com.ssafy.backend.controller;
 import com.ssafy.backend.blockchain.WalletGenerator;
 import com.ssafy.backend.dto.UserDtos;
 import com.ssafy.backend.service.UserService;
+import com.ssafy.backend.kms.KmsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import software.amazon.awssdk.services.kms.model.DecryptRequest;
+import software.amazon.awssdk.services.kms.model.DecryptResponse;
+
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
 
 @RestController
 @RequestMapping("/user")
@@ -20,6 +25,7 @@ import java.io.IOException;
 public class UserController {
     private final UserService userService;
     private final WalletGenerator walletGenerator;
+    private final KmsService kmsService;
 
     @GetMapping
     @Operation(summary = "전체 유저 조회")
@@ -92,4 +98,9 @@ public class UserController {
         return ResponseEntity.ok(userService.getUserRecent(userId));
     }
 
+    @PostMapping("/decrypt")
+    public String decrypt(@RequestBody String encryptedValue) {
+        // 암호문 그대로 바디에 보내면 복호화해서 리턴
+        return kmsService.decrypt(encryptedValue);
+    }
 }
