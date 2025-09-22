@@ -11,13 +11,13 @@ export function PackDetailPurchaseCard({
   const isSaleEnded = pack.status === "ENDED";
 
   return (
-    <Card className="p-8 flex flex-col gap-6 rounded-xl border border-gray-400 h-full">
-      <div className="flex justify-between gap-10 pb-4 pr-6">
-        <div>
+    <Card className="p-8 flex flex-col rounded-xl border-gradient">
+      <div className="flex justify-between gap-10 pr-6">
+        <div className="flex flex-col gap-y-1">
           <PackDetailPriceBlock price={pack.price} />
           <PackDetailSaleEndsBlock saleEnds={saleEnds} isSaleEnded={isSaleEnded} />
         </div>
-        <div className="flex flex-col items-start gap-0 min-w-[180px]">
+        <div className="flex flex-col items-start gap-y-1 min-w-[180px]">
           <PackDetailRemainingQuantityBlock currentQuantity={pack.currentQuantity} quantity={pack.quantity} />
           <PackDetailPurchaseLimitBlock purchaseLimit={pack.purchaseLimit} />
         </div>

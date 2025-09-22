@@ -65,15 +65,15 @@ export default function PackPurchaseDialog() {
         {/* 금액 */}
         <div className="space-y-1">
           <div className="flex justify-between text-sm">
-            <span>팩 가격 × {qty}</span><span>{items.toLocaleString()} ₩</span>
+            <span>팩 가격 × {qty}</span><span>{items.toLocaleString()} 소보로</span>
           </div>
           <div className="flex justify-between text-sm text-muted-foreground">
-            <span>플랫폼 수수료 (1%)</span><span>{fee.toLocaleString()} ₩</span>
+            <span>플랫폼 수수료 ({FEE_RATE})</span><span>{fee.toLocaleString()} 소보로</span>
           </div>
           {/* 구분선 */}
           <div className="my-4 border-t" />
           <div className="mt-2 flex justify-between font-semibold">
-            <span>총 결제 금액</span><span>{total.toLocaleString()} ₩</span>
+            <span>총 결제 금액</span><span>{total.toLocaleString()} 소보로</span>
           </div>
         </div>
 

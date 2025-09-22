@@ -2,10 +2,13 @@ package com.ssafy.backend.controller;
 
 import com.ssafy.backend.dto.WishlistDtos;
 import com.ssafy.backend.service.WishlistService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+@Tag(name = "Wishlist", description = "위시 등록/삭제/조회")
 @RestController
 @RequestMapping("/wishlist")
 @RequiredArgsConstructor
@@ -13,9 +16,8 @@ public class WishlistController {
 
     private final WishlistService wishlistService;
 
-    /**
-     * 위시 등록
-     */
+
+    @Operation(summary = "위시 등록")
     @PostMapping
     public ResponseEntity<String> create(@RequestBody WishlistDtos.CreateRequest req) {
         var result = wishlistService.add(req);
@@ -26,9 +28,7 @@ public class WishlistController {
         };
     }
 
-    /**
-     * 위시 삭제
-     */
+    @Operation(summary = "위시 삭제")
     @DeleteMapping
     public ResponseEntity<String> delete(@RequestBody WishlistDtos.DeleteRequest req) {
         var result = wishlistService.remove(req);
@@ -39,10 +39,7 @@ public class WishlistController {
         };
     }
 
-    /**
-     * 프로필 위시리스트 조회
-     * GET /v1/wishlists/profiles/{userId}
-     */
+    @Operation(summary = "프로필 위시리스트 조회")
     @GetMapping("/profiles/{userId}")
     public ResponseEntity<WishlistDtos.ProfileListResponse> profileWishlist(
             @PathVariable("userId") Integer userId
@@ -50,10 +47,7 @@ public class WishlistController {
         return ResponseEntity.ok(wishlistService.getProfileWishlist(userId));
     }
 
-    /**
-     * 카드 상세: 위시 카운트 + 내가 위시했는지 여부
-     * GET /v1/wishlists/cards/{cardId}?meUserId=123
-     */
+    @Operation(summary = "카드 상세: 위시 카운트 및 내가 위시했는지 여부")
     @GetMapping("/cards/{cardId}")
     public ResponseEntity<WishlistDtos.CardWishCountResponse> cardWishCount(
             @PathVariable("cardId") Integer cardId,

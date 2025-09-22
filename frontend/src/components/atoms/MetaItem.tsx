@@ -28,11 +28,7 @@ export default function MetaItem({
 
   return (
     <div
-      className={cn(
-        "inline-flex w-full items-center text-muted-foreground leading-5",
-        cls.row,
-        className
-      )}
+       className={cn("flex w-full items-start leading-5", cls.row, className)}
       {...rest}
     >
       {Icon ? (
@@ -44,7 +40,7 @@ export default function MetaItem({
           aria-hidden="true"
         />
       ) : null}
-      <span className="truncate">{children}</span>
+      <div className="flex-1 min-w-0">{children}</div>
     </div>
   );
 }

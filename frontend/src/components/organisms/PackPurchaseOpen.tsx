@@ -4,22 +4,38 @@ import { Button } from '@/components/ui/button';
 import { usePurchase } from '@/store/purchase';
 import { Home, Undo2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import PackOpenAnimation from '@/components/organisms/PackOpenAnimation';
 
 
 export default function PackPurchaseOpen() {
-  const { packOpen, closePackOpen } = usePurchase();
+  const { packOpen, closePackOpen, lastResult } = usePurchase();
   const router = useRouter();
   if (!packOpen) return null;
+
+  const items = lastResult?.items ?? [];
+  const gained = items.length;
 
   return (
     <div className="fixed inset-0 z-[70] bg-black/80 backdrop-blur">
       <div className="mx-auto max-w-3xl min-h-dvh flex flex-col items-center justify-center p-6 text-center text-white">
-        <div className="mt-8 aspect-[4/3] w-full rounded-xl bg-neutral-800 ring-1 ring-white/10
-                        flex items-center justify-center">
-          <span className="text-white/70 text-sm">팩 오픈 애니메이션 자리</span>
+        {/* 상단 제목 */}
+        <div className="space-y-1">
+          <h2 className="text-xl font-semibold">
+            {gained > 0 ? `획득한 카드 ${gained}개` : '팩 오픈'}
+          </h2>
+          {lastResult && (
+            <p className="text-xs text-white/70">
+              주문번호 #{lastResult.orderId}
+            </p>
+          )}
         </div>
 
-        {/* 버튼: 세로 스택, 가운데 정렬 */}
+        {/* 콘텐츠 영역 */}
+        <div className="mt-6 aspect-[4/3] w-full rounded-xl bg-neutral-800 ring-1 ring-white/10 p-4">
+          <PackOpenAnimation items={items} onDone={() => {}} onSkip={() => {}} />
+        </div>
+
+        {/* 액션 버튼: 세로 스택, 가운데 정렬 */}
         <div className="w-2/3 flex flex-col mx-auto mt-10 gap-3">
           {/* 상단: 마이페이지로 이동 (흰색 버튼) */}
           <Button

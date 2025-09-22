@@ -1,11 +1,10 @@
 // src/app/profile/my/edit/page.tsx
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
 import { getMe } from '@/api/user';
 import type { Me } from '@/api/user/types';
-import { ProfileEditInitial } from '@/components/templates/ProfileEditTemplate';
-import ProfileEditTemplate from '@/components/templates/ProfileEditTemplate';
+import ProfileEditTemplate, { ProfileEditInitial } from '@/components/templates/ProfileEditTemplate';
+import { useQuery } from '@tanstack/react-query';
 
 function adapt(me: Me): ProfileEditInitial {
   return {
@@ -31,5 +30,9 @@ export default function ProfileEditPage() {
     return <div className="p-6 text-red-500">사용자 정보를 불러오지 못했습니다.</div>;
   }
 
-  return <ProfileEditTemplate initial={adapt(data)} />;
+  return (
+    <div className="mx-auto max-w-4xl px-6 py-10 mt-8 mb-16 bg-white rounded-lg shadow-sm">
+      <ProfileEditTemplate initial={adapt(data)} />
+    </div>
+  );
 }
