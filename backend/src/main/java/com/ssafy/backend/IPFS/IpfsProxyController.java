@@ -11,7 +11,7 @@ public class IpfsProxyController {
 
     private final IpfsRangeProxy proxy;
 
-    @Value("${app.backend-base-url:https://kduck.store/api}")
+    @Value("${app.backend-base-url:https://www.kduck.store/api}")
     private String backendBaseUrl;  
 
     public IpfsProxyController(IpfsRangeProxy proxy) {
