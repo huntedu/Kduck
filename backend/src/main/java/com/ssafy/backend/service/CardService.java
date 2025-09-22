@@ -3,29 +3,23 @@ package com.ssafy.backend.service;
 import com.ssafy.backend.IPFS.ExecUtils;
 import com.ssafy.backend.IPFS.IPFSService;
 import com.ssafy.backend.domain.Card;
+import com.ssafy.backend.domain.Idol;
 import com.ssafy.backend.domain.Listing;
 import com.ssafy.backend.domain.User;
 import com.ssafy.backend.dto.CardDtos;
 import com.ssafy.backend.enums.ListingStatus;
-import com.ssafy.backend.repository.CardRepository;
-import com.ssafy.backend.repository.ListingRepository;
-import com.ssafy.backend.repository.TransactionRepository;
-import com.ssafy.backend.repository.UserRepository;
+import com.ssafy.backend.repository.*;
 import com.ssafy.backend.s3.S3UrlService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.beans.factory.annotation.Value;
-
-import java.awt.print.Pageable;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -39,6 +33,7 @@ public class CardService {
     private final ListingRepository listingRepository;
     private final TransactionRepository transactionRepository;
     private final S3UrlService  s3UrlService;
+    private final IdolRepository idolRepository;
 
     public CardDtos.CardResponse create(CardDtos.CreateCardRequest meta,
                                         MultipartFile coverImage,
@@ -127,6 +122,7 @@ public class CardService {
         Timestamp now = new Timestamp(System.currentTimeMillis());
         List<Listing> activeListings = listingRepository.findActiveByCardId(Long.valueOf(cardId), ListingStatus.ACTIVE, now);
 
+
         List<CardDtos.CardDetailResponse.Listing> listingDtos = activeListings.stream()
                 .map(l -> {
                     var seller = l.getSeller();
@@ -161,6 +157,9 @@ public class CardService {
                     );
                 }).toList();
 
+        Idol idol = idolRepository.findById(Long.valueOf(c.getIdolId()))
+                .orElseThrow(() -> new EntityNotFoundException("Idol not found: "));
+
         return new CardDtos.CardDetailResponse(
                 new CardDtos.CardDetailResponse.Card(
                         c.getId(),
@@ -168,7 +167,7 @@ public class CardService {
                         c.getDescription(),
                         c.getAuthorName(),
                         card.getPackName(),
-                        null,
+                        idol==null?"":idol.getName(),
                         c.getAuthorId(),
                         imgUrl,
                         videoUrl,
@@ -219,12 +218,15 @@ public class CardService {
 
         cards.forEach(card -> {
             Card c = card.getCard();
+            Idol idol = idolRepository.findById(Long.valueOf(c.getIdolId()))
+                    .orElseThrow(() -> new EntityNotFoundException("Idol not found: "));
+
             cardDtos.add(new CardDtos.publicCardResponse(
                     c.getId(),
                     c.getTitle(),
                     c.getDescription(),
                     card.getPackName(),
-                    null,
+                    idol.getName(),
                     c.getAuthorName(),
                     c.getAuthorId(),
                     ipfsService.toIpfsUrl(c.getImgCid(), c.getImgFilename()),
