@@ -341,6 +341,7 @@ public class OfferService {
         offer.setStatus(OfferStatus.ACCEPTED);
 
         nft.setOwnerId(offer.getBuyer().getId());
+        nft.setPrice(offer.getPrice().doubleValue());
         nftRepository.save(nft);
 
         SoboruWallets sellerWallet = walletRepository.findByUserIdForUpdate(offer.getSeller().getId())
