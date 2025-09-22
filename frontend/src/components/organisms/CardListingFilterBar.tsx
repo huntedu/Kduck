@@ -1,20 +1,45 @@
+// src/components/organisms/CardListingFilterBar.tsx
 "use client";
 
 import React from "react";
 
-export function CardListingFilterBar() {
+interface CardListingFilterBarProps {
+  searchTerm: string;
+  sortOrder: "asc" | "desc";
+  onSearchTermChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onSortOrderChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
+  onReset: () => void;
+}
+
+export function CardListingFilterBar({
+  searchTerm,
+  sortOrder,
+  onSearchTermChange,
+  onSortOrderChange,
+  onReset,
+}: CardListingFilterBarProps) {
   return (
     <div className="border rounded-lg p-4 mb-2 bg-gray-50 flex items-center justify-between gap-4">
       <input
         type="text"
-        placeholder="일련번호, 판매자 검색"
+        placeholder="시리얼 넘버, 판매자 검색"
         className="flex-grow px-3 py-3 border rounded"
-        disabled
+        value={searchTerm}
+        onChange={onSearchTermChange}
       />
-      <select className="w-48 px-3 py-3 border rounded" disabled>
-        <option>가격 높은순/낮은순</option>
+      <select
+        className="w-48 px-3 py-3 border rounded"
+        value={sortOrder}
+        onChange={onSortOrderChange}
+      >
+        <option value="desc">가격 높은순</option>
+        <option value="asc">가격 낮은순</option>
       </select>
-      <button className="px-4 py-3 rounded bg-gray-200 text-sm" disabled>
+      <button
+        className="px-4 py-3 rounded bg-gray-200 text-sm"
+        onClick={onReset}
+        type="button"
+      >
         초기화
       </button>
     </div>

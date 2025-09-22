@@ -1,3 +1,4 @@
+// src/components/templates/CardTopTransactionSection.tsx
 "use client";
 
 import React from "react";
@@ -37,28 +38,34 @@ export function CardTopTransactionSection({ transactions }: CardTopTransactionSe
             </tr>
           </thead>
           <tbody>
-            {transactions.map((tx, idx) => (
-              <tr key={idx} className="border-b last:border-b-0">
-                <td className="py-4 text-center">
-                  <div className="flex items-center gap-4 justify-center">
-                    {/* <Link href={`/profile/${tx.buyerId}`}> */}
-                      <a>
-                        <img
-                          src={tx.profileImageUrl}
-                          alt={tx.userName}
-                          className="w-14 h-14 rounded-full object-cover"
-                        />
-                      </a>
-                    {/* </Link> */}
-                    <span className="text-lg">{tx.userName}</span>
-                  </div>
-                </td>
-                <td className="py-6 text-lg text-center text-gray-700">{tx.nftSerialNumber}</td>
-                <td className="py-6 text-lg text-center text-gray-700">
-                  {tx.price.toLocaleString()} 소보로
+            {transactions.length === 0 ? (
+              <tr>
+                <td colSpan={3} className="py-6 text-center text-gray-500 text-base">
+                  체결된 NFT가 없습니다.
                 </td>
               </tr>
-            ))}
+            ) : (
+              transactions.map((tx, idx) => (
+                <tr key={idx} className="border-b last:border-b-0">
+                  <td className="py-4 text-center">
+                    <div className="flex items-center gap-4 justify-center">
+                      <Link href={`/profile/${tx.buyerId}`}>
+                          <img
+                            src={tx.profileImageUrl}
+                            alt={tx.userName}
+                            className="w-14 h-14 rounded-full object-cover"
+                          />
+                      </Link>
+                      <span className="text-lg">{tx.userName}</span>
+                    </div>
+                  </td>
+                  <td className="py-6 text-lg text-center text-gray-700">{tx.nftSerialNumber}</td>
+                  <td className="py-6 text-lg text-center text-gray-700">
+                    {tx.price.toLocaleString()} 소보로
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </section>

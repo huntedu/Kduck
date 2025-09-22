@@ -7,7 +7,7 @@ export const cardDetailMock = {
     packName: "샘플 팩 컬렉션",
     idolName: "샘플 아이돌",
     authorId: 101,
-    imgUrl: "https://picsum.photos/300/450",
+    imgUrl: "/9대16_이미지.jpg",
     videoUrl: "https://sample-videos.com/video123/mp4/240/big_buck_bunny_240p_5mb.mp4",
     createdAt: "2025-09-18T12:00:00Z",
   },

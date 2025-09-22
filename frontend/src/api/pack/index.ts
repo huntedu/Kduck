@@ -42,10 +42,10 @@ export async function openPack(params: {
   packId: number;
   userId: number;          // BE 요구: 쿼리로 전달
   quantity: number;
-  idempotenKey?: string;   // 서버 철자 그대로
+  idempotencyKey?: string;   // 서버 철자 그대로
 }): Promise<PackOpenResponse> {
-  const { packId, userId, quantity, idempotenKey } = params;
-  const idem = idempotenKey ?? crypto.randomUUID();
+  const { packId, userId, quantity, idempotencyKey } = params;
+  const idem = idempotencyKey ?? crypto.randomUUID();
 
   // axiosInstance가 baseURL에 '/api'를 포함한다고 가정하여 경로는 '/pack/...'
   const url = `/pack/${packId}/open?userId=${userId}`;
@@ -56,8 +56,8 @@ export async function openPack(params: {
   });
 
   // orderedAt/ord erdAt 정규화(선택)
-  if (!data.orderedAt && (data as any).orderdAt) {
-    (data as any).orderedAt = (data as any).orderdAt;
-  }
+  // if (!data.orderedAt && (data as any).orderdAt) {
+  //   (data as any).orderedAt = (data as any).orderdAt;
+  // }
   return data;
 }
