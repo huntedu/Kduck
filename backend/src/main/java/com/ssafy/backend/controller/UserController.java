@@ -61,7 +61,7 @@ public class UserController {
 
     @PatchMapping(path = "/{userId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "유저 정보 수정")
-    public ResponseEntity<?> update(@PathVariable Integer userId, @RequestPart("file") MultipartFile file, @RequestPart UserDtos.UpdateUserRequest meta) throws IOException {
+    public ResponseEntity<?> update(@PathVariable Integer userId, @RequestPart(value = "file", required = false) MultipartFile file, @RequestPart UserDtos.UpdateUserRequest meta) throws IOException {
         UserDtos.UserResponse updated = userService.update(userId, file, meta);
         return ResponseEntity.ok().body(updated);
     }
