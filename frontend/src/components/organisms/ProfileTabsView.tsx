@@ -1,8 +1,8 @@
 // src/components/organisms/ProfileTabsView.tsx
 "use client";
+import type { UserRecentTransactionItem } from "@/api/user/types"; // 타입을 mocks에서 가져오기
 import { nft } from "@/api/user/types";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { EntryItem } from "@/mocks/profile"; // 타입을 mocks에서 가져오기
 import { ProfileNftGrid } from "./MyNftGrid";
 import { EntryList } from "./ProfileEntryList";
 import { ProfileWishlistGrid } from "./ProfileWishListGrid";
@@ -12,7 +12,7 @@ export function ProfileTabsView({
   wishlistNfts = [],
   entries,
   isOwner,
-}: { myNfts?: nft[]; wishlistNfts?: nft[]; entries: EntryItem[], isOwner: boolean }) {
+}: { myNfts?: nft[]; wishlistNfts?: nft[]; entries: UserRecentTransactionItem[], isOwner: boolean }) {
   return (
     <Tabs defaultValue="nfts" className="mt-6">
         <TabsList className="bg-transparent grid w-full grid-cols-3 gap-4">

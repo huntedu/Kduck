@@ -96,15 +96,6 @@ export default function ProfileEditBody({ state, actions }: { state: State; acti
           disabled={!isEditing}
           placeholder="이름을 입력하세요"
         />
-        <FormField
-          id="email"
-          label="이메일"
-          value={email}
-          onChange={setEmail}
-          disabled={!isEditing}
-          type="email"
-          placeholder="이메일을 입력하세요"
-        />
       </div>
 
       {/* 계정 정보 (읽기 전용) */}

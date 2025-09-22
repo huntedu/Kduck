@@ -10,6 +10,7 @@ import { Flag, Star, Tag } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from "react";
+import { WishToggleButton } from '@/components/atoms/WishToggleButton'
 
 
 export default function NFTCard({ nft }: { nft: MarketCard }) {
@@ -46,12 +47,22 @@ export default function NFTCard({ nft }: { nft: MarketCard }) {
                 onError={() => setVideoError(true)}
               />
             ) : (
+              <>
               <Image
                 src={nft.imgUrl ?? "/placeholder.png"}
                 alt={nft.title}
                 fill
                 className="object-cover"
               />
+            <div className="absolute top-2 right-2">
+              <WishToggleButton
+                cardId={Number(nft.id)} // 서버 cardId가 number이므로 변환
+                onAuthRequired={() => { /* openLoginModal(); */ }}
+                size="sm"
+                variant="icon-overlay"
+              />
+            </div>
+            </>
             )}
           </div>
         </Link>

@@ -1,14 +1,14 @@
 //src/components/molecules/ProfileNftCard.tsx
 "use client";
 import type { nft } from "@/api/user/types";
+import OfferButton from "@/components/atoms/OfferButton";
+import { WishToggleButton } from '@/components/atoms/WishToggleButton';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from '@/components/ui/card';
-import { cn } from "@/lib/utils";
 import { motion, useReducedMotion } from 'framer-motion';
-import { Eye, Heart, ShoppingCart } from "lucide-react";
+import { Eye, ShoppingCart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import SellingButton from "../atoms/SellingButton";
 
 type Props = {
   nft: nft;
@@ -33,12 +33,12 @@ export function ProfileNftCard({
   onToggleWishlist,
   wished = false,
 }: Props) {
-  const reduce = useReducedMotion()
-  const title = nft.title || 'Untitled NFT'
-  const artist = nft.artistName || '-'
-  const provider = nft.provider || '-'
-  const seiralNum = nft.seiralNum || 0
-  const imageUrl = nft.nftImageUrl
+  const reduce = useReducedMotion();
+  const title = nft.title || "Untitled NFT";
+  const artist = nft.artistName || "-";
+  const provider = nft.provider || "-";
+  const seiralNum = nft.seiralNum || 0;
+  const imageUrl = nft.nftImageUrl;
   const detailHref = `/card/detail/${nft.cardId}`;
 
   return (
@@ -63,22 +63,11 @@ export function ProfileNftCard({
             />
             {showWishlistActions && (
               <div className="absolute top-2 right-2">
-                <Button
+                <WishToggleButton
+                  cardId={nft.cardId}
                   size="sm"
-                  variant="secondary"
-                  className={cn(
-                    'h-8 w-8 p-0 rounded-full bg-white/90 hover:bg-white border border-gray-200 shadow-sm pointer-events-auto relative z-20',
-                    wished && 'ring-2 ring-pink-300'
-                  )}
-                  aria-label={wished ? '위시 해제' : '위시에 추가'}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    onToggleWishlist?.(nft)
-                  }}
-                >
-                  <Heart className={cn('h-4 w-4', wished && 'fill-pink-500')} />
-                </Button>
+                  variant="icon-overlay"
+                />
               </div>
             )}
           </div>
@@ -135,21 +124,12 @@ export function ProfileNftCard({
                 구매하기
               </Button>
             ) : (
-              <>
-                {showOfferButton && (
-                  <Button
-                    onClick={() => onOffer?.(nft)}
-                    className="w-full rounded-full btn-holo-fill text-white"
-                    aria-label="오퍼 보내기"
-                  >
-                    Offer
-                  </Button>
-                )}
-
-            {showSelligButton && (
-              <SellingButton nftId={nft.nftId} />
-                )}
-              </>
+              showOfferButton && (
+                <OfferButton
+                  cardId={nft.cardId}
+                  className="w-full rounded-full btn-holo-fill text-white"
+                />
+              )
             )}
           </div>
         </CardContent>

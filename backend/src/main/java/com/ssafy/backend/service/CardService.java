@@ -2,6 +2,7 @@ package com.ssafy.backend.service;
 
 import com.ssafy.backend.IPFS.ExecUtils;
 import com.ssafy.backend.IPFS.IPFSService;
+import com.ssafy.backend.IPFS.IpfsProxyController;
 import com.ssafy.backend.domain.Card;
 import com.ssafy.backend.domain.Idol;
 import com.ssafy.backend.domain.Listing;
@@ -34,6 +35,7 @@ public class CardService {
     private final TransactionRepository transactionRepository;
     private final S3UrlService  s3UrlService;
     private final IdolRepository idolRepository;
+    private final IpfsProxyController ipfsProxyController;
 
     public CardDtos.CardResponse create(CardDtos.CreateCardRequest meta,
                                         MultipartFile coverImage,
@@ -118,7 +120,10 @@ public class CardService {
         CardRepository.PublicCardListProjection card = cardRepository.findByIdwithPackname(cardId);
         Card c = card.getCard();
         String imgUrl = ipfsService.toIpfsUrl(c.getImgCid(), c.getImgFilename());
-        String videoUrl = ipfsService.toIpfsUrl(c.getVideoCid(), c.getVideoFilename());
+        String videoUrl = null;
+        if (c.getVideoCid() != null && c.getVideoFilename() != null) {
+        videoUrl = ipfsProxyController.buildProxyUrl(c.getVideoCid(), c.getVideoFilename());
+        }
         Timestamp now = new Timestamp(System.currentTimeMillis());
         List<Listing> activeListings = listingRepository.findActiveByCardId(Long.valueOf(cardId), ListingStatus.ACTIVE, now);
 

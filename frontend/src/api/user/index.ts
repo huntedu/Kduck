@@ -40,7 +40,7 @@ export async function getUserSummary(userId: number): Promise<UserSummary> {
 
 // 유저 상세 페이지 최근 거래 조회
 export async function getUserRecentTransactions(userId: number): Promise<UserRecentTransactionsResponse> {
-  const { data } = await axiosInstance.get(`/api/user/transaction/${userId}`, { withCredentials: true });
+  const { data } = await axiosInstance.get(`/user/transaction/${userId}`, { withCredentials: true });
   return data;
 }
 
