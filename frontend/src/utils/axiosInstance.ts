@@ -8,7 +8,6 @@ const axiosInstance = axios.create({
   withCredentials: true,
   headers: { 
     'Content-Type': 'application/json',
-    'X-DEV-USER': 'qwer4359@naver.com',
    },
   timeout: 30000,
 });
