@@ -28,13 +28,13 @@ export function ProfileWishlistGrid({
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
       {nfts.map((n) => (
         <ProfileNftCard
-          key={n.nftid}
+          key={n.nftId}
           nft={n}
           showOfferButton={showOfferButton}
           showWishlistActions={showWishlistActions}
           onBuy={onBuy}
           onToggleWishlist={onToggleWishlist}
-          wished={wishedIds.includes(n.nftid)}
+          wished={wishedIds.includes(n.nftId)}
         />
       ))}
     </div>

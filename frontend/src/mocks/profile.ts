@@ -8,7 +8,7 @@ export type EntryItem = {
   imageUrl?: string;
   amount?: string; // "30,000 소보로" 형태
   type?: '구매' | '판매'; // 거래 타입
-  serialNumber?: string; // 일련번호
+  serialNumber?: number; // 일련번호
 };
 
 export const mockProfile: User = {
@@ -24,27 +24,27 @@ export const mockProfile: User = {
   createdAt: "2025-09-16T10:00:00Z",
   nfts: [
     {
-      nftid: 1,
+      nftId: 1,
       title: "K-POP Special Card #1",
       artistName: "에스파",
       provider: "SM",
-      tokenId: "0xabc123",
+      seiralNum: 1,
       nftImageUrl: "/images/nft-card1.png",
     },
     {
-      nftid: 2,
+      nftId: 2,
       title: "Limited Edition #7",
       artistName: "뉴진스",
       provider: "HYBE",
-      tokenId: "0xdef456",
+      seiralNum: 1234,
       nftImageUrl: "/images/nft-card2.png",
     },
     {
-      nftid: 3,
+      nftId: 3,
       title: "Concert Ticket NFT",
       artistName: "세븐틴",
       provider: "Pledis",
-      tokenId: "0xghi789",
+      seiralNum: 123,
       nftImageUrl: "/images/nft-card3.png",
     },
   ],
@@ -59,7 +59,7 @@ export const mockEntries: EntryItem[] = [
     imageUrl: '/placeholder.png',
     amount: '30,000 소보로',
     type: '구매',
-    serialNumber: '0xabc123'
+    serialNumber: 12
   },
   { 
     id: 'e2', 
@@ -69,7 +69,7 @@ export const mockEntries: EntryItem[] = [
     imageUrl: '/placeholder.png',
     amount: '25,000 소보로',
     type: '판매',
-    serialNumber: '0xdef456'
+    serialNumber: 123
   },
   { 
     id: 'e3', 
@@ -79,7 +79,7 @@ export const mockEntries: EntryItem[] = [
     imageUrl: '/placeholder.png',
     amount: '40,000 소보로',
     type: '구매',
-    serialNumber: '0xghi789'
+    serialNumber: 345
   },
   { 
     id: 'e4', 
@@ -89,7 +89,7 @@ export const mockEntries: EntryItem[] = [
     imageUrl: '/placeholder.png',
     amount: '35,000 소보로',
     type: '판매',
-    serialNumber: '0xjkl012'
+    serialNumber: 4567
   },
   { 
     id: 'e5', 
@@ -99,7 +99,7 @@ export const mockEntries: EntryItem[] = [
     imageUrl: '/placeholder.png',
     amount: '28,000 소보로',
     type: '구매',
-    serialNumber: '0xmno345'
+    serialNumber: 78
   },
   { 
     id: 'e6', 
@@ -109,6 +109,6 @@ export const mockEntries: EntryItem[] = [
     imageUrl: '/placeholder.png',
     amount: '32,000 소보로',
     type: '판매',
-    serialNumber: '0xpqr678'
+    serialNumber: 567
   },
 ];

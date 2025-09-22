@@ -4,11 +4,11 @@ import type { UserWishlistResponse } from '@/api/wishlist/types'
 
 export function adaptWishlist(res: UserWishlistResponse): nft[] {
   return res.items.map(it => ({
-    nftid: it.cardId,
+    nftId: it.cardId,
     title: it.cardTitle,
     artistName: '-',
     provider: '-',
-    tokenId: '-',
+    seiralNum: 0,
     nftImageUrl: it.imgUrl || '/images/nft-pack.png',
   }))
 }

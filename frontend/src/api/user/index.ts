@@ -2,10 +2,15 @@
 
 import axiosInstance from '@/utils/axiosInstance';
 import type {
-  Me, User, UserSummary, ProviderListResponse,
-  RecentTransaction, CreateUserRequest, UpdateUserRequest,
+  CreateUserRequest,
+  Me,
+  ProviderListResponse,
+  UpdateUserRequest,
+  User,
   UserAfterProfileImage,
   UserListResponse,
+  UserRecentTransactionsResponse,
+  UserSummary,
   nft,
 } from './types';
 
@@ -34,7 +39,7 @@ export async function getUserSummary(userId: number): Promise<UserSummary> {
 }
 
 // 유저 상세 페이지 최근 거래 조회
-export async function getUserRecentTransactions(userId: number): Promise<RecentTransaction[]> {
+export async function getUserRecentTransactions(userId: number): Promise<UserRecentTransactionsResponse> {
   const { data } = await axiosInstance.get(`/api/user/transaction/${userId}`, { withCredentials: true });
   return data;
 }
@@ -45,13 +50,12 @@ export async function getUserProviders(): Promise<ProviderListResponse> {
   return data;
 }
 
-// 프로필 이미지 수정 (PATCH multipart/form-data)
+// 프로필 이미지 수정 (PATCH multipart/form-data) 유저 프로필 이미지 수정은 이거 아님
 export async function patchUserProfileImage(userId: number, file: File): Promise<UserAfterProfileImage> {
   const fd = new FormData();
   fd.append('file', file);
   const { data } = await axiosInstance.patch(`/user/${userId}/profile-image`, fd, {
     withCredentials: true,
-    headers: { 'Content-Type': 'multipart/form-data' },
   });
   return data;
 }
@@ -71,9 +75,9 @@ export async function updateUser(userId: number, req: UpdateUserRequest): Promis
   const fd = new FormData();
   fd.append('meta', new Blob([JSON.stringify(req.meta)], { type: 'application/json' }));
   if (req.file) fd.append('file', req.file);
-  await axiosInstance.put(`/user/${userId}`, fd, {
+  await axiosInstance.patch(`/user/${userId}`, fd, { 
     withCredentials: true,
-    headers: { 'Content-Type': 'multipart/form-data' },
+    headers: { 'Content-Type': undefined as any },
   });
 }
 

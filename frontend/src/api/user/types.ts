@@ -31,11 +31,11 @@ export interface User {
 }
 
 export type nft = {
-  nftid: number;
+  nftId: number;
   title: string;
   artistName: string;
   provider: string;
-  tokenId: string;
+  seiralNum: number;
   nftImageUrl: string;
 }
 
@@ -95,4 +95,18 @@ export interface Provider {
 }
 export type ProviderListResponse = {
   providers: Provider[];
+};
+
+export type UserRecentTransactionItem = {
+  transactionId: number;
+  cardCoverImageUrl: string;
+  cardName: string;
+  nftSerialNumber: string;
+  tradeRole: string;            // 예: 'BUYER' | 'SELLER' (백엔드 값 그대로 사용)
+  price: number;                // 결제 통화/단위는 서버 기준
+  settledAt: string;            // ISO string (예: 2025-09-22T02:16:53.081Z)
+};
+
+export type UserRecentTransactionsResponse = {
+  items: UserRecentTransactionItem[];
 };

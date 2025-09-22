@@ -36,16 +36,16 @@ export function ProfileNftCard({
   const title = nft.title || 'Untitled NFT'
   const artist = nft.artistName || '-'
   const provider = nft.provider || '-'
-  const tokenId = nft.tokenId || '-'
+  const seiralNum = nft.seiralNum || 0
   const imageUrl = nft.nftImageUrl
-  const detailHref = `/card/detail/${nft.nftid}`;
+  const detailHref = `/card/detail/${nft.seiralNum}`;
 
   return (
     <motion.div
       className="will-change-transform"
       whileHover={reduce ? {} : { y: -2, scale: 1.015 }}
       transition={{ type: 'spring', stiffness: 260, damping: 22, mass: 0.6 }}
-      data-nft-id={nft.nftid}
+      data-nft-id={nft.nftId}
       data-nft-title={title}
     >
       <Card className="overflow-hidden p-0 rounded-xl card-holo-outline backdrop-blur-md shadow-sm hover:shadow-lg">
@@ -92,7 +92,7 @@ export function ProfileNftCard({
           <div className="grid grid-cols-1 gap-1.5 text-xs text-gray-700">
             <p className="text-xs text-gray-600">아티스트명: {artist}</p>
             <p className="text-xs text-gray-600">발행회사: {provider}</p>
-            <p className="text-xs text-gray-600">일련번호: {tokenId}</p>
+            <p className="text-xs text-gray-600">일련번호: {seiralNum}</p>
           </div>
 
           {/* 액션: 디자인은 NFTCard와 통일 (하단 풀폭 버튼) */}
