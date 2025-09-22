@@ -3,13 +3,16 @@
 
 import React from "react";
 import Link from "next/link";
-import { UserIcon, Hash, DollarSign, LinkIcon } from "lucide-react";
+import { UserIcon, Hash } from "lucide-react";
 import { useCardPurchase } from "@/store/cardPurchase";
-import { cancelListing } from "@/api/listing";
 import { useMyUserId } from "@/hooks/useMyUserId";
 import { CardNftOwnerListProps } from "@/types/card";
 
-export function CardNftOwnerTableSection({ nftOwners, card }: CardNftOwnerListProps) {
+interface CardNftOwnerTableSectionProps extends CardNftOwnerListProps {
+  searchTerm: string;
+}
+
+export function CardNftOwnerTableSection({ nftOwners, card, searchTerm }: CardNftOwnerTableSectionProps) {
   const { openWithListing } = useCardPurchase();
   const myUserId = useMyUserId();
 
@@ -38,13 +41,16 @@ export function CardNftOwnerTableSection({ nftOwners, card }: CardNftOwnerListPr
               <tr>
                 <td colSpan={4} className="py-6">
                   <div className="flex flex-col items-center justify-center gap-4 text-gray-500 text-base min-h-[300px]">
-                    <p>현재 아무도 소유하고 있지 않습니다. 팩을 구매하러 가시겠습니까?</p>
-                    <Link
-                      href={`/pack/detail/${card.cardId}`}
-                      className="text-blue-600 hover:underline"
-                    >
-                      팩 구매하러 가기
-                    </Link>
+                    {searchTerm ? (
+                      <p>검색 결과가 없습니다.</p>
+                    ) : (
+                      <>
+                        <p>현재 아무도 소유하고 있지 않습니다. 팩을 구매하러 가시겠습니까?</p>
+                        <Link href={`/pack/detail/${card.cardId}`} className="text-blue-600 hover:underline">
+                          팩 구매하러 가기
+                        </Link>
+                      </>
+                    )}
                   </div>
                 </td>
               </tr>
@@ -53,20 +59,18 @@ export function CardNftOwnerTableSection({ nftOwners, card }: CardNftOwnerListPr
                 <tr key={nftOwner.nftId} className="border-b last:border-b-0">
                   <td className="py-3 flex items-center gap-4 text-base text-center justify-center">
                     <Link href={`/profile/${nftOwner.ownerId}`}>
-                    <a>
-                      <img
-                        src={nftOwner.ownerImageUrl}
-                        alt={nftOwner.ownerName}
-                        className="w-12 h-12 rounded-full object-cover cursor-pointer"
-                      />
-                    </a>
+                        <img
+                          src={nftOwner.ownerImageUrl}
+                          alt={nftOwner.ownerName}
+                          className="w-12 h-12 rounded-full object-cover cursor-pointer"
+                        />
                     </Link>
                     <span>{nftOwner.ownerName}</span>
                   </td>
                   <td className="py-3 text-base font-mono text-gray-700 text-center">#{nftOwner.serialNum}</td>
                 </tr>
-              )
-            ))}
+              ))
+            )}
           </tbody>
         </table>
       </div>
