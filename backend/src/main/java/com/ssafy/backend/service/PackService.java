@@ -20,7 +20,11 @@
     import java.sql.Timestamp;
     import java.time.Duration;
     import java.time.Instant;
+    import java.time.LocalDateTime;
+    import java.util.HashMap;
     import java.util.List;
+    import java.util.Map;
+    import java.util.stream.Collectors;
 
     @Service
     @RequiredArgsConstructor
@@ -177,40 +181,61 @@
 
             PackDtos.PackDetailResponse.PackHeader header = new PackDtos.PackDetailResponse.PackHeader(
                     h.getPackId(), h.getTitle(), h.getDescription(), h.getProviderName(),
-                    h.getPurchaseLimit(), h.getPrice(), h.getStartsAt(), h.getEndsAt(),
+                    h.getPurchaseLimit(), h.getPackLimit(), h.getPrice(), h.getStartsAt(), h.getEndsAt(),
                     h.getCurrentQuantity(), h.getQuantity(), signed,
                     derivedHeaderStatus
             );
 
             List<PackOrderRepository.OrderRow> rows = orderRepository.findOrderRowsByPackId(Long.valueOf(packId));
+            Map<Long, List<PackOrderRepository.OrderRow>> groupedByOrder =
+                    rows.stream().collect(Collectors.groupingBy(PackOrderRepository.OrderRow::getOrderId));
 
-            List<PackDtos.PackDetailResponse.Orders.OrderItem> orderItems =  rows.stream()
-                    .map(r -> {
-                        String buyerProfileUrl = null;
-                        if (r.getBuyerProfileImageBucket() != null && r.getBuyerProfileImageKey() != null) {
-                            buyerProfileUrl = s3Url.presignedGet(
-                                    r.getBuyerProfileImageBucket(),
-                                    r.getBuyerProfileImageKey(),
-                                    Duration.ofMinutes(30)
-                            );
-                        }
-                        String cardName = cardRepository.getCardNameById(r.getCardId());
-                        Timestamp purchasedAt = r.getPurchasedAt() != null
-                                ? Timestamp.valueOf(r.getPurchasedAt())
-                                : null;
+            Map<Integer, String> cardNameCache = new HashMap<>();
 
-                        String nftSerialStr = cardName + "#" + r.getNftSerialNum();
+            List<PackDtos.PackDetailResponse.Orders.OrderItem> orderItems =
+                    groupedByOrder.values().stream()
+                            .sorted((list1, list2) -> {
+                                LocalDateTime t1 = list1.get(0).getPurchasedAt();
+                                LocalDateTime t2 = list2.get(0).getPurchasedAt();
+                                return t2.compareTo(t1);
+                            })
+                            .map(list -> {
+                                var first = list.get(0);
 
-                        return new PackDtos.PackDetailResponse.Orders.OrderItem(
-                                r.getOrderId().intValue(),
-                                r.getBuyerId(),
-                                r.getBuyerName(),
-                                buyerProfileUrl,
-                                nftSerialStr,
-                                purchasedAt
-                        );
-                    })
-                    .toList();
+                                String buyerProfileUrl = null;
+                                if (first.getBuyerProfileImageBucket() != null && first.getBuyerProfileImageKey() != null) {
+                                    buyerProfileUrl = s3Url.presignedGet(
+                                            first.getBuyerProfileImageBucket(),
+                                            first.getBuyerProfileImageKey(),
+                                            Duration.ofMinutes(30)
+                                    );
+                                }
+
+                                List<String> nftSerials = list.stream()
+
+                                        .map(r -> {
+                                            String cardName = cardNameCache.computeIfAbsent(
+                                                    Math.toIntExact(r.getCardId()),
+                                                    id -> cardRepository.getCardNameById(id.longValue())
+                                            );
+                                            return cardName + "#" + r.getNftSerialNum();
+                                        })
+                                        .toList();
+
+                                Timestamp purchasedAt = first.getPurchasedAt() != null
+                                        ? Timestamp.valueOf(first.getPurchasedAt())
+                                        : null;
+
+                                return new PackDtos.PackDetailResponse.Orders.OrderItem(
+                                        first.getOrderId().intValue(),
+                                        first.getBuyerId(),
+                                        first.getBuyerName(),
+                                        buyerProfileUrl,
+                                        nftSerials,
+                                        purchasedAt
+                                );
+                            })
+                            .toList();
 
 
             PackDtos.PackDetailResponse.Orders orders =

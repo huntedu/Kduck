@@ -44,10 +44,10 @@ public class PackBuyRevealService {
     public BuyRevealResponse buyAndReveal(Integer userId, Integer packId, BuyRevealRequest req) {
 
         final int qty = req.quantity();
-        final String idemKey = req.idempotencyKey();
+        final String baseidemKey = req.idempotencyKey();
 
         // 0) 멱등
-        Optional<PackOrder> existing = orderRepo.findByIdempotencyKey(idemKey);
+        Optional<PackOrder> existing = orderRepo.findByIdempotencyKey(baseidemKey);
         if (existing.isPresent()) {
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
@@ -84,17 +84,10 @@ public class PackBuyRevealService {
         packRepo.save(pack);
 
         LocalDateTime nowLdt = nowTs.toLocalDateTime();
-        PackOrder order = PackOrder.builder()
-                .unitPrice(unit).quantity(qty).totalPrice(total)
-                .createdAt(nowLdt)
-                .packId(pack.getId().longValue())
-                .buyerId(userId)
-                .idempotencyKey(idemKey)
-                .build();
-        order = orderRepo.save(order);
+
 
         // 4) 리빌
-        final int draws = qty * 3;
+        final int perPackDraws = 3;
         List<Card> cards = cardRepo.findAllByPackIdForUpdate(packId);
         if (cards.isEmpty()) throw new IllegalStateException("EMPTY_PACK_DEFINITION");
 
@@ -102,117 +95,142 @@ public class PackBuyRevealService {
         String toAddress = Optional.ofNullable(user.getWalletAddress()).orElse("").trim();
         if (toAddress.isEmpty()) throw new IllegalStateException("USER_WALLET_ADDRESS_NOT_SET");
 
-        List<BuyRevealResponse.RevealedCard> revealed = new ArrayList<>(draws);
-        LocalDateTime openedAt = nowLdt;
+        List<BuyRevealResponse> orderResponses = new ArrayList<>(qty);
 
         // 🔧 메타데이터 임시 작업 루트
         Path metaRoot = createTempRoot();
-
         Map<Long, Integer> editionCounters = new HashMap<>();
+        List<BuyRevealResponse.RevealedCard> revealed = new ArrayList<>(perPackDraws);
+
 
         try {
-            for (int k = 0; k < draws; k++) {
-
-                // 남은 총량
-                int totalRemain = cards.stream()
-                        .mapToInt(c -> c.getCurrentQuantity() == null ? 0 : c.getCurrentQuantity())
-                        .sum();
-                if (totalRemain <= 0) throw new IllegalStateException("EMPTY_PACK_STOCK");
-
-                // 가중 랜덤
-                int r = ThreadLocalRandom.current().nextInt(totalRemain);
-                int acc = 0;
-                Card picked = null;
-                for (Card c : cards) {
-                    int remain = Optional.ofNullable(c.getCurrentQuantity()).orElse(0);
-                    if (remain <= 0) continue;
-                    acc += remain;
-                    if (r < acc) { picked = c; break; }
-                }
-                if (picked == null) throw new IllegalStateException("PICK_FAILED");
-
-                // 시리얼 계산
-                int totalQty     = Optional.ofNullable(picked.getQuantity()).orElse(0);
-                int remainBefore = Optional.ofNullable(picked.getCurrentQuantity()).orElse(totalQty);
-                // 동시성 감소
-                int updated = cardRepo.decrementCurrentQuantity(picked.getId());
-                if (updated == 0) { k--; continue; }
-
-                int remainAfter = remainBefore - 1;
-                picked.setCurrentQuantity(remainAfter);
-
-                int serial = totalQty - remainAfter;
-
-                // ---------- (A) 메타데이터 생성 & IPFS 업로드 ----------
-                // ipfs:// 형태의 영상/이미지 URI 조립
-                String animationIpfs = buildIpfsUri(picked.getVideoCid(), safe(picked.getVideoFilename()));
-                String imageIpfs     = buildIpfsUri(picked.getImgCid(),   safe(picked.getImgFilename()));
-
-                String metadataJson = buildMetadataJson(
-                        safe(picked.getTitle(), "Card #" + picked.getId()),
-                        safe(picked.getDescription(), ""),
-                        animationIpfs,
-                        imageIpfs,
-                        serial,                // Edition
-                        totalQty               // Total Editions
-                );
-
-                // 파일명 규칙: card-{cardId}-#serial.json
-                String metaFileName = "card-" + picked.getId() + "-" + serial + ".json";
-
-                // IPFS 업로드 → 루트 CID 반환 (디렉터리 CID)
-                String metaRootCid = uploadJsonToIpfs(metaRoot, metadataJson, metaFileName);
-
-                // tokenUri = ipfs://<루트CID>/<파일명>
-                String tokenUri = "ipfs://" + metaRootCid + "/" + metaFileName;
-
-                // 온체인 메타해시(선택): tokenUri의 keccak256
-                String metaHash = Hash.sha3(tokenUri);
-
-                // ---------- (B) 민팅 ----------
-                Map<String, Object> mintResult;
-                try {
-                    mintResult = minting.mintOne(toAddress, tokenUri, metaHash);
-                } catch (Exception e) {
-                    throw new IllegalStateException("MINT_RPC_FAILED", e);
-                }
-                if (!(Boolean) mintResult.getOrDefault("ok", false)) {
-                    throw new IllegalStateException("MINT_FAILED: " + mintResult.getOrDefault("error", "unknown"));
-                }
-                String onchainTokenId = String.valueOf(mintResult.get("tokenId"));
-                String txHash = String.valueOf(mintResult.get("txHash"));
-
-                // ---------- (C) DB 반영 ----------
-                NFT nft = NFT.builder()
-                        .tokenId(onchainTokenId)
-                        .serialNum(serial)
-                        .txHash(txHash)
-                        .price(0.0d)
-                        .createdAt(LocalDateTime.now())
-                        .cardId(picked.getId().longValue())
-                        .ownerId(userId)
+            for (int i = 0; i < qty; i++) {
+                String idemKey = baseidemKey + "#" + (i + 1);
+                PackOrder order = PackOrder.builder()
+                        .unitPrice(unit).quantity(1).totalPrice(unit)
+                        .createdAt(nowLdt)
+                        .packId(pack.getId().longValue())
+                        .buyerId(userId)
+                        .idempotencyKey(idemKey)
                         .build();
-                nft = nftRepo.save(nft);
+                order = orderRepo.save(order);
+                LocalDateTime openedAt = nowLdt;
 
-                PackRevealItem item = PackRevealItem.builder()
-                        .packOrder(order)
-                        .nft(nft)
-                        .assignedAt(LocalDateTime.now())
-                        .build();
-                revealItemRepo.save(item);
+                for (int k = 0; k < perPackDraws; k++) {
 
-                revealed.add(new BuyRevealResponse.RevealedCard(nft.getCardId(), nft.getId(),nft.getSerialNum(),picked.getTitle(),imageIpfs,animationIpfs));
+                    // 남은 총량
+                    int totalRemain = cards.stream()
+                            .mapToInt(c -> c.getCurrentQuantity() == null ? 0 : c.getCurrentQuantity())
+                            .sum();
+                    if (totalRemain <= 0) throw new IllegalStateException("EMPTY_PACK_STOCK");
+
+                    // 가중 랜덤
+                    int r = ThreadLocalRandom.current().nextInt(totalRemain);
+                    int acc = 0;
+                    Card picked = null;
+                    for (Card c : cards) {
+                        int remain = Optional.ofNullable(c.getCurrentQuantity()).orElse(0);
+                        if (remain <= 0) continue;
+                        acc += remain;
+                        if (r < acc) {
+                            picked = c;
+                            break;
+                        }
+                    }
+                    if (picked == null) throw new IllegalStateException("PICK_FAILED");
+
+                    // 시리얼 계산
+                    int totalQty = Optional.ofNullable(picked.getQuantity()).orElse(0);
+                    int remainBefore = Optional.ofNullable(picked.getCurrentQuantity()).orElse(totalQty);
+                    // 동시성 감소
+                    int updated = cardRepo.decrementCurrentQuantity(picked.getId());
+                    if (updated == 0) {
+                        k--;
+                        continue;
+                    }
+
+                    int remainAfter = remainBefore - 1;
+                    picked.setCurrentQuantity(remainAfter);
+
+                    int serial = totalQty - remainAfter;
+
+                    // ---------- (A) 메타데이터 생성 & IPFS 업로드 ----------
+                    // ipfs:// 형태의 영상/이미지 URI 조립
+                    String animationIpfs = buildIpfsUri(picked.getVideoCid(), safe(picked.getVideoFilename()));
+                    String imageIpfs = buildIpfsUri(picked.getImgCid(), safe(picked.getImgFilename()));
+
+                    String imageUrl = ipfsService.toIpfsUrl(picked.getImgCid(), picked.getImgFilename());
+                    String videoUrl = ipfsService.toIpfsUrl(picked.getVideoCid(), picked.getVideoFilename());
+
+                    String metadataJson = buildMetadataJson(
+                            safe(picked.getTitle(), "Card #" + picked.getId()),
+                            safe(picked.getDescription(), ""),
+                            animationIpfs,
+                            imageIpfs,
+                            serial,                // Edition
+                            totalQty               // Total Editions
+                    );
+
+                    // 파일명 규칙: card-{cardId}-#serial.json
+                    String metaFileName = "card-" + picked.getId() + "-" + serial + ".json";
+
+                    // IPFS 업로드 → 루트 CID 반환 (디렉터리 CID)
+                    String metaRootCid = uploadJsonToIpfs(metaRoot, metadataJson, metaFileName);
+
+                    // tokenUri = ipfs://<루트CID>/<파일명>
+                    String tokenUri = "ipfs://" + metaRootCid + "/" + metaFileName;
+
+                    // 온체인 메타해시(선택): tokenUri의 keccak256
+                    String metaHash = Hash.sha3(tokenUri);
+
+                    // ---------- (B) 민팅 ----------
+                    Map<String, Object> mintResult;
+                    try {
+                        mintResult = minting.mintOne(toAddress, tokenUri, metaHash);
+                    } catch (Exception e) {
+                        throw new IllegalStateException("MINT_RPC_FAILED", e);
+                    }
+                    if (!(Boolean) mintResult.getOrDefault("ok", false)) {
+                        throw new IllegalStateException("MINT_FAILED: " + mintResult.getOrDefault("error", "unknown"));
+                    }
+                    String onchainTokenId = String.valueOf(mintResult.get("tokenId"));
+                    String txHash = String.valueOf(mintResult.get("txHash"));
+
+                    // ---------- (C) DB 반영 ----------
+                    NFT nft = NFT.builder()
+                            .tokenId(onchainTokenId)
+                            .serialNum(serial)
+                            .txHash(txHash)
+                            .price(0.0d)
+                            .createdAt(LocalDateTime.now())
+                            .cardId(picked.getId().longValue())
+                            .ownerId(userId)
+                            .build();
+                    nft = nftRepo.save(nft);
+
+                    PackRevealItem item = PackRevealItem.builder()
+                            .packOrder(order)
+                            .nft(nft)
+                            .assignedAt(LocalDateTime.now())
+                            .build();
+                    revealItemRepo.save(item);
+
+                    revealed.add(new BuyRevealResponse.RevealedCard(nft.getCardId(), nft.getId(),nft.getSerialNum(),picked.getTitle(),imageUrl,videoUrl));
+
+                }
             }
-        } finally {
+            // 5) 응답
+            return new BuyRevealResponse(
+                    packId.longValue(), userId,
+                    req.quantity(), pack.getPrice(), pack.getPrice() * req.quantity(),
+                    nowLdt, revealed
+            );
+
+        }finally {
             ExecUtils.deleteTreeQuietly(metaRoot);
         }
 
-        // 5) 응답
-        return new BuyRevealResponse(
-                order.getId(), order.getPackId(), order.getBuyerId(),
-                order.getQuantity(), order.getUnitPrice(), order.getTotalPrice(),
-                order.getCreatedAt(), openedAt, revealed
-        );
+
     }
 
     // -------------------- 메타데이터 유틸 --------------------

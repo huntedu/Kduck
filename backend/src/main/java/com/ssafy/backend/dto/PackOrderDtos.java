@@ -17,13 +17,13 @@ public final class PackOrderDtos {
 
     /** 구매 정보 + 리빌 결과(뽑힌 카드 3N장) */
     public static record BuyRevealResponse(
-            Long orderId,
+//            Long orderId,
             Long packId,
             int buyerId,
             int quantity,
-            BigDecimal unitPrice,
-            BigDecimal totalPrice,
-            LocalDateTime orderedAt,
+            Integer unitPrice,
+            Integer totalPrice,
+//            LocalDateTime orderedAt,
             LocalDateTime openedAt,
             List<RevealedCard> items
     ) {

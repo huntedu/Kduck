@@ -69,7 +69,7 @@ public class SecurityConfig {
         config.setAllowedOrigins(List.of(
                 "https://www.kduck.store",
                 "https://kduck.store",
-                "http://localhost:5173"
+                "http://localhost:3000"
         ));
         config.setAllowedOriginPatterns(List.of("*")); // 모든 origin 허용
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));

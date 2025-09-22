@@ -68,6 +68,7 @@ public interface PackRepository extends JpaRepository<Pack,Integer> {
         String  getDescription();
         String  getProviderName();
         Integer getPurchaseLimit();
+        Integer getPackLimit();
         Integer getPrice();
         Timestamp getStartsAt();
         Timestamp getEndsAt();
@@ -85,6 +86,7 @@ SELECT
   p.description                         AS description,
   prov.name                             AS providerName,
   p.per_wallet_limit                    AS purchaseLimit,
+  p.per_pack_limit                      AS packLimit,
   p.price                               AS price,
   p.starts_at                           AS startsAt,
   p.ends_at                             AS endsAt,
