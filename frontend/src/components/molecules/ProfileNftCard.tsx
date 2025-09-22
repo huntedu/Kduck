@@ -1,11 +1,11 @@
 //src/components/molecules/ProfileNftCard.tsx
 "use client";
 import type { nft } from "@/api/user/types";
+import { WishToggleButton } from '@/components/atoms/WishToggleButton';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from '@/components/ui/card';
-import { cn } from "@/lib/utils";
 import { motion, useReducedMotion } from 'framer-motion';
-import { Eye, Heart, ShoppingCart } from "lucide-react";
+import { Eye, ShoppingCart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -38,7 +38,7 @@ export function ProfileNftCard({
   const provider = nft.provider || '-'
   const seiralNum = nft.seiralNum || 0
   const imageUrl = nft.nftImageUrl
-  const detailHref = `/card/detail/${nft.seiralNum}`;
+  const detailHref = `/card/detail/${nft.cardId}`;
 
   return (
     <motion.div
@@ -62,22 +62,20 @@ export function ProfileNftCard({
             />
             {showWishlistActions && (
               <div className="absolute top-2 right-2">
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  aria-label={wished ? '위시 해제' : '위시에 추가'}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    onToggleWishlist?.(nft)
+                <WishToggleButton
+                  cardId={nft.cardId}
+                  // userId 미전달 시 ['me'] 캐시에서 추론
+                  onAuthRequired={() => {
+                    // openLoginModal();
                   }}
-                  className={cn(
-                    'h-8 w-8 p-0 rounded-full bg-white/90 hover:bg-white border border-gray-200 shadow-sm',
-                    wished && 'ring-2 ring-pink-300'
-                  )}
-                >
-                  <Heart className={cn('h-4 w-4', wished && 'fill-pink-500')} />
-                </Button>
+                  // (선택) 외부에 통지 필요하면 onChange로 후속 처리
+                  onChange={(next) => {
+                    onToggleWishlist?.(nft);
+                    console.log('wishlist toggled:', next);
+                  }}
+                  variant="icon-overlay"
+                  size="sm"
+                />
               </div>
             )}
           </div>
