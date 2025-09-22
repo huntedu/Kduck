@@ -1,7 +1,6 @@
 // src/components/templates/ProfileTemplate.tsx
 "use client";
-import type { User, nft } from "@/api/user/types";
-import type { EntryItem } from "@/mocks/profile";
+import type { User, UserRecentTransactionItem, nft } from "@/api/user/types";
 import { ProfileHeader } from "../molecules/ProfileHeader";
 import { ProfileTabsView } from "../organisms/ProfileTabsView";
 
@@ -12,7 +11,7 @@ export function ProfileTemplate({
   wishlistNfts = [],
 }: {
   user: User;
-  entries: EntryItem[];
+  entries: UserRecentTransactionItem[];
   isOwner?: boolean;
   wishlistNfts?: nft[];
 }) {
@@ -22,7 +21,7 @@ export function ProfileTemplate({
       <ProfileTabsView
         myNfts={user.nfts || []}
         wishlistNfts={wishlistNfts}
-        entries={entries}
+        entries={entries || []}
         isOwner={isOwner}
       />
     </div>
