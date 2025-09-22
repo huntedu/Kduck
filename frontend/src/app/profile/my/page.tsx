@@ -1,13 +1,11 @@
 // src/app/profile/my/page.tsx
 'use client';
-
 import { useQuery } from '@tanstack/react-query';
 import { useAuthStore } from '@/store/auth';
 import { LoginRequired } from '@/components/molecules/LoginRequired';
 import { ProfileTemplate } from '@/components/templates/ProfileTemplate';
 import { getMe } from '@/api/user';
 import { mockEntries } from '@/mocks/profile';
-
 
 
 export default function ProfilePage() {
