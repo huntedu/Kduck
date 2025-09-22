@@ -35,6 +35,15 @@ export interface Listing {
   createdAt: string; // ISO timestamp
 }
 
+export interface CardNftOwner {
+  nftId: number;
+  cardId: number;
+  serialNum: number;
+  ownerId: number;
+  ownerName: string;
+  ownerImageUrl: string;
+}
+
 // 카드 상세 응답 타입
 export interface CardDetailResponse {
   card: Card;
@@ -66,3 +75,6 @@ export interface CreateCardRequest {
 
 // 카드 등록 응답 타입
 export interface CreateCardResponse extends Card {}
+
+// 카드에 속한 NFT 소유자 리스트 응답 타입
+export type CardNftOwnerListResponse = CardNftOwner[];

@@ -41,7 +41,7 @@ export function CardTopTransactionSection({ transactions }: CardTopTransactionSe
               <tr key={idx} className="border-b last:border-b-0">
                 <td className="py-4 text-center">
                   <div className="flex items-center gap-4 justify-center">
-                    {/* <Link href={`/profile/${tx.buyerId}`}> */}
+                    <Link href={`/profile/${tx.buyerId}`}>
                       <a>
                         <img
                           src={tx.profileImageUrl}
@@ -49,7 +49,7 @@ export function CardTopTransactionSection({ transactions }: CardTopTransactionSe
                           className="w-14 h-14 rounded-full object-cover"
                         />
                       </a>
-                    {/* </Link> */}
+                    </Link>
                     <span className="text-lg">{tx.userName}</span>
                   </div>
                 </td>
