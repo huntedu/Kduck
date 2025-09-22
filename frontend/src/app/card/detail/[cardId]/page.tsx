@@ -15,6 +15,9 @@ import { CardTopTransactionSection } from "@/components/templates/CardTopTransac
 import CardPurchaseDialog from "@/components/organisms/CardPurchaseDialog";
 import CardPurchaseComplete from "@/components/organisms/CardPurchaseComplete";
 
+import CardOfferDialog from "@/components/organisms/CardOfferDialog";
+
+
 export default function Page() {
   const { cardId } = useParams();
 
@@ -78,6 +81,9 @@ export default function Page() {
       <CardPurchaseDialog />
       {/* 구매 완료 오버레이 */}
       {/* <CardPurchaseComplete /> */}
+
+      {/* 오퍼 모달 */}
+      <CardOfferDialog />   {/* ← 페이지 당 1회 마운트 */}
     </div>
   );
 }

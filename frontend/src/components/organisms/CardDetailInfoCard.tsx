@@ -4,6 +4,8 @@ import { Card } from "@/components/ui/card";
 // import { useCardPurchase } from "@/store/cardPurchase";
 import { Card as CardType } from "@/api/card/types";
 import { CardDetailInfoHeader, CardDetailInfoBody } from "@/components/molecules";
+import OfferButton from "@/components/atoms/OfferButton";
+
 
 export function CardDetailInfoCard({ card }: { card: CardType }) {
   // const { openWithListing } = useCardPurchase();
@@ -25,12 +27,7 @@ export function CardDetailInfoCard({ card }: { card: CardType }) {
         </select>
       </div>
 
-      <button
-        // onClick={() => openWith(card)}
-        className="mt-6 w-full py-2 bg-gradient-to-r from-blue-400 to-purple-600 text-white rounded hover:opacity-90 transition"
-      >
-        오퍼 보내기
-      </button>
+      <OfferButton cardId={card.cardId} className="mt-6 w-full" />
     </Card>
   );
 }
