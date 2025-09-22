@@ -32,7 +32,7 @@ public class IdolController {
         return ResponseEntity.ok(idolService.create(request, cover));
     }
 
-    @GetMapping("/{groupId}")
+    @GetMapping("/group/{groupId}")
     public ResponseEntity<?> getIdolByGroupId(@PathVariable Integer groupId) {
         return ResponseEntity.ok(idolService.getIdolByGroupId(groupId));
 
