@@ -3,7 +3,7 @@
 
 import React from "react";
 import { PackPurchaseListHeader, PackPurchaseListTitleRow, PackPurchaseListRow } from "@/components/molecules";
-import { PackOrderItem } from "@/types/pack";
+import type { PackOrderItem } from "@/api/pack/types";
 
 interface PackPurchaseTableSectionProps {
   orders: PackOrderItem[];

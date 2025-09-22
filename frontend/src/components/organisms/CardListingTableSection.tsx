@@ -16,7 +16,7 @@ export function CardListingTableSection({ listings, card }: CardListingListSecti
 
   return (
     <section className="rounded-xl border p-0 mt-2 bg-gray-50">
-      <div className={`rounded-xl m-1 ${hasScroll ? "max-h-[295px] overflow-y-auto" : ""}`}>
+      <div className={`rounded-xl m-1 ${hasScroll ? "max-h-[292px] overflow-y-auto" : ""}`}>
         <table className="w-full text-base">
           <thead className="sticky top-0 bg-gray-50 border-b">
             <tr>
@@ -50,7 +50,7 @@ export function CardListingTableSection({ listings, card }: CardListingListSecti
             {listings.map((listing) => (
               <tr key={listing.listingId} className="border-b last:border-b-0">
                 <td className="py-4 flex items-center gap-4 text-lg text-center justify-center">
-                  {/* <Link href={`/profile/${listing.sellerId}`}> */}
+                  <Link href={`/profile/${listing.sellerId}`}>
                     <a>
                       <img
                         src={listing.profileImageUrl}
@@ -58,7 +58,7 @@ export function CardListingTableSection({ listings, card }: CardListingListSecti
                         className="w-12 h-12 rounded-full object-cover cursor-pointer"
                       />
                     </a>
-                  {/* </Link> */}
+                  </Link>
                   <span>{listing.userName}</span>
                 </td>
                 <td className="py-4 text-lg font-mono text-gray-700 text-center">{listing.nftSerialNumber}</td>

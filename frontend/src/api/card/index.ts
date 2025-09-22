@@ -1,6 +1,6 @@
 // src/api/card/index.ts
 import axiosInstance from '@/utils/axiosInstance';
-import { CreateCardRequest, CardDetailResponse, CreateCardResponse, PublicCardListResponse } from './types';
+import { CreateCardRequest, CardDetailResponse, CreateCardResponse, PublicCardListResponse, CardNftOwnerListResponse } from './types';
 import { adaptCards } from './adapters'
 import type { MarketCard } from '@/types/nftMarket'
 
@@ -29,5 +29,11 @@ export async function createCard(request: CreateCardRequest): Promise<CreateCard
   const response = await axiosInstance.post('/card', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   });
+  return response.data;
+}
+
+// 카드에 속한 NFT 소유자 리스트 조회
+export async function getCardNftOwners(cardId: number): Promise<CardNftOwnerListResponse> {
+  const response = await axiosInstance.get<CardNftOwnerListResponse>(`/nfts/cards/${cardId}/owners`);
   return response.data;
 }

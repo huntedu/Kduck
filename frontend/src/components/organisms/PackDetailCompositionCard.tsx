@@ -9,7 +9,7 @@ import { PackCompositionCard } from "@/types/pack";
 
 export function PackDetailCompositionCard({ card }: { card: PackCompositionCard }) {
   return (
-    <div className="flex items-center border border-gray-400 rounded-xl bg-white py-4 px-6 mb-4 last:mb-0">
+    <div className="flex items-center border border-gray-400 rounded-xl bg-white py-2 px-6 mb-4 last:mb-0">
       <Link href={`/card/detail/${card.cardId}`}>
         <PackDetailCardThumbnail src={card.cardCoverImageUrl} alt={card.cardTitle} />
       </Link>

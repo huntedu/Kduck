@@ -1,3 +1,4 @@
+import type { PackOrderItem } from "@/api/pack/types";
 export type PackStatus = 'UPCOMING' | 'PUBLIC' | 'SOLD_OUT' | 'ENDED';
 
 export interface Pack {
@@ -5,9 +6,10 @@ export interface Pack {
   title: string;
   description: string;
   providerName: string;
-  purchaseLimit: number;
+  userLimit: number;
+  orderLimit: number;
   price: number;
-  startsAt: string; // ISO timestamp
+  startsAt: string;
   endsAt: string;
   currentQuantity: number;
   quantity: number;
@@ -24,14 +26,14 @@ export interface PackCompositionCard {
   currentQuantity: number;
 }
 
-export interface PackOrderItem {
-  orderId: number;
-  buyerId: number;
-  buyerName: string;
-  buyerProfileImageUrl: string;
-  nftSerialNumber: string;
-  purchasedAt: string; // ISO format
-}
+// export interface PackOrderItem {
+//   orderId: number;
+//   buyerId: number;
+//   buyerName: string;
+//   buyerProfileImageUrl: string;
+//   nftSerialNumber: string;
+//   purchasedAt: string; // ISO format
+// }
 
 export interface PackDetailInfoSectionProps {
   pack: Pack;
