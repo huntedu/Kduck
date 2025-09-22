@@ -49,6 +49,7 @@ public class LeaderboardSnapshotJob {
     /** 10분마다 실행, 앱 기동 10초 후 첫 실행 */
     @Scheduled(fixedDelay = INTERVAL_SECONDS * 1000L, initialDelay = 10_000L)
     public void scheduled() {
+        log.info("Leaderboard scheduled snapshot tick");
         snapshotOnce();
     }
 
@@ -90,7 +91,7 @@ public class LeaderboardSnapshotJob {
 
         if (allEmpty) {
             log.warn("snapshot data empty; skip writing to Redis (bucket={})", bucket);
-            return;
+
         }
 
         redis.executePipelined((RedisCallback<?>) (conn) -> {
@@ -116,8 +117,8 @@ public class LeaderboardSnapshotJob {
                 }
                 conn.expire(nftKey.getBytes(), TTL_SECONDS);
                 conn.expire(nftMetaKey.getBytes(), TTL_SECONDS);
-                conn.set("lb:nft:max:latest".getBytes(), String.valueOf(bucket).getBytes());
             }
+            conn.set("lb:nft:max:latest".getBytes(), String.valueOf(bucket).getBytes());
 
             /* (B) 유저별 Top NFT 랭킹 */
             if (topUsers != null && !topUsers.isEmpty()) {
@@ -146,8 +147,8 @@ public class LeaderboardSnapshotJob {
                 }
                 conn.expire(userKey.getBytes(), TTL_SECONDS);
                 conn.expire(userMetaKey.getBytes(), TTL_SECONDS);
-                conn.set("lb:user:max:latest".getBytes(), String.valueOf(bucket).getBytes());
             }
+            conn.set("lb:user:max:latest".getBytes(), String.valueOf(bucket).getBytes());
 
             /* (C) 유저 총 구매액 랭킹 */
             if (topUserPurchases != null && !topUserPurchases.isEmpty()) {
@@ -175,8 +176,8 @@ public class LeaderboardSnapshotJob {
                 }
                 conn.expire(upKey.getBytes(), TTL_SECONDS);
                 conn.expire(upMetaKey.getBytes(), TTL_SECONDS);
-                conn.set("lb:user:buy:max:latest".getBytes(), String.valueOf(bucket).getBytes());
             }
+            conn.set("lb:user:buy:max:latest".getBytes(), String.valueOf(bucket).getBytes());
 
             /* (D) 아이돌 합계 랭킹 */
             if (topIdols != null && !topIdols.isEmpty()) {
@@ -209,8 +210,8 @@ public class LeaderboardSnapshotJob {
                 }
                 conn.expire(idolKey.getBytes(), TTL_SECONDS);
                 conn.expire(idolMetaKey.getBytes(), TTL_SECONDS);
-                conn.set("lb:idol:sum:latest".getBytes(), String.valueOf(bucket).getBytes());
             }
+            conn.set("lb:idol:sum:latest".getBytes(), String.valueOf(bucket).getBytes());
 
             /* (E) 그룹 합계 랭킹 */
             if (topGroups != null && !topGroups.isEmpty()) {
@@ -239,8 +240,8 @@ public class LeaderboardSnapshotJob {
                 }
                 conn.expire(groupKey.getBytes(), TTL_SECONDS);
                 conn.expire(groupMetaKey.getBytes(), TTL_SECONDS);
-                conn.set("lb:group:sum:latest".getBytes(), String.valueOf(bucket).getBytes());
             }
+            conn.set("lb:group:sum:latest".getBytes(), String.valueOf(bucket).getBytes());
 
             return null;
         });
