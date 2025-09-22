@@ -1,16 +1,16 @@
 // src/components/molecules/NFTCard.tsx
 'use client'
-import React, { useState } from "react";
-import Link from 'next/link'
-import Image from 'next/image'
+import MetaItem from '@/components/atoms/MetaItem'
+import { WishToggleButton } from '@/components/atoms/WishToggleButton'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
-import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
 import type { MarketCard } from '@/types/nftMarket'
-import MetaItem from '@/components/atoms/MetaItem'
-import { Flag, Star, Tag } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
+import { Flag, Star, Tag } from 'lucide-react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { useState } from 'react'
 
 
 export default function NFTCard({ nft }: { nft: MarketCard }) {
@@ -52,12 +52,22 @@ export default function NFTCard({ nft }: { nft: MarketCard }) {
                 onError={() => setVideoError(true)}
               />
             ) : (
+              <>
               <Image
                 src={nft.imgUrl ?? "/placeholder.png"}
                 alt={nft.title}
                 fill
                 className="object-cover"
               />
+            <div className="absolute top-2 right-2">
+              <WishToggleButton
+                cardId={Number(nft.id)} // 서버 cardId가 number이므로 변환
+                onAuthRequired={() => { /* openLoginModal(); */ }}
+                size="sm"
+                variant="icon-overlay"
+              />
+            </div>
+            </>
             )}
           </div>
         </Link>

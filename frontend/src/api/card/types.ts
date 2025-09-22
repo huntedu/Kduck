@@ -78,3 +78,9 @@ export interface CreateCardResponse extends Card {}
 
 // 카드에 속한 NFT 소유자 리스트 응답 타입
 export type CardNftOwnerListResponse = CardNftOwner[];
+
+// 위시 정보 포함 카드
+export interface CardWithWish extends Card {
+  wishCount: number;   // 위시 수
+  wishedByMe: boolean; // 내가 눌렀는지 여부
+}

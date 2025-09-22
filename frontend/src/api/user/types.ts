@@ -32,11 +32,13 @@ export interface User {
 
 export type nft = {
   nftId: number;
+  cardId: number;
   title: string;
   artistName: string;
   provider: string;
   seiralNum: number;
   nftImageUrl: string;
+  status: string;
 }
 
 // /api/user/{userId}/summary (모달용)

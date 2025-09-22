@@ -3,9 +3,9 @@
 
 import { getMe, getUser } from '@/api/user';
 import type { User } from '@/api/user/types';
+import { nft } from '@/api/user/types';
 import { getUserWishlist } from '@/api/wishlist/index';
 import { ProfileTemplate } from '@/components/templates/ProfileTemplate';
-import { adaptWishlist } from '@/lib/adaptWishlist';
 import { useQuery } from '@tanstack/react-query';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
@@ -41,8 +41,20 @@ export default function UserProfilePage() {
   if (isLoading) return <div className="p-6">로딩...</div>;
   if (isError || !profileUser) return <div className="p-6">프로필을 불러오지 못했습니다.</div>;
 
-  const wishlistNfts = wishlistRes ? adaptWishlist(wishlistRes) : [];
-
+  const wishlistNfts: nft[] =
+    wishlistRes?.items?.map((it) => {
+      const cid = Number(it.cardId);
+      return {
+        nftId: cid,
+        cardId: cid,
+        title: it.cardTitle ?? '',
+        artistName: '',
+        provider: '',
+        seiralNum: cid,
+        nftImageUrl: it.imgUrl ?? '/placeholder.png',
+        status: '',
+      };
+    }) ?? [];
 
   return (
     <ProfileTemplate

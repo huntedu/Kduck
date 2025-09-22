@@ -13,6 +13,10 @@ export default function AccountReadonly({
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div className="space-y-2">
+        <Label>이메일</Label>
+        <Input value={email} disabled className="bg-white" />
+      </div>
+      <div className="space-y-2">
         <Label>연동 계정</Label>
         <Input value={`${provider} (${email})`} disabled className="bg-white" />
       </div>
