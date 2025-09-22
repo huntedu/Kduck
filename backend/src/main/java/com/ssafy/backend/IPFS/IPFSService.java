@@ -43,7 +43,7 @@ public class IPFSService {
   @Value("${storacha.auth.secret}")        String secret;
   @Value("${ipfs.gatewayBase:https://w3s.link/ipfs}")
   private String ipfsGatewayBase;
-  @Value("${ipfs.subdomainHost:ipfs.w3s.link}")
+  @Value("${ipfs.subdomainHost:w3s.link}")
   private String ipfsSubdomainHost; 
 
   private final ObjectMapper mapper;
