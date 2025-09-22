@@ -19,10 +19,10 @@ export function CardListingTableSection({ listings, card, searchTerm }: CardList
   const myUserId = useMyUserId();
 
   return (
-    <section className="rounded-xl border p-0 mt-2 bg-gray-50">
+    <section className="rounded-xl border p-0 mt-2 bg-gray-50 dark:border-gray-300">
       <div className={`rounded-xl m-1 ${hasScroll ? "max-h-[292px] overflow-y-auto" : ""}`}>
         <table className="w-full text-base">
-          <thead className="sticky top-0 bg-gray-50 border-b">
+          <thead className="sticky top-0 bg-gray-50 border-b dark:border-gray-300">
             <tr>
               <th className="py-3 text-gray-500 font-normal text-center align-middle">
                 <span className="inline-flex items-center justify-center gap-2 w-full">

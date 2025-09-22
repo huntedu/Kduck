@@ -40,7 +40,7 @@ export function CardListingListSection({ listings, card }: CardListingListSectio
 
   return (
     <Card className="w-full rounded-xl border border-gray-400 bg-white shadow p-6 mt-8 gap-0">
-      <div className="flex items-center gap-2 font-bold text-lg mb-4">
+      <div className="flex items-center gap-2 font-bold text-lg mb-4 dark:text-black">
         <CreditCard size={20} />
         판매 중인 NFT
       </div>
