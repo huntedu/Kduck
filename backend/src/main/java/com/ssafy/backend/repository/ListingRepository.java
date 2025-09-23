@@ -54,4 +54,11 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
                                      @Param("now") Timestamp now);
 
     boolean existsByNft(NFT n);
+
+
+    @Query("""
+           select count(*) from Listing l
+           where l.status = :status
+           """)
+    long findstatusAllcount(@Param("status") ListingStatus status);
 }
