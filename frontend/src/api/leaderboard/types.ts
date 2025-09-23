@@ -66,3 +66,18 @@ export interface GroupSumRankingResponse {
     } & RankDelta
   >;
 }
+
+export interface UserPurchaseMaxRankingResponse {
+  asOf: string;
+  snapshotInterval: number;
+  items: Array<
+    {
+      user: {
+        userId: number;
+        userName: string;
+        userProfileImageUrl: string | null;
+        totalPurchaseAmount: number;
+      };
+    } & RankDelta
+  >;
+}
