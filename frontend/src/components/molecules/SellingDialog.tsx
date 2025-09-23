@@ -69,8 +69,8 @@ function SellingDialogInner({ nftId, onClose }: { nftId: number; onClose: () => 
       await qc.invalidateQueries({ queryKey: ['listings'] });
       await qc.invalidateQueries({ queryKey: ['me'] });
       onClose();
-      toast.success('판매 등록되었습니다.');
       window.location.reload();
+      toast.success('판매 등록되었습니다.');
     },
     onError: (e) => {
       console.error('판매 등록 실패:', e);
