@@ -12,6 +12,7 @@ public class LeaderboardDtos {
 
     public record NftPayload(
             Long nftId,
+            Long cardId,
             String name,
             String serialNumber,
             Integer price,
@@ -55,6 +56,7 @@ public class LeaderboardDtos {
 
     public record NftMeta(
             Long nftId,
+            Long cardId,
             String name,
             String serialNumber,
             Integer price,
