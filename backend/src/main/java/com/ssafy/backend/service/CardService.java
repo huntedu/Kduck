@@ -228,7 +228,10 @@ public class CardService {
             Card c = card.getCard();
             Idol idol = idolRepository.findById(Long.valueOf(c.getIdolId()))
                     .orElseThrow(() -> new EntityNotFoundException("Idol not found: "));
-
+            String videoUrl = null;
+            if (c.getVideoCid() != null && c.getVideoFilename() != null) {
+                videoUrl = ipfsProxyController.buildProxyUrl(c.getVideoCid(), c.getVideoFilename());
+            }
             cardDtos.add(new CardDtos.publicCardResponse(
                     c.getId(),
                     c.getTitle(),
@@ -238,7 +241,7 @@ public class CardService {
                     c.getAuthorName(),
                     c.getAuthorId(),
                     ipfsService.toIpfsUrl(c.getImgCid(), c.getImgFilename()),
-                    ipfsService.toIpfsUrl(c.getVideoCid(), c.getVideoFilename()),
+                    videoUrl,
                     card.getSellCount(),
                     card.getRevealCount() == null ? 0 : card.getRevealCount().intValue(),
                     c.getCreatedAt()
