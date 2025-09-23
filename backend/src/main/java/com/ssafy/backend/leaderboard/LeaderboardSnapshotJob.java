@@ -101,13 +101,14 @@ public class LeaderboardSnapshotJob {
                 for (Map<String, Object> row : topNfts) {
                     try {
                         Long nftId    = ((Number) row.get("nft_id")).longValue();
-                        String serial = (String)  row.get("serial_number");
+                        Long cardId =  ((Number) row.get("card_id")).longValue();
+                        String serial = String.valueOf(row.get("serial_number")) ;
                         Integer price = ((Number) row.get("nft_price")).intValue();
                         String title  = (String)  row.get("card_title");
                         String cover  = ipfsSafe((String) row.get("img_cid"), (String) row.get("img_filename"));
 
                         String metaJson = objectMapper.writeValueAsString(
-                                new LeaderboardDtos.NftMeta(nftId, title, serial, price, cover)
+                                new LeaderboardDtos.NftMeta(nftId, cardId, title, serial, price, cover)
                         );
                         conn.zAdd(nftKey.getBytes(), price.doubleValue(), String.valueOf(nftId).getBytes());
                         conn.hSet(nftMetaKey.getBytes(), String.valueOf(nftId).getBytes(), metaJson.getBytes());
@@ -130,7 +131,7 @@ public class LeaderboardSnapshotJob {
 
                         Integer price    = ((Number) row.get("nft_price")).intValue();
                         Long    nftId    = ((Number) row.get("nft_id")).longValue();
-                        String  serial   = (String) row.get("serial_number");
+                        String serial = String.valueOf(row.get("serial_number")) ;
                         String  cover    = ipfsSafe((String) row.get("img_cid"), (String) row.get("img_filename"));
 
                         String metaJson = objectMapper.writeValueAsString(
