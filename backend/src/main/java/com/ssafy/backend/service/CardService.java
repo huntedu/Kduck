@@ -101,7 +101,10 @@ public class CardService {
 
         cards.forEach(card -> {
             String imgUrl = ipfsService.toIpfsUrl(card.getImgCid(), card.getImgFilename());
-            String videoUrl = ipfsService.toIpfsUrl(card.getVideoCid(), card.getVideoFilename());
+            String videoUrl = null;
+            if (card.getVideoCid() != null && card.getVideoFilename() != null) {
+                videoUrl = ipfsProxyController.buildProxyUrl(card.getVideoCid(), card.getVideoFilename());
+            }
             cardDtos.add(new CardDtos.CardResponse(
                     card.getId(),
                     card.getTitle(),
