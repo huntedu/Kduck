@@ -1,3 +1,5 @@
+// src/api/listing/types.ts
+
 export interface PurchaseRequest {
   buyerId: number;
 }

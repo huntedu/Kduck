@@ -91,7 +91,7 @@ export default function SellingButton({ nftId, initialStatus = 'NOT_SALE', class
       <AlertDialog open={confirmOpen} onOpenChange={(o) => { if (!isPending) setConfirmOpen(o); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>이 리스팅을 취소할까요?</AlertDialogTitle>
+            <AlertDialogTitle>판매 등록을 취소할까요?</AlertDialogTitle>
             <AlertDialogDescription>취소 후에는 복구할 수 없습니다.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
