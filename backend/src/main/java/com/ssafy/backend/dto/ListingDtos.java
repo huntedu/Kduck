@@ -4,7 +4,7 @@ import java.sql.Timestamp;
 
 public class ListingDtos {
 
-    public record CreateRequest(
+    public record ListingCreateRequest(
             Long sellerId,
             Long nftId,
             Long price,
