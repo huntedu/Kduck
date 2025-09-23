@@ -15,6 +15,7 @@ export interface NftMaxRankingResponse {
     {
       nft: {
         nftId: number;
+        cardId: number;
         name: string;
         serialNumber: string;
         price: number;

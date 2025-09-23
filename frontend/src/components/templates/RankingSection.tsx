@@ -20,6 +20,7 @@ export default function RankingSection() {
       subtitle: `#${x.nft.serialNumber}`,
       thumb: x.nft.cardCoverImageUrl,
       value: x.nft.price,
+      href: `/card/detail/${x.nft.cardId}`,              // ← 카드 상세
     })) ?? [];
 
   const solo: RankingRowItem[] =
@@ -46,6 +47,7 @@ export default function RankingSection() {
       title: x.user.userName,
       thumb: x.user.userProfileImageUrl ?? undefined,
       value: x.user.totalPurchaseAmount,
+      href: `/profile/${x.user.userId}`,                 // ← 사용자 프로필
     })) ?? [];
 
   const loading = l1 || l2 || l3;
@@ -60,10 +62,26 @@ export default function RankingSection() {
         <Tabs defaultValue="nft" className="w-full">
           <div className="w-full flex justify-center">
             <TabsList className="bg-transparent p-0 h-auto flex gap-4">
-              <TabsTrigger value="nft"   className="btn btn-outline-glass h-10 px-6 text-sm data-[state=active]:btn-holo-fill data-[state=active]:text-white">개별 NFT</TabsTrigger>
-              <TabsTrigger value="solo"  className="btn btn-outline-glass h-10 px-6 text-sm data-[state=active]:btn-holo-fill data-[state=active]:text-white">개인 아티스트</TabsTrigger>
-              <TabsTrigger value="group" className="btn btn-outline-glass h-10 px-6 text-sm data-[state=active]:btn-holo-fill data-[state=active]:text-white">그룹 아티스트</TabsTrigger>
-              <TabsTrigger value="buyer" className="btn btn-outline-glass h-10 px-6 text-sm data-[state=active]:btn-holo-fill data-[state=active]:text-white">구매자</TabsTrigger>
+              <TabsTrigger value="nft"   
+                className="btn btn-outline-glass h-10 px-6 text-sm data-[state=active]:btn-holo-fill data-[state=active]:text-white cursor-pointer"
+              >
+                개별 NFT
+              </TabsTrigger>
+              <TabsTrigger value="solo"
+                className="btn btn-outline-glass h-10 px-6 text-sm data-[state=active]:btn-holo-fill data-[state=active]:text-white cursor-pointer"
+              >
+                개인 아티스트
+              </TabsTrigger>
+              <TabsTrigger value="group" 
+                className="btn btn-outline-glass h-10 px-6 text-sm data-[state=active]:btn-holo-fill data-[state=active]:text-white cursor-pointer"
+              >
+                그룹 아티스트
+              </TabsTrigger>
+              <TabsTrigger value="buyer"
+                className="btn btn-outline-glass h-10 px-6 text-sm data-[state=active]:btn-holo-fill data-[state=active]:text-white cursor-pointer"
+              >
+                구매자
+              </TabsTrigger>
             </TabsList>
           </div>
 
