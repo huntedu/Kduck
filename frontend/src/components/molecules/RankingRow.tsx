@@ -4,6 +4,8 @@ import { RankNumber } from "@/components/atoms/RankNumber";
 import Thumb from "@/components/atoms/Thumb";
 import { Card } from "@/components/ui/card";
 import SoboroIcon from "@/components/atoms/SoboroIcon";
+import SoboroText from "@/components/atoms/SoboroText";
+
 
 const COLS = "grid-cols-[72px_minmax(0,1fr)_180px]";
 
@@ -53,7 +55,8 @@ export default function RankingRow({ item }: { item: RankingRowItem }) {
         </div>
 
         <div className="text-right">
-          <SoboroIcon value={item.value} size={50} />
+          {/* <SoboroIcon value={item.value} size={50} /> */}
+          <SoboroText value={item.value} />
         </div>
       </div>
     </Card>
