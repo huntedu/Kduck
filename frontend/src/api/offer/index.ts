@@ -26,7 +26,7 @@ function toOfferApiError(e: unknown): OfferApiError {
   if (status === 401 || status === 403) code = 'UNAUTHORIZED';
   else if (status === 409 || serverCode === 'DUPLICATE_OFFER') code = 'DUPLICATE_OFFER';
   else if (status === 404) code = 'NOT_FOUND';
-  else if (status === 422) code = 'VALIDATION';
+  else if (status === 422 || status === 400) code = 'VALIDATION';
 
   const err: OfferApiError = Object.assign(new Error(ax?.message || 'Offer API error'), {
     code,
@@ -80,9 +80,10 @@ export async function createOfferForNft(payload: OfferCreateForNft): Promise<Off
       userId: buyerId,            // 서버 스펙
       duration: payload.duration,
     };
-    const { data } = await axiosInstance.post<OfferDTO>('/offer/nft', body);
+    const { data } = await axiosInstance.post<OfferDTO>('/offer/nft', body, { withCredentials: true });
     return adaptOffer(data);
   } catch (e) {
+    if (e && typeof e === 'object' && (e as any).code) throw e as OfferApiError; // 이미 정규화됨
     throw toOfferApiError(e);
   }
 }
