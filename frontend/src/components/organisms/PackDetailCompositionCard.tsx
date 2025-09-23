@@ -7,19 +7,39 @@ import { PackDetailCardThumbnail, PackDetailCardTitle, PackDetailCardArtist } fr
 import { PackDetailCardRemainingQuantity } from "@/components/molecules";
 import { PackCompositionCard } from "@/types/pack";
 
-export function PackDetailCompositionCard({ card }: { card: PackCompositionCard }) {
+interface PackCompositionCardProps {
+  card: PackCompositionCard;
+  packStatus: string;
+}
+
+export function PackDetailCompositionCard({ card, packStatus }: PackCompositionCardProps ) {
+  const isDisabled = packStatus === 'UPCOMING';
+  
   return (
     <div className="flex items-center border border-gray-400 rounded-xl bg-white py-2 px-6 mb-4 last:mb-0">
-      <Link href={`/card/detail/${card.cardId}`}>
-        <PackDetailCardThumbnail src={card.cardCoverImageUrl} alt={card.cardTitle} />
-      </Link>
-      <div className="flex flex-col gap-1 ml-4 flex-1">
+      {isDisabled ? (
+        <>
+          <PackDetailCardThumbnail src={card.cardCoverImageUrl} alt={card.cardTitle} />
+          <div className="flex flex-col gap-1 ml-4 flex-1">
+            <PackDetailCardTitle title={card.cardTitle} />
+            <PackDetailCardArtist artist={card.artistName} />
+            <PackDetailCardRemainingQuantity current={card.currentQuantity} total={card.quantity} />
+          </div>
+        </>
+      ) : (
+        <>
         <Link href={`/card/detail/${card.cardId}`}>
-          <PackDetailCardTitle title={card.cardTitle} />
+          <PackDetailCardThumbnail src={card.cardCoverImageUrl} alt={card.cardTitle} />
         </Link>
-        <PackDetailCardArtist artist={card.artistName} />
-        <PackDetailCardRemainingQuantity current={card.currentQuantity} total={card.quantity} />
-      </div>
+        <div className="flex flex-col gap-1 ml-4 flex-1">
+          <Link href={`/card/detail/${card.cardId}`}>
+            <PackDetailCardTitle title={card.cardTitle} />
+          </Link>
+          <PackDetailCardArtist artist={card.artistName} />
+          <PackDetailCardRemainingQuantity current={card.currentQuantity} total={card.quantity} />
+        </div>
+        </>
+      )}
     </div>
   );
 }
