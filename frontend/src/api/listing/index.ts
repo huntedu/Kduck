@@ -1,3 +1,5 @@
+// src/api/listing/index.ts
+
 import axiosInstance from '@/utils/axiosInstance';
 import { PurchaseResponse, PurchaseRequest, CancelListingRequest } from './types';
 
