@@ -1,7 +1,7 @@
 // src/api/leaderboard/index.ts
 import axiosInstance from '@/utils/axiosInstance';
 import { NftMaxRankingResponse, UserMaxRankingResponse, 
-  IdolSumRankingResponse, GroupSumRankingResponse,
+  IdolSumRankingResponse, GroupSumRankingResponse, UserPurchaseMaxRankingResponse,
 } from './types';
 
 
@@ -30,3 +30,7 @@ export async function getGroupSumRanking(): Promise<GroupSumRankingResponse> {
 }
 
 // 개별 NFT 총합산(users/sum)
+export async function getUserPurchaseMaxRanking(): Promise<UserPurchaseMaxRankingResponse> {
+  const { data } = await axiosInstance.get('/leaderboards/user/purchase/max');
+  return data;
+}
