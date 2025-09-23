@@ -3,6 +3,8 @@
 import type { User, UserRecentTransactionItem, nft } from "@/api/user/types";
 import { ProfileHeader } from "../molecules/ProfileHeader";
 import { ProfileTabsView } from "../organisms/ProfileTabsView";
+import NftOfferDialog from "../organisms/NftOfferDialog";
+
 
 export function ProfileTemplate({
   user,
@@ -24,6 +26,9 @@ export function ProfileTemplate({
         entries={entries || []}
         isOwner={isOwner}
       />
+
+      {/* NftOfferDialog 한 번만 마운트 */}
+      <NftOfferDialog />
     </div>
   );
 }

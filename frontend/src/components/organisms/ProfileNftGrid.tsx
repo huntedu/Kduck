@@ -2,6 +2,8 @@
 "use client";
 import type { nft } from '@/api/user/types';
 import { ProfileNftCard } from '../molecules/ProfileNftCard';
+import { useOfferDialog } from '@/store/offerDialog';
+
 
 type Props = {
   nfts: nft[]
@@ -30,6 +32,18 @@ export function ProfileNftGrid({
   const showWishlistActions = false;
   const sellingButton = isOwner;
 
+  const open = useOfferDialog(s => s.open);
+  const handleOffer = (n: nft) =>
+    open({
+      mode: 'nft',
+      nftId: n.nftId,
+      preview: {
+        title: n.title ?? 'Untitled NFT',
+        serial: Number(n.seiralNum ?? 0),       // ← 서버 오탈자 필드 주의
+        imageUrl: n.nftImageUrl ?? '/placeholder.png',
+      },
+    });
+
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
       {nfts.map((n) => (
@@ -40,7 +54,8 @@ export function ProfileNftGrid({
           showWishlistActions={showWishlistActions}
           showSelligButton={sellingButton}
           onView={onView}
-          onOffer={onOffer}
+          // onOffer={onOffer}
+          onOffer={onOffer ?? handleOffer}
           onBuy={onBuy}
           onToggleWishlist={onToggleWishlist}
           wished={wishedIds.includes(n.nftId)}

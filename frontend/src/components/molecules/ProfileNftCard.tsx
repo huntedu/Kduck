@@ -10,6 +10,7 @@ import { Eye, ShoppingCart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
+
 type Props = {
   nft: nft;
   showWishlistActions?: boolean;   // 위시 컨텍스트(하트/구매)
@@ -51,7 +52,7 @@ export function ProfileNftCard({
     >
       <Card className="overflow-hidden p-0 rounded-xl card-holo-outline backdrop-blur-md shadow-sm hover:shadow-lg">
         {/* 이미지 영역 (상세 링크) */}
-        <Link href={detailHref} className="group block pointer-events-none" aria-label={`${title} 상세로 이동`}>
+        <Link href={detailHref} className="group block" aria-label={`${title} 상세로 이동`}>
           <div className="relative w-full aspect-[2/3] overflow-hidden rounded-t-[inherit] bg-gray-100">
             <Image
               src={imageUrl}
@@ -62,7 +63,7 @@ export function ProfileNftCard({
               loading="lazy"
             />
             {showWishlistActions && (
-              <div className="absolute top-2 right-2">
+              <div className="absolute top-2 right-2 z-50 pointer-events-auto">
                 <WishToggleButton
                   cardId={nft.cardId}
                   size="sm"
@@ -125,10 +126,13 @@ export function ProfileNftCard({
               </Button>
             ) : (
               showOfferButton && (
-                <OfferButton
-                  cardId={nft.cardId}
-                  className="w-full rounded-full btn-holo-fill text-white"
-                />
+                <Button
+                  onClick={() => onOffer?.(nft)}
+                  className="w-full rounded-full btn-holo-fill cursor-pointer"
+                  aria-label="오퍼 보내기"
+                >
+                  Offer
+                </Button>
               )
             )}
           </div>

@@ -17,7 +17,7 @@ export interface OfferDTO {
   sellerId?: number | null;
   buyerId: number;
   nftId?: number | null;
-  cardId: number;
+  cardId?: number | null;
 }
 
 export interface Offer {
@@ -33,7 +33,7 @@ export interface Offer {
   sellerId: number | null;
   buyerId: number;
   nftId: number | null;
-  cardId: number;
+  cardId?: number | null;
 }
 
 export interface OfferCreateCommon {

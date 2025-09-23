@@ -3,7 +3,7 @@
 import type { UserRecentTransactionItem } from "@/api/user/types"; // 타입을 mocks에서 가져오기
 import { nft } from "@/api/user/types";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ProfileNftGrid } from "./MyNftGrid";
+import { ProfileNftGrid } from "./ProfileNftGrid";
 import { EntryList } from "./ProfileEntryList";
 import { ProfileWishlistGrid } from "./ProfileWishListGrid";
 

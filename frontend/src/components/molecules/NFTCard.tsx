@@ -37,32 +37,42 @@ export default function NFTCard({ nft }: { nft: MarketCard }) {
             onMouseLeave={() => setIsHovered(false)}
           >
             {isHovered && nft.videoUrl && !videoError ? (
-              <video
-                src={nft.videoUrl}
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="absolute inset-0 w-full h-full object-cover"
-                onError={() => setVideoError(true)}
-              />
+              <>
+                <video
+                  src={nft.videoUrl}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="absolute inset-0 w-full h-full object-cover z-10"
+                  onError={() => setVideoError(true)}
+                />
+                <div className="absolute top-2 right-2 z-50 pointer-events-auto">
+                  <WishToggleButton
+                    cardId={Number(nft.id)} // 서버 cardId가 number이므로 변환
+                    onAuthRequired={() => { /* openLoginModal(); */ }}
+                    size="sm"
+                    variant="icon-overlay"
+                  />
+                </div>
+              </>
             ) : (
               <>
-              <Image
-                src={nft.imgUrl ?? "/placeholder.png"}
-                alt={nft.title}
-                fill
-                className="object-cover"
-              />
-            <div className="absolute top-2 right-2">
-              <WishToggleButton
-                cardId={Number(nft.id)} // 서버 cardId가 number이므로 변환
-                onAuthRequired={() => { /* openLoginModal(); */ }}
-                size="sm"
-                variant="icon-overlay"
-              />
-            </div>
-            </>
+                <Image
+                  src={nft.imgUrl ?? "/placeholder.png"}
+                  alt={nft.title}
+                  fill
+                  className="object-cover"
+                />
+                <div className="absolute top-2 right-2 z-50 pointer-events-auto">
+                  <WishToggleButton
+                    cardId={Number(nft.id)} // 서버 cardId가 number이므로 변환
+                    onAuthRequired={() => { /* openLoginModal(); */ }}
+                    size="sm"
+                    variant="icon-overlay"
+                  />
+                </div>
+              </>
             )}
           </div>
         </Link>
