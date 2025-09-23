@@ -1,6 +1,7 @@
 // src/components/atoms/WishToggleButton.tsx
 'use client';
 
+import React, { useState, useEffect } from 'react';
 import { addWishlist, getWishlistCountByCard, removeWishlist } from '@/api/wishlist/index';
 import type { WishlistCountResponse, WishlistMutateRequest } from '@/api/wishlist/types';
 import { Button } from '@/components/ui/button';
@@ -29,17 +30,25 @@ export function WishToggleButton({
   const qc = useQueryClient();
   const myUserId = useMyUserId();
   const userId = propUserId ?? myUserId;
-  const key = ['wishlistCount', cardId] as const;
+  const key = ['wishlistCount', cardId, userId] as const;
 
   // 1) 최초 상태를 서버에서 조회 (각 카드별)
   const { data, isLoading } = useQuery({
     queryKey: key,
     queryFn: () => getWishlistCountByCard(cardId, userId ?? undefined),
-    enabled: Number.isFinite(cardId),
+    enabled: Number.isFinite(cardId) && Boolean(userId),
     staleTime: 60_000,
   });
+  
+  // 내부 위시 상태 로컬 관리
+  const [localWished, setLocalWished] = useState(false);
 
-  const wished = Boolean(data?.wishedByMe);
+  // 서버 상태 동기화: data 수신 시 localWished 동기화
+  useEffect(() => {
+    if (data?.wishedByMe !== undefined) {
+      setLocalWished(data.wishedByMe);
+    }
+  }, [data?.wishedByMe]);
 
   // 공통 페이로드
   const buildReq = (): WishlistMutateRequest | null => {
@@ -57,6 +66,7 @@ export function WishToggleButton({
       await addWishlist(req);
     },
     onError: (err) => { if ((err as Error)?.message === 'AUTH_REQUIRED') onAuthRequired?.(); },
+    onSuccess: () => { console.log('위시리스트 추가 성공'); },
     onSettled: () => { qc.invalidateQueries({ queryKey: key }); },
   });
 
@@ -91,21 +101,18 @@ export function WishToggleButton({
       return;
     }
 
-    // 즉시 반전 표시
-    qc.setQueryData<WishlistCountResponse>(key, (prev) => {
-      const base = prev ?? { cardId, wishCount: 0, wishedByMe: false };
-      return { ...base, wishedByMe: !wished };
-    });
+    // 클릭 시 로컬 로컬 상태 즉시 반전하여 UI 즉시 변경
+    setLocalWished((prev) => !prev);
 
-    // 서버 반영
-    if (wished) {
-      console.log('위시리스트 삭제 요청:', { userId, cardId });
+    // API 호출은 이전 상태 기준으로 판단 (즉, 기존 값이 true면 삭제 요청)
+    if (localWished) {
       removeMut.mutate();
     } else {
-      console.log('위시리스트 추가 요청:', { userId, cardId });
       addMut.mutate();
     }
   };
+
+  const wished = localWished; // UI 렌더에 사용할 wished는 localWished 기반
 
   const isIcon = variant === 'icon-overlay';
   const btnSizeClass = size === 'lg' ? 'h-10 w-10' : size === 'md' ? 'h-9 w-9' : 'h-8 w-8';
