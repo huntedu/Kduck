@@ -43,7 +43,7 @@ export default async function Page() {
         </LandSubtext>
         <MarketNotice
           message={
-            '공개된 카드팩은 즉시 구매 가능합니다\n썸네일 클릭 시 상세페이지로 이동합니다\n상세페이지에서 팩에 포함된 카드를 볼 수 있습니다\n안전한 소보로로 신뢰할 수 있는 거래를 경험하세요'
+            copy.FIRST_MARKET_NOTICE
           }
         />
       </header>

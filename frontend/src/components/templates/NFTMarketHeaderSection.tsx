@@ -2,6 +2,7 @@
 import { RankingHeading } from "@/components/atoms/RankingHeading";
 import { LandSubtext } from "@/components/atoms/LandSubtext";
 import NFTMarketNotice from "@/components/molecules/NFTMarketNotice";
+import MarketNotice from "@/components/molecules/MarketNotice";
 import { copy } from "@/lexicon";
 
 
@@ -20,7 +21,12 @@ export default function NFTMarketHeaderSection() {
         {copy.SECOND_MARKET_DESC}
       </LandSubtext>
 
-      <NFTMarketNotice />
+      {/* <NFTMarketNotice /> */}
+      <MarketNotice 
+        message={
+          copy.SECOND_MARKET_NOTICE
+        }
+      />
     </header>
   );
 }
