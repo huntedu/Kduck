@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   eslint: { ignoreDuringBuilds: true },
   // 이미지 원격 도메인 허용: 카드 imgUrl (ipfs) 용
   images: {
+    domains: [
+      'soboro-profile.s3.ap-southeast-2.amazonaws.com',
+    ],
     remotePatterns: [
       // 기존 (정적 게이트웨이 경로형: https://w3s.link/ipfs/<cid>/...)
       // { protocol: "https", hostname: "w3s.link", pathname: "/ipfs/**" },
