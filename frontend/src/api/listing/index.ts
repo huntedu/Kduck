@@ -1,5 +1,16 @@
+// src/api/listing/index.ts
 import axiosInstance from '@/utils/axiosInstance';
-import { PurchaseResponse, PurchaseRequest, CancelListingRequest } from './types';
+import { 
+  CreateListingRequest, CreateListingResponse, 
+  PurchaseResponse, PurchaseRequest, CancelListingRequest
+} from './types';
+
+
+// 판매 등록
+export async function createListing(body: CreateListingRequest): Promise<CreateListingResponse> {
+  const { data } = await axiosInstance.post<CreateListingResponse>('/listings', body); // baseURL에 /api 가정
+  return data;
+}
 
 // 판매 취소 API
 export async function cancelListing(listingId: number, sellerId: number): Promise<void> {

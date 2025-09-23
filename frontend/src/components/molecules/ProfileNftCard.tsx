@@ -1,7 +1,8 @@
 //src/components/molecules/ProfileNftCard.tsx
 "use client";
 import type { nft } from "@/api/user/types";
-import OfferButton from "@/components/atoms/OfferButton";
+import { isListed, isSellable } from "@/lib/listing";
+import { useSellDialog } from "@/store/sellDialog";
 import { WishToggleButton } from '@/components/atoms/WishToggleButton';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from '@/components/ui/card';
@@ -26,8 +27,8 @@ type Props = {
 export function ProfileNftCard({
   nft,
   showWishlistActions = false,
-  showOfferButton = false,
-  showSelligButton = false,
+  showOfferButton = false,    // 타인 프로필에서 true
+  showSelligButton = false,   // 내 프로필에서 true
   onView,
   onOffer,
   onBuy,
@@ -38,9 +39,14 @@ export function ProfileNftCard({
   const title = nft.title || "Untitled NFT";
   const artist = nft.artistName || "-";
   const provider = nft.provider || "-";
-  const seiralNum = nft.seiralNum || 0;
+  const serial = Number(nft.serialNum ?? 0);
   const imageUrl = nft.nftImageUrl;
   const detailHref = `/card/detail/${nft.cardId}`;
+
+  const listing = nft.listing;
+  const listed = isListed(listing);
+  const sellable = isSellable(listing);
+  const { openDialog } = useSellDialog();
 
   return (
     <motion.div
@@ -83,7 +89,7 @@ export function ProfileNftCard({
           <div className="grid grid-cols-1 gap-1.5 text-xs text-gray-700">
             <p className="text-xs text-gray-600">아티스트명: {artist}</p>
             <p className="text-xs text-gray-600">발행회사: {provider}</p>
-            <p className="text-xs text-gray-600">일련번호: {seiralNum}</p>
+            <p className="text-xs text-gray-600">일련번호: {serial}</p>
           </div>
 
           {/* 액션: 디자인은 NFTCard와 통일 (하단 풀폭 버튼) */}
@@ -113,15 +119,49 @@ export function ProfileNftCard({
               </Button>
             )}
 
-            {/* 보조 액션: 위시 컨텍스트면 구매, 아니면 오퍼(옵션) */}
-            {showWishlistActions ? (
+            {/* 소유자 뷰: 판매 관련 버튼만 노출 */}
+            {showSelligButton && (
+              listed ? (
+                <Button
+                  type="button"
+                  className="w-full rounded-full bg-gray-200 text-gray-600 dark:bg-gray-800 dark:text-gray-300"
+                  disabled
+                  data-sell-action="listed"
+                  aria-label="판매 중"
+                >
+                  판매 중
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  className="w-full rounded-full btn-holo-fill text-white disabled:opacity-60"
+                  disabled={!sellable}   // SOLD면 재등록 불가
+                  onClick={()=>{
+                    openDialog({
+                      nftId: nft.nftId,
+                      preview: {
+                        title,
+                        serial: serial,
+                        imageUrl: imageUrl ?? '/placeholder.png',
+                      }
+                    });
+                  }}
+                  data-sell-action="register"
+                  aria-label="판매 등록"
+                >
+                  판매 등록
+                </Button>
+              )
+            )}
+
+            {/* 타인 뷰: 오퍼/위시 액션 */}
+            {!showSelligButton && (showWishlistActions ? (
               <Button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); onBuy?.(nft); }}
                 className="w-full rounded-full btn-holo-fill text-white"
                 aria-label="구매하기"
               >
-                <ShoppingCart className="h-4 w-4 mr-1" />
                 구매하기
               </Button>
             ) : (
@@ -134,7 +174,7 @@ export function ProfileNftCard({
                   Offer
                 </Button>
               )
-            )}
+            ))}
           </div>
         </CardContent>
       </Card>

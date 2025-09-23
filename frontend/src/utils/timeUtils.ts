@@ -14,3 +14,4 @@ export function getRemainingTime(endsAt: string): string {
 
   return `${days}일 ${hours}시간 ${minutes}분 ${seconds}초`;
 }
+

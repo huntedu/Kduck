@@ -1,4 +1,6 @@
 // src/api/user/types.ts
+import type { ListingSummary } from '@/api/listing/types';
+
 
 // /api/auth/me
 export interface Me {
@@ -36,9 +38,10 @@ export type nft = {
   title: string;
   artistName: string;
   provider: string;
-  seiralNum: number;
+  serialNum: number;
   nftImageUrl: string;
   status: string;
+  listing?: ListingSummary;   // ← 추가
 }
 
 // /api/user/{userId}/summary (모달용)

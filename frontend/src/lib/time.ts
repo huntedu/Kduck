@@ -43,3 +43,7 @@ export function formatRemain(iso?: string | null): string {
 
   return `${d}일 ${h}시간 ${m}분 ${s}초`;
 }
+
+
+export const expiresAtFromDays = (days: 7|14|30) =>
+  new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();

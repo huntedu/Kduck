@@ -39,7 +39,7 @@ export function ProfileNftGrid({
       nftId: n.nftId,
       preview: {
         title: n.title ?? 'Untitled NFT',
-        serial: Number(n.seiralNum ?? 0),       // ← 서버 오탈자 필드 주의
+        serial: Number(n.serialNum ?? 0),       // ← 서버 오탈자 필드 주의
         imageUrl: n.nftImageUrl ?? '/placeholder.png',
       },
     });
