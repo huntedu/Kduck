@@ -9,9 +9,10 @@ import { PackCompositionCard } from "@/types/pack";
 
 interface PackDetailCompositionCardListSectionProps {
   composition: PackCompositionCard[];
+  packStatus: string;
 }
 
-export function PackDetailCompositionCardListSection({ composition }: PackDetailCompositionCardListSectionProps) {
+export function PackDetailCompositionCardListSection({ composition, packStatus }: PackDetailCompositionCardListSectionProps) {
   const hasScroll = composition.length >= 5;
 
   return (
@@ -20,7 +21,7 @@ export function PackDetailCompositionCardListSection({ composition }: PackDetail
       <div
         className="bg-gray-50 rounded-xl p-6 h-[350px] overflow-y-auto custom-scrollbar">
         {composition.map((card) => (
-          <PackDetailCompositionCard key={card.cardId} card={card} />
+          <PackDetailCompositionCard key={card.cardId} card={card} packStatus={packStatus} />
         ))}
       </div>
     </section>

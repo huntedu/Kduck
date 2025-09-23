@@ -3,6 +3,7 @@
 import type { User, UserRecentTransactionItem, nft } from "@/api/user/types";
 import { ProfileHeader } from "../molecules/ProfileHeader";
 import { ProfileTabsView } from "../organisms/ProfileTabsView";
+import NftOfferDialog from "../organisms/NftOfferDialog";
 import SellingDialog from "../molecules/SellingDialog";
 
 export function ProfileTemplate({
@@ -25,7 +26,6 @@ export function ProfileTemplate({
         entries={entries || []}
         isOwner={isOwner}
       />
-      <SellingDialog /> 
     </div>
   );
 }

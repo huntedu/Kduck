@@ -43,7 +43,7 @@ public class ListingController {
 
     @Operation(summary = "리스팅 등록")
     @PostMapping
-    public ResponseEntity<?> create(@RequestBody ListingDtos.CreateRequest req) {
+    public ResponseEntity<?> create(@RequestBody ListingDtos.ListingCreateRequest req) {
         try {
             Listing saved = svc.create(req);
             return ResponseEntity.ok(toView(saved));

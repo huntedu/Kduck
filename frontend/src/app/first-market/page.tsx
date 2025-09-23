@@ -5,11 +5,15 @@ import PackGrid from "@/components/organisms/PackGrid"
 import PackPurchaseDialog from "@/components/organisms/PackPurchaseDialog";
 import PackPurchaseConfirm from "@/components/organisms/PackPurchaseConfirm";
 import PackPurchaseOpen from "@/components/organisms/PackPurchaseOpen";
-
 import { getPacks } from "@/api/pack";
 import type { Pack, PackStatus } from "@/types/packMarket";
+import { RankingHeading } from "@/components/atoms/RankingHeading";
+import { LandSubtext } from "@/components/atoms/LandSubtext";
+import MarketNotice from "@/components/molecules/MarketNotice";
+import { copy } from "@/lexicon";
 
-export const metadata = { title: "1차 팩 마켓" };
+
+export const metadata = { title: copy.FIRST_MARKET };
 
 export const revalidate = 0; // ISR 끄기 (항상 최신)
 export const dynamic = 'force-dynamic'; // 정적 캐시 대신 SSR 강제
@@ -24,12 +28,39 @@ export default async function Page() {
   const marketPacks = packs.filter(p => p.status !== 'UPCOMING');
   
   return (
-    <div className="container mx-auto w-4/5 space-y-16">
+    <div className="flex flex-col justify-center mx-auto w-4/5 space-y-10">
+      {/* 헤더 */}
+      <header className="pt-8 md:pt-12 text-center" aria-labelledby="second-market-title">
+        <RankingHeading
+          id="first-market-title"
+          as="h1"
+          className="text-holo-hero break-keep"
+        >
+          { copy.FIRST_MARKET }
+        </RankingHeading>
+        <LandSubtext className="mb-4 dark:text-white/70">
+          {copy.FIRST_MARKET_DESC}
+        </LandSubtext>
+        <MarketNotice
+          message={
+            copy.FIRST_MARKET_NOTICE
+          }
+        />
+      </header>
+
       {/* 리빌 섹션 */}
       <RevealSection packs={revealPacks} />
 
-      {/* 필터 바 + 팩 그리드 */}
-      <section className="space-y-8">
+      {/* 헤더 + 필터 바 + 공개팩 그리드 */}
+      <section className="space-y-8 mt-8">
+        <div className="text-center space-y-2">
+          <h2 className="text-4xl font-extrabold tracking-tight inline-block text-holo-hero [-webkit-text-fill-color:transparent]">
+            { copy.PUBLIC_SECTION }
+          </h2>
+          <p className="text-base text-muted-foreground">
+            { copy.PUBLIC_SECTION_DESC }
+          </p>
+      </div>
         <PackMarketFilterBar packs={packs} />
         <PackGrid packs={marketPacks} />
       </section>

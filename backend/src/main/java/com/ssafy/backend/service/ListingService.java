@@ -61,7 +61,7 @@ public class ListingService {
     /* ===== 등록 ===== */
 
     @Transactional
-    public Listing create(ListingDtos.CreateRequest req) {
+    public Listing create(ListingDtos.ListingCreateRequest req) {
         User seller = userRepo.findById(Math.toIntExact(req.sellerId()))
                 .orElseThrow(() -> new EntityNotFoundException("SELLER_NOT_FOUND"));
 

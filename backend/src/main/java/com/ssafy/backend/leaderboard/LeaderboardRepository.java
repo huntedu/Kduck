@@ -50,7 +50,8 @@ public class LeaderboardRepository {
         )
         SELECT
           n.id               AS nft_id,
-          n.token_id         AS serial_number,
+          c.id               AS card_id,
+          n.serial_num         AS serial_number,
           lp.price           AS nft_price,
           c.title            AS card_title,
           c.img_filename,
@@ -89,7 +90,7 @@ public class LeaderboardRepository {
             u.profile_image_bucket,
             u.profile_image_key,
             n.id       AS nft_id,
-            n.token_id AS serial_number,
+            n.serial_num AS serial_number,
             lp.price   AS nft_price,
             c.img_filename,
             c.img_cid
