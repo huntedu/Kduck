@@ -30,7 +30,7 @@ export function PackDetailInfoSection({ pack, composition }: PackDetailInfoSecti
           providerName={pack.providerName}
           saleDate={pack.startsAt ? new Date(pack.startsAt).toLocaleDateString() : ""}
         />
-        <PackCompositionCardListSection composition={composition} />
+        <PackCompositionCardListSection composition={composition} packStatus={pack.status} />
         <PackDetailPurchaseCard
           pack={pack}
           saleEnds={saleEnds ?? ""}
