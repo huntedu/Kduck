@@ -16,6 +16,7 @@ export type RankingRowItem = {
   thumb?: string;
   value: string | number;
   href?: string;
+  badges?: { text: string; tone: 'up' | 'down' }[];
 };
 
 export default function RankingRow({ item }: { item: RankingRowItem }) {
@@ -39,6 +40,20 @@ export default function RankingRow({ item }: { item: RankingRowItem }) {
                 {item.subtitle && (
                   <div className="truncate text-gray-600 dark:text-gray-500 text-xs">{item.subtitle}</div>
                 )}
+                {item.badges?.length ? (
+                  <div className="mt-0.5 flex flex-wrap gap-1">
+                    {item.badges.map((b, i) => (
+                      <span
+                        key={i}
+                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium
+                          ${b.tone === 'up' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}
+                        aria-label={b.tone === 'up' ? `순위 상승 ${b.text}` : `순위 하락 ${b.text}`}
+                      >
+                        {b.tone === 'up' ? '▲' : '▼'} {b.text}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
               </div>
             </Link>
           ) : (

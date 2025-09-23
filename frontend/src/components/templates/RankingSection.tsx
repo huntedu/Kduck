@@ -8,20 +8,58 @@ import { getNftMaxRanking, getIdolSumRanking, getGroupSumRanking, getUserPurchas
 
 
 export default function RankingSection() {
-  const { data: nftMax, isLoading: l1 } = useQuery({ queryKey: ["lb","nftMax"], queryFn: getNftMaxRanking });
-  const { data: idolSum, isLoading: l2 } = useQuery({ queryKey: ["lb","idolSum"], queryFn: getIdolSumRanking });
-  const { data: groupSum, isLoading: l3 } = useQuery({ queryKey: ["lb","groupSum"], queryFn: getGroupSumRanking });
-  const { data: buyerMax, isLoading: l4 } = useQuery({ queryKey: ["lb","buyerMax"], queryFn: getUserPurchaseMaxRanking });
+  // const { data: nftMax, isLoading: l1 } = useQuery({ queryKey: ["lb","nftMax"], queryFn: getNftMaxRanking });
+  // const { data: idolSum, isLoading: l2 } = useQuery({ queryKey: ["lb","idolSum"], queryFn: getIdolSumRanking });
+  // const { data: groupSum, isLoading: l3 } = useQuery({ queryKey: ["lb","groupSum"], queryFn: getGroupSumRanking });
+  // const { data: buyerMax, isLoading: l4 } = useQuery({ queryKey: ["lb","buyerMax"], queryFn: getUserPurchaseMaxRanking });
+
+  // 1) 훅 4개 먼저
+  const { data: nftMax,   isLoading: l1 } = useQuery({
+    queryKey: ['lb','nftMax'],
+    queryFn: getNftMaxRanking,
+    refetchInterval: (q) => (q.state.data?.snapshotInterval ? q.state.data.snapshotInterval * 1000 : false),
+  });
+  const { data: idolSum,  isLoading: l2 } = useQuery({
+    queryKey: ['lb','idolSum'],
+    queryFn: getIdolSumRanking,
+    refetchInterval: (q) => (q.state.data?.snapshotInterval ? q.state.data.snapshotInterval * 1000 : false),
+  });
+  const { data: groupSum, isLoading: l3 } = useQuery({
+    queryKey: ['lb','groupSum'],
+    queryFn: getGroupSumRanking,
+    refetchInterval: (q) => (q.state.data?.snapshotInterval ? q.state.data.snapshotInterval * 1000 : false),
+  });
+  const { data: buyerMax, isLoading: l4 } = useQuery({
+    queryKey: ['lb','buyerMax'],
+    queryFn: getUserPurchaseMaxRanking,
+  });
+
+  // 2) loading은 한 번만
+  const loading = l1 || l2 || l3 || l4;
 
   const nft: RankingRowItem[] =
-    nftMax?.items.map(x => ({
-      rank: x.rank,
-      title: x.nft.name,
-      subtitle: `#${x.nft.serialNumber}`,
-      thumb: x.nft.cardCoverImageUrl,
-      value: x.nft.price,
-      href: `/card/detail/${x.nft.cardId}`,              // ← 카드 상세
-    })) ?? [];
+    nftMax?.items.map((x) => {
+      const rankDelta: { text: string; tone: 'up' | 'down' }[] =
+        x.rankChangeStatus !== 'SAME' && x.rankChange != null
+          ? [{ text: String(Math.abs(x.rankChange)),
+              tone: x.rankChangeStatus === 'UP' ? 'up' : 'down' }]
+          : [];
+      // 가격 변동도 배지로 보여주고 싶으면 아래 주석 해제
+      // const priceDelta =
+      //   x.nft.priceChangeStatus !== 'SAME' && x.nft.priceChange != null
+      //     ? [{ text: `${x.nft.priceChange.toLocaleString()}`, tone: x.nft.priceChangeStatus === 'UP' ? 'up' : 'down' as const }]
+      //     : [];
+
+      return {
+        rank: x.rank,
+        title: x.nft.name,
+        subtitle: `#${x.nft.serialNumber}`,
+        thumb: x.nft.cardCoverImageUrl,
+        value: x.nft.price,
+        href: `/card/detail/${x.nft.cardId}`,
+        badges: rankDelta, // [...rankDelta, ...priceDelta],
+      };
+    }) ?? [];
 
   const solo: RankingRowItem[] =
     idolSum?.items.map(x => ({
@@ -50,7 +88,6 @@ export default function RankingSection() {
       href: `/profile/${x.user.userId}`,                 // ← 사용자 프로필
     })) ?? [];
 
-  const loading = l1 || l2 || l3;
 
   return (
     <section className="rounded-xl bg-gray-100 dark:bg-neutral-900 py-8 px-6">
@@ -101,9 +138,6 @@ export default function RankingSection() {
             <RankingList headerMiddle="사용자명" headerRight="총구매" items={buyer} />
           </TabsContent>
         </Tabs>
-
-    
-
         {loading && <div className="mt-4 text-sm text-muted-foreground text-center">불러오는 중…</div>}
       </div>
     </section>
