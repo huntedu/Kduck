@@ -1,49 +1,36 @@
 // src/api/selling/types.ts
-export type CreateListingRequest = {
-    sellerId: number;
-    nftId: number;
-    price: number;
-    expiresAt: string;  // Timestamp (ISO 문자열)
-  };
-    
-// 판매 목록 아이템 (명세: id, price, status, created_at, expires_at, seller_id, nft_id)
-export type ListingItem = {
+
+/** 공통: ISO8601 문자열 (e.g. "2025-09-23T03:51:52.788Z") */
+export type ISODateTime = string;
+
+/** 리스팅 상태 (서버가 문자열로 주므로 우선 string) */
+export type ListingStatus = string;
+
+/** 리스팅 단건 */
+export type Listing = {
   id: number;
   price: number;
-  status: string;
-  created_at: string;
-  expires_at: string;
-  seller_id: number;
-  nft_id: number;
+  status: ListingStatus;
+  sellerId: number;
+  nftId: number;
+  createdAt: ISODateTime;
+  expiresAt: ISODateTime;
 };
 
-// 판매 목록 조회 응답
-export type ListingsResponse = ListingItem[];
+/** 리스팅 생성 요청 */
+export type CreateListingRequest = {
+  sellerId: number;
+  nftId: number;
+  price: number;
+  expiresAt: ISODateTime;
+};
 
-// NFT별 고정가 활성 판매 내역 조회 응답
-export type NftListingsResponse = ListingItem[];
-
-// Card별 고정가 활성 판매 내역 조회 응답
-export type CardListingsResponse = ListingItem[];
-
-// 구매 요청
+/** 리스팅 구매 요청 */
 export type BuyListingRequest = {
   buyerId: number;
 };
 
-// 판매 등록 응답
-export type CreateListingResponse = {
-  id: number;
-  price: number;
-  status: string;
-  created_at: string;
-  expires_at: string;
-  seller_id: number;
-  nft_id: number;
-};
-
-
-// 판매 취소 요청 바디
+/** 리스팅 취소 요청 */
 export type CancelListingRequest = {
   sellerId: number;
 };

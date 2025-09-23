@@ -7,6 +7,7 @@ import type { UserRecentTransactionItem } from '@/api/user/types';
 import { nft } from '@/api/user/types';
 import { getUserWishlist } from '@/api/wishlist/index';
 import { ProfileTemplate } from '@/components/templates/ProfileTemplate';
+import SellingDialog from '@/components/molecules/SellingDialog';
 import { useQuery } from '@tanstack/react-query';
 
 export default function ProfilePage() {
@@ -48,11 +49,14 @@ const { data: txRes } = useQuery({
   const entries: UserRecentTransactionItem[] = txRes?.items ?? [];
 
   return (
-    <ProfileTemplate
-      user={me}
-      entries={entries}
-      isOwner={true}
-      wishlistNfts={wishlistNfts}
-    />
+    <>
+      <ProfileTemplate
+        user={me}
+        entries={entries}
+        isOwner={true}
+        wishlistNfts={wishlistNfts}
+      />
+      <SellingDialog />
+    </>
   );
 }

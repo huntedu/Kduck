@@ -2,6 +2,7 @@
 "use client";
 import type { nft } from "@/api/user/types";
 import OfferButton from "@/components/atoms/OfferButton";
+import SellingButton from "@/components/atoms/SellingButton";
 import { WishToggleButton } from '@/components/atoms/WishToggleButton';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from '@/components/ui/card';
@@ -109,11 +110,11 @@ export function ProfileNftCard({
                 <Link href={detailHref}>  {/* 이 Link는 asChild로만 쓰이므로 OK */}
                   <Eye className="h-4 w-4 mr-1" />
                   상세보기
-                </Link>
+                </Link> 
               </Button>
             )}
 
-            {/* 보조 액션: 위시 컨텍스트면 구매, 아니면 오퍼(옵션) */}
+            {/* 보조 액션: 위시 컨텍스트면 구매, 판매 버튼이면 판매, 아니면 오퍼(옵션) */}
             {showWishlistActions ? (
               <Button
                 type="button"
@@ -124,6 +125,8 @@ export function ProfileNftCard({
                 <ShoppingCart className="h-4 w-4 mr-1" />
                 구매하기
               </Button>
+            ) : showSelligButton ? (
+              <SellingButton nftId={nft.nftId} initialStatus={nft.status} />
             ) : (
               showOfferButton && (
                 <Button
