@@ -1,8 +1,8 @@
 // src/app/profile/[userId]/page.tsx
 'use client';
 
-import { getMe, getUser } from '@/api/user';
-import type { User } from '@/api/user/types';
+import { getMe, getUser, getUserRecentTransactions } from '@/api/user';
+import type { User, UserRecentTransactionItem } from '@/api/user/types';
 import { nft } from '@/api/user/types';
 import { getUserWishlist } from '@/api/wishlist/index';
 import { ProfileTemplate } from '@/components/templates/ProfileTemplate';
@@ -25,6 +25,12 @@ export default function UserProfilePage() {
   const { data: wishlistRes } = useQuery({
     queryKey: ['wishlist', userId],
     queryFn: () => getUserWishlist(userId),
+    enabled: Number.isFinite(userId),
+  });
+
+  const { data: txRes } = useQuery({
+    queryKey: ['transactions', userId],
+    queryFn: () => getUserRecentTransactions(userId),
     enabled: Number.isFinite(userId),
   });
 
@@ -55,11 +61,13 @@ export default function UserProfilePage() {
         status: '',
       };
     }) ?? [];
+  
+  const entries: UserRecentTransactionItem[] = txRes?.items ?? [];
 
   return (
     <ProfileTemplate
       user={profileUser}
-      entries={[]}
+      entries={entries}
       isOwner={false}
       wishlistNfts={wishlistNfts}
     />

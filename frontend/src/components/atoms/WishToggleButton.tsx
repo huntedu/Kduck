@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Heart, Loader2 } from 'lucide-react';
+import { useMyUserId } from '@/hooks/useMyUserId';
 
 type Props = {
   cardId: number;
@@ -19,19 +20,21 @@ type Props = {
 
 export function WishToggleButton({
   cardId,
-  userId,
+  userId: propUserId,
   onAuthRequired,
   variant = 'icon-overlay',
   className,
   size = 'sm',
 }: Props) {
   const qc = useQueryClient();
+  const myUserId = useMyUserId();
+  const userId = propUserId ?? myUserId;
   const key = ['wishlistCount', cardId] as const;
 
   // 1) 최초 상태를 서버에서 조회 (각 카드별)
   const { data, isLoading } = useQuery({
     queryKey: key,
-    queryFn: () => getWishlistCountByCard(cardId),
+    queryFn: () => getWishlistCountByCard(cardId, userId ?? undefined),
     enabled: Number.isFinite(cardId),
     staleTime: 60_000,
   });
@@ -40,7 +43,10 @@ export function WishToggleButton({
 
   // 공통 페이로드
   const buildReq = (): WishlistMutateRequest | null => {
-    if (!userId) return { userId: 0 as any, cardId };
+    if (!userId) {
+      onAuthRequired?.();
+      return null;
+    }
     return { userId, cardId };
   };
 
@@ -60,7 +66,13 @@ export function WishToggleButton({
       if (!req) throw new Error('AUTH_REQUIRED');
       await removeWishlist(req);
     },
-    onError: (err) => { if ((err as Error)?.message === 'AUTH_REQUIRED') onAuthRequired?.(); },
+    onError: (err) => { 
+      console.error('위시리스트 삭제 실패:', err);
+      if ((err as Error)?.message === 'AUTH_REQUIRED') onAuthRequired?.(); 
+    },
+    onSuccess: () => {
+      console.log('위시리스트 삭제 성공');
+    },
     onSettled: () => { qc.invalidateQueries({ queryKey: key }); },
   });
 
@@ -73,6 +85,12 @@ export function WishToggleButton({
     e.stopPropagation();
     if (loading) return;
 
+    // userId가 없으면 인증 필요
+    if (!userId) {
+      onAuthRequired?.();
+      return;
+    }
+
     // 즉시 반전 표시
     qc.setQueryData<WishlistCountResponse>(key, (prev) => {
       const base = prev ?? { cardId, wishCount: 0, wishedByMe: false };
@@ -80,8 +98,13 @@ export function WishToggleButton({
     });
 
     // 서버 반영
-    if (wished) removeMut.mutate();
-    else addMut.mutate();
+    if (wished) {
+      console.log('위시리스트 삭제 요청:', { userId, cardId });
+      removeMut.mutate();
+    } else {
+      console.log('위시리스트 추가 요청:', { userId, cardId });
+      addMut.mutate();
+    }
   };
 
   const isIcon = variant === 'icon-overlay';
@@ -98,8 +121,8 @@ export function WishToggleButton({
       variant={isIcon ? 'secondary' : 'ghost'}
       className={cn(
         isIcon
-          ? `p-0 rounded-full bg-white/90 hover:bg-white border border-gray-200 shadow-sm ${btnSizeClass}`
-          : 'gap-1 px-2 py-1 h-8',
+          ? `p-0 rounded-full bg-white/90 hover:bg-white border border-gray-200 shadow-sm ${btnSizeClass} relative z-[60]`
+          : 'gap-1 px-2 py-1 h-8 relative z-[60]',
         wished && (isIcon ? 'ring-2 ring-pink-300' : 'bg-pink-50'),
         className
       )}
