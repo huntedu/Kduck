@@ -58,7 +58,7 @@ public class IpfsRangeProxy {
 
       // 4) 200으로 내려오고 Content-Range가 없다면 206으로 보정
       boolean hasContentRange = res.getHeader("Content-Range") != null;
-      if (status == 200 && !hasContentRange && upstreamLen > 0) {
+      if ((status == 200 || status == 206) && !hasContentRange && upstreamLen > 0) {
         // bytes=0- 형태로 요청했으니 전체 범위를 한 조각으로 간주
         res.setStatus(206);
         res.setHeader("Content-Range", "bytes 0-" + (upstreamLen - 1) + "/" + upstreamLen);
