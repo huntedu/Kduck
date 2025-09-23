@@ -6,6 +6,7 @@ import com.ssafy.backend.blockchain.WalletInfo;
 import com.ssafy.backend.domain.*;
 import com.ssafy.backend.dto.UserDtos;
 import com.ssafy.backend.dto.NftDtos;
+import com.ssafy.backend.enums.ListingStatus;
 import com.ssafy.backend.enums.Role;
 import com.ssafy.backend.repository.*;
 import com.ssafy.backend.s3.S3StorageService;
@@ -171,7 +172,7 @@ public class UserService {
 
         List<UserDtos.UserDetailResponse.UserNft> nftDtos = nfts.stream()
             .map(n -> {
-                boolean is_sell = listingRepository.existsByNft(n);
+                boolean is_sell = listingRepository.existsByNftAndStatus(n, ListingStatus.ACTIVE);
                 Card c = null;
                 if (n.getCardId() != null) {
                     c = cardMap.get(n.getCardId().intValue());
