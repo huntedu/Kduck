@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { Label } from '@/components/ui/label';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 const FEE_RATE = 0.05; // 수수료 가정값. BE와 합의 후 변경
@@ -49,15 +50,19 @@ export default function SellDialog() {
     <>
       <Dialog open={open} onOpenChange={(v)=> !v && closeDialog()}>
         <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>판매 등록</DialogTitle>
+          <DialogHeader className="text-center space-y-1 sm:text-center">
+            <DialogTitle className='text-2xl font-bold'>판매 등록</DialogTitle>
           </DialogHeader>
 
           {/* 1) 카드 정보 */}
           <div className="flex items-center gap-3">
-            <div className="relative h-16 w-12 overflow-hidden rounded">
+            <div className="relative aspect-[2/3] shrink-0 w-28 sm:w-32 overflow-hidden rounded">
               {preview?.imageUrl && (
-                <Image src={preview.imageUrl} alt={preview?.title ?? ''} fill className="object-cover" />
+                <Image 
+                  src={preview.imageUrl} 
+                  alt={preview?.title ?? ''} 
+                  fill 
+                  className="object-cover" />
               )}
             </div>
             <div className="min-w-0">
@@ -67,38 +72,50 @@ export default function SellDialog() {
           </div>
 
           {/* 2) 판매 가격 */}
-          <div className="space-y-1">
-            <label className="text-sm">판매 가격(소보로)</label>
+          <div className="space-y-2">
+            <Label className="text-sm">판매 가격 (소보로)</Label>
+            <div className='w-full rounded-md border-gradient'>
             <Input
               inputMode="numeric"
               pattern="[0-9]*"
-              placeholder="정수만 입력"
+              placeholder="예: 1000"
               value={price}
               onChange={(e) => {
                 const v = e.target.value.replace(/\D+/g, '');
                 setPrice(v === '' ? '' : Number(v));
               }}
             />
+            </div>
+            
           </div>
 
           {/* 3) 판매 기간 */}
-          <div className="space-y-1">
-            <label className="text-sm">판매 기간</label>
+          <div className="space-y-2">
+            <Label className="text-sm">판매 기간</Label>
             <Select value={String(durationDays)} onValueChange={(v)=> setDuration(Number(v) as 7|14|30)}>
-              <SelectTrigger><SelectValue placeholder="기간 선택" /></SelectTrigger>
+              <SelectTrigger className="w-full border-gradient">
+                <SelectValue placeholder="기간 선택" />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="7">7일</SelectItem>
                 <SelectItem value="14">14일</SelectItem>
                 <SelectItem value="30">30일</SelectItem>
               </SelectContent>
             </Select>
-            <p className="text-xs text-muted-foreground">만료시간은 서버 기준으로 저장됩니다.</p>
           </div>
 
           {/* 4) 예상 수익 */}
-          <div className="rounded-md border p-3 text-sm">
-            <div className="flex justify-between"><span>수수료</span><span>{FEE_RATE*100}%</span></div>
-            <div className="flex justify-between font-medium"><span>예상 수령액</span><span>{validPrice ? net.toLocaleString() : '-'}</span></div>
+          <div className="space-y-2">
+            <Label className="text-sm">예상 </Label>
+          </div>
+          <div className="rounded-md border p-3 text-sm bg-muted space-y-1">
+            <div className="flex justify-between">
+              <span>수수료</span><span>{FEE_RATE*100}%</span>
+            </div>
+            <div className="flex justify-between">
+              <span>예상 수익</span>
+              <span>{validPrice ? net.toLocaleString() : '-'} 소보로</span>
+            </div>
           </div>
 
           <DialogFooter className="gap-2">
@@ -117,8 +134,8 @@ export default function SellDialog() {
       {/* 확인 모달 */}
       <AlertDialog open={confirming} onOpenChange={(v)=> !v && setConfirming(false)}>
         <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>이 가격과 기간으로 등록할까요?</AlertDialogTitle>
+          <AlertDialogHeader className="text-center space-y-1 sm:text-center">
+            <AlertDialogTitle>이 가격과 기간으로 판매 등록할까요?</AlertDialogTitle>
           </AlertDialogHeader>
           <div className="text-sm space-y-1">
             <div>가격: <b>{validPrice ? price.toLocaleString() : '-'}</b> 소보로</div>
