@@ -1,13 +1,12 @@
 // src/components/molecules/MainNav.tsx
 'use client'
-
 import {
-  NavigationMenu,
-  NavigationMenuList,
-  NavigationMenuItem,
-  NavigationMenuLink,
+  NavigationMenu, NavigationMenuList,
+  NavigationMenuItem, NavigationMenuLink,
 } from '@/components/ui/navigation-menu'
 import Link from 'next/link'
+import { copy } from '@/lexicon'
+
 
 const pill =
   'px-3 py-1.5 rounded-full text-sm text-gray-700 hover:bg-gray-100 data-[active=true]:bg-gray-900 data-[active=true]:text-white'
@@ -26,14 +25,14 @@ export function MainNav() {
         <NavigationMenuItem>
           <NavigationMenuLink asChild>
             <Link href="/first-market" className={pill}>
-              1차 마켓
+              {copy.FIRST_MARKET}
             </Link>
           </NavigationMenuLink>
         </NavigationMenuItem>
         <NavigationMenuItem>
           <NavigationMenuLink asChild>
             <Link href="/second-market" className={pill}>
-              2차 마켓
+              {copy.SECOND_MARKET}
             </Link>
           </NavigationMenuLink>
         </NavigationMenuItem>
