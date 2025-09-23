@@ -54,12 +54,12 @@ export default function SellingButton({ nftId, initialStatus = 'NOT_SALE', class
       await qc.invalidateQueries({ queryKey: ['listings'] });
       await qc.invalidateQueries({ queryKey: ['me'] });
       setConfirmOpen(false);
-      toast.dismiss('판매가 취소되었습니다.')
+      toast.success('판매가 취소되었습니다.')
       router.refresh();
     },
     onError: (e) => {
       console.error('판매 취소 실패:', e);
-      toast.dismiss('판매 취소 실패입니다. 잠시 후 다시 시도해주세요.')
+      toast.error('판매 취소 실패입니다. 잠시 후 다시 시도해주세요.')
       router.refresh();
     }
   });

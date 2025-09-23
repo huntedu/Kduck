@@ -43,19 +43,22 @@ export async function getListingByCardId(cardId: number): Promise<Listing> {
  */
 export async function getListingByNftId(nftId: number): Promise<Listing | null> {
   try {
-    const { data } = await axiosInstance.get<Listing>(`/listings/nfts/${nftId}`, {
-      withCredentials: true,
-    });
-    if (!data || typeof data.id !== 'number') return null;
-    return data as Listing;
+    const { data } = await axiosInstance.get<Listing[]>(
+      `/listings/nfts/${nftId}`,
+      { withCredentials: true }
+    );
+
+    if (Array.isArray(data) && data.length > 0) {
+      return data[0];
+    }
+    return null;
   } catch (e) {
     if (axios.isAxiosError(e) && (e.response?.status === 404 || e.response?.status === 204)) {
-      return null; // ✅ 없는 경우는 null
+      return null; // 없는 경우
     }
     throw e;
   }
 }
-
 
 /**
  * 리스팅 구매
