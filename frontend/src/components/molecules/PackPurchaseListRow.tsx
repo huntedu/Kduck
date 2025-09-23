@@ -2,8 +2,9 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { PackPurchaseProfileImage } from "@/components/atoms";
-import { PackOrderItem } from "@/types/pack";
+import type { PackOrderItem } from "@/api/pack/types";
 
 interface PackPurchaseListRowProps {
   order: PackOrderItem;
@@ -24,14 +25,22 @@ export function PackPurchaseListRow({ order }: PackPurchaseListRowProps) {
   return (
     <div className="grid grid-cols-12 items-center px-6 py-4 border-b border-gray-200 last:border-b-0">
       {/* 프로필 썸네일 + 닉네임 */}
-      <div className="col-span-4 flex items-center gap-3 justify-center">
-        <PackPurchaseProfileImage src={order.buyerProfileImageUrl} alt={order.buyerName} />
+      <div className="col-span-4 flex items-center gap-3 justify-center dark:text-black">
+        <Link href={`/profile/${order.buyerId}`}>
+          <PackPurchaseProfileImage src={order.buyerProfileImageUrl} alt={order.buyerName} />
+        </Link>
         <div className="flex flex-col gap-0 justify-center">
-          <span className="text-lg font-medium">{order.buyerName}</span>
+          <Link href={`/profile/${order.buyerId}`}>
+            <span className="text-lg font-medium">{order.buyerName}</span>
+          </Link>
         </div>
       </div>
       {/* 시리얼 넘버 */}
-      <div className="col-span-4 font-mono text-lg text-gray-700 flex items-center justify-center">{order.nftSerialNumber}</div>
+      <div className="col-span-4 font-mono text-lg text-gray-700 flex flex-col items-center justify-center gap-1">
+        <span className="text-center">{order.nftSerialNumber[0]}</span>
+        <span className="text-center">{order.nftSerialNumber[1]}</span>
+        <span className="text-center">{order.nftSerialNumber[2]}</span>
+      </div>
       {/* 구매일시 */}
       <div className="col-span-4 text-lg text-gray-700 flex items-center justify-center">{formatKoreanDate(order.purchasedAt)}</div>
     </div>

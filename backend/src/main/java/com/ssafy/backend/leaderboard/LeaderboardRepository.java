@@ -50,7 +50,8 @@ public class LeaderboardRepository {
         )
         SELECT
           n.id               AS nft_id,
-          n.token_id         AS serial_number,
+          c.id               AS card_id,
+          n.serial_num         AS serial_number,
           lp.price           AS nft_price,
           c.title            AS card_title,
           c.img_filename,
@@ -58,6 +59,7 @@ public class LeaderboardRepository {
         FROM nfts n
         JOIN latest_price lp ON lp.nft_id = n.id
         JOIN cards c         ON c.id = n.card_id
+        WHERE lp.price > 0
         ORDER BY lp.price DESC, n.id ASC
         LIMIT :limit
         """;
@@ -88,7 +90,7 @@ public class LeaderboardRepository {
             u.profile_image_bucket,
             u.profile_image_key,
             n.id       AS nft_id,
-            n.token_id AS serial_number,
+            n.serial_num AS serial_number,
             lp.price   AS nft_price,
             c.img_filename,
             c.img_cid
@@ -96,6 +98,7 @@ public class LeaderboardRepository {
           JOIN nfts n          ON n.user_id = u.id
           JOIN latest_price lp ON lp.nft_id = n.id
           JOIN cards c         ON c.id = n.card_id
+          WHERE lp.price > 0
         ),
         user_top AS (
           SELECT DISTINCT ON (user_id)
@@ -145,7 +148,9 @@ public class LeaderboardRepository {
         JOIN cards c  ON c.id = n.card_id
         JOIN idols i  ON i.id = c.idol_id
         JOIN groups g ON g.id = i.group_id
+        WHERE COALESCE(n.price, 0) > 0
         GROUP BY i.id, i.name, i.idol_img_key, g.id, g.name, g.group_img_key
+        HAVING SUM(n.price) > 0
         ORDER BY total_price DESC, i.id ASC
         LIMIT :limit
         """;
@@ -163,7 +168,9 @@ public class LeaderboardRepository {
         JOIN cards c  ON c.id = n.card_id
         JOIN idols i  ON i.id = c.idol_id
         JOIN groups g ON g.id = i.group_id
+        WHERE COALESCE(n.price, 0) > 0
         GROUP BY g.id, g.name, g.group_img_key
+        HAVING SUM(n.price) > 0
         ORDER BY total_price DESC, g.id ASC
         LIMIT :limit
         """;

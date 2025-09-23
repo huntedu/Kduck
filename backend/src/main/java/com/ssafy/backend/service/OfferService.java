@@ -7,6 +7,7 @@ import com.ssafy.backend.dto.OfferDtos;
 import com.ssafy.backend.enums.OfferStatus;
 import com.ssafy.backend.enums.TransactionStatus;
 import com.ssafy.backend.enums.TransactionType;
+import com.ssafy.backend.kms.KmsService;
 import com.ssafy.backend.repository.*;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
@@ -35,6 +36,7 @@ public class OfferService {
     private final IPFSService  ipfsService;
     private final EntityManager em;
     private final Minting minting;
+    private final KmsService kmsService;
 
     @Transactional
     public OfferDtos.OfferResponse createNftOffer(OfferDtos.CreateNftOfferRequest request) {
@@ -208,6 +210,7 @@ public class OfferService {
                         serialNumber,
                         sendUsername,
                         o.getPrice(),
+                        o.getStatus(),
                         o.getCreatedAt(),
                         o.getExpiredAt()
 
@@ -225,6 +228,7 @@ public class OfferService {
                         serialNumber,
                         sendUsername,
                         o.getPrice(),
+                        o.getStatus(),
                         o.getCreatedAt(),
                         o.getExpiredAt()
 
@@ -259,6 +263,7 @@ public class OfferService {
                         serialNumber,
                         sendUsername,
                         o.getPrice(),
+                        o.getStatus(),
                         o.getCreatedAt(),
                         o.getExpiredAt()
 
@@ -276,6 +281,7 @@ public class OfferService {
                         serialNumber,
                         sendUsername,
                         o.getPrice(),
+                        o.getStatus(),
                         o.getCreatedAt(),
                         o.getExpiredAt()
 
@@ -317,7 +323,8 @@ public class OfferService {
             throw new IllegalArgumentException("wallet address missing");
         }
         // users 테이블에서 seller의 개인키 가져오기 (예: User 엔티티에 getWalletPrivateKey() 필드/메서드가 있다고 가정)
-        String ownerPk = offer.getSeller().getWalletPrivateKey();
+        String ownerPk = kmsService.decrypt(offer.getSeller().getWalletPrivateKey());
+
         if (ownerPk == null || ownerPk.isBlank()) {
             throw new IllegalStateException("SELLER_WALLET_PK_NOT_SET");
 }
@@ -334,6 +341,7 @@ public class OfferService {
         offer.setStatus(OfferStatus.ACCEPTED);
 
         nft.setOwnerId(offer.getBuyer().getId());
+        nft.setPrice(offer.getPrice().doubleValue());
         nftRepository.save(nft);
 
         SoboruWallets sellerWallet = walletRepository.findByUserIdForUpdate(offer.getSeller().getId())
@@ -517,5 +525,9 @@ public class OfferService {
                 .orElseThrow(() -> new IllegalArgumentException("buyer wallet not found"));
         wallet.setBalance(wallet.getBalance().add(changed.getPrice()));
         walletRepository.save(wallet);
+    }
+
+    public void deleteOffer(Integer offerId) {
+        offerRepository.deleteById(offerId);
     }
 }

@@ -11,7 +11,7 @@ export function PackDetailPurchaseCard({
   const isSaleEnded = pack.status === "ENDED";
 
   return (
-    <Card className="p-8 flex flex-col rounded-xl border-gradient">
+    <Card className="p-8 flex flex-col rounded-xl card-holo-outline">
       <div className="flex justify-between gap-10 pr-6">
         <div className="flex flex-col gap-y-1">
           <PackDetailPriceBlock price={pack.price} />
@@ -19,7 +19,7 @@ export function PackDetailPurchaseCard({
         </div>
         <div className="flex flex-col items-start gap-y-1 min-w-[180px]">
           <PackDetailRemainingQuantityBlock currentQuantity={pack.currentQuantity} quantity={pack.quantity} />
-          <PackDetailPurchaseLimitBlock purchaseLimit={pack.purchaseLimit} />
+          <PackDetailPurchaseLimitBlock purchaseLimit={pack.userLimit} />
         </div>
       </div>
       <PackDetailBuyButton currentQuantity={pack.currentQuantity} status={pack.status} pack={pack} />

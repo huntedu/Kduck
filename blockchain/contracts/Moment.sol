@@ -7,13 +7,17 @@ import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/access/AccessControl.sol";
 
 contract Moment is ERC721, ERC721URIStorage, Ownable, AccessControl {
-    uint256 private _nextTokenId;
-    
+    uint256 private _nextTokenId = 1; // 토큰 ID 1부터 시작
+
     bytes32 public constant MINTER_ROLE = keccak256("MINTER_ROLE");
 
-    constructor() ERC721("Kduck Moment", "KMT") {
-        _setupRole(DEFAULT_ADMIN_ROLE, msg.sender);
-        _setupRole(MINTER_ROLE, msg.sender);
+    constructor() 
+    ERC721("Moment Test1", "MTM")
+    Ownable(msg.sender)
+    AccessControl()
+    {
+        _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
+        _grantRole(MINTER_ROLE, msg.sender);
     }
 
     // 단일 민트
@@ -25,6 +29,8 @@ contract Moment is ERC721, ERC721URIStorage, Ownable, AccessControl {
 
     // 배치 민트: 각 tokenId마다 다른 URI 사용 가능
     function batchMint(address to, string[] memory uris) public onlyRole(MINTER_ROLE) {
+        require(uris.length > 0, "No URIs provided");
+
         for (uint256 i = 0; i < uris.length; i++) {
             uint256 tokenId = _nextTokenId++;
             _safeMint(to, tokenId);

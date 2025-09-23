@@ -5,9 +5,7 @@ export type PackStatus = 'UPCOMING' | 'PUBLIC' | 'SOLD_OUT' | 'ENDED';
 export interface Pack {
   packId: number;
   title: string;
-  description: string;
   providerName: string;
-  purchaseLimit: number;
   price: number;
   startsAt: string; // ISO timestamp
   endsAt: string;
@@ -19,6 +17,22 @@ export interface Pack {
 
 export interface PackListResponse {
   packs: Pack[];
+}
+
+export interface PackDetail {
+  packId: number;
+  title: string;
+  description: string;
+  providerName: string;
+  userLimit: number;
+  orderLimit: number;
+  price: number;
+  startsAt: string;
+  endsAt: string;
+  currentQuantity: number;
+  quantity: number;
+  coverImageUrl: string;
+  status: PackStatus;
 }
 
 export interface PackComposition {
@@ -35,12 +49,12 @@ export interface PackOrderItem {
   buyerId: number;
   buyerName: string;
   buyerProfileImageUrl: string;
-  nftSerialNumber: string;
+  nftSerialNumber: string[];
   purchasedAt: string;
 }
 
 export interface PackDetailResponse {
-  pack: Pack;
+  pack: PackDetail;
   composition: PackComposition[];
   orders: {
     items: PackOrderItem[];
@@ -52,9 +66,11 @@ export interface CreatePackMeta {
   price: number;
   title: string;
   description: string;
+  quantity: number;
   startsAt: string | null;
   endsAt: string | null;
   perWalletLimit: number;
+  perPackLimit: number;
   providerId: number;
   composition: Array<{cardId: number}>; // 카드 ID 배열
 }
@@ -70,11 +86,15 @@ export interface CreatePackResponse {
   title: string;
   price: number;
   slots: number;
+  currentQuantity: number;
+  quantity: number;
   description: string;
   coverImageUrl: string;
+  // status: PackStatus;
   startsAt: string;
   endsAt: string;
   perWalletLimit: number;
+  perPackLimit: number;
   providerId: number;
   createdAt: string;
   composition: Array<{
@@ -97,13 +117,10 @@ export interface PackOpenItem {
 }
 
 export interface PackOpenResponse {
-  orderId: number;
   packId: number;
   quantity: number;
   unitPrice: string;   // BigDecimal -> string
   totalPrice: string;  // BigDecimal -> string
-  orderedAt?: string;  // 서버가 orderdAt로 보낼 수도 있어 양쪽 허용
-  orderdAt?: string;
   openedAt?: string | null;
   items: PackOpenItem[];
 }

@@ -1,6 +1,7 @@
 package com.ssafy.backend.repository;
 
 import com.ssafy.backend.domain.Offer;
+import com.ssafy.backend.enums.OfferStatus;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -72,4 +73,10 @@ public interface OfferRepository extends JpaRepository<Offer, Integer> {
     List<Offer> findPendingSiblings(@Param("batchId") String batchId);
 
     List<Offer> findByBatchId(String batchId);
+
+    @Query("""
+      select count(*) from Offer o
+      where o.status = :offerStatus
+    """)
+    long findstatusAllcount(OfferStatus offerStatus);
 }

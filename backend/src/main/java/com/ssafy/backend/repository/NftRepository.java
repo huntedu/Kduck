@@ -18,30 +18,40 @@ public interface NftRepository extends JpaRepository<NFT, Long> {
 
     List<NFT> findByOwnerId(Integer ownerId);
 
-    // 목록: cardId 전체 시리얼과 소유자
     @Query("""
-        select new com.ssafy.backend.dto.NftOwnerDto(
-            n.id, n.cardId, n.serialNum, u.id
-        )
-        from NFT n
-        join User u on u.id = n.ownerId
-        where n.cardId = :cardId
-        order by n.serialNum asc
-    """)
+    select new com.ssafy.backend.dto.NftOwnerDto(
+        n.id,
+        n.cardId,
+        n.serialNum,
+        n.ownerId,
+        u.name,
+        u.profileImageBucket,
+        u.profileImageKey
+    )
+    from NFT n
+    join User u on u.id = n.ownerId
+    where n.cardId = :cardId
+    order by n.serialNum asc
+""")
     List<NftOwnerDto> findOwnersByCardId(@Param("cardId") Long cardId);
 
-    // 단건: 특정 시리얼
     @Query("""
-        select new com.ssafy.backend.dto.NftOwnerDto(
-            n.id, n.cardId, n.serialNum, u.id
-        )
-        from NFT n
-        join User u on u.id = n.ownerId
-        where n.cardId = :cardId and n.serialNum = :serialNum
-    """)
+    select new com.ssafy.backend.dto.NftOwnerDto(
+        n.id,
+        n.cardId,
+        n.serialNum,
+        n.ownerId,
+        u.name,
+        u.profileImageBucket,
+        u.profileImageKey
+    )s
+    from NFT n
+    join User u on u.id = n.ownerId
+    where n.cardId = :cardId and n.serialNum = :serialNum
+""")
     Optional<NftOwnerDto> findOwnerByCardIdAndSerial(
-        @Param("cardId") Long cardId,
-        @Param("serialNum") Integer serialNum
+            @Param("cardId") Long cardId,
+            @Param("serialNum") Integer serialNum
     );
 
     @Query("""

@@ -15,13 +15,10 @@ export function PackDetailCompositionCardListSection({ composition }: PackDetail
   const hasScroll = composition.length >= 5;
 
   return (
-    <section className="rounded-xl border py-6 shadow-sm p-6 mt-0 border-gradient">
+    <section className="rounded-xl border py-6 shadow-sm p-6 mt-0 card-holo-outline">
       <PackDetailCardListLabel />
       <div
-        className={`bg-gray-50 rounded-xl p-6 ${
-            hasScroll ? "max-h-[275px] overflow-y-auto custom-scrollbar" : ""
-        }`}
-      >
+        className="bg-gray-50 rounded-xl p-6 h-[350px] overflow-y-auto custom-scrollbar">
         {composition.map((card) => (
           <PackDetailCompositionCard key={card.cardId} card={card} />
         ))}

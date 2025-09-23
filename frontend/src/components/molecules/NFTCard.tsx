@@ -1,19 +1,24 @@
 // src/components/molecules/NFTCard.tsx
 'use client'
-import Link from 'next/link'
-import Image from 'next/image'
-import { Card, CardContent } from '@/components/ui/card'
-import { Progress } from '@/components/ui/progress'
-import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
-import type { MarketCard } from '@/types/nftMarket'
-import MetaItem from '@/components/atoms/MetaItem'
-import { Flag, Star, Tag } from 'lucide-react'
-import { motion, useReducedMotion } from 'framer-motion'
+import MetaItem from '@/components/atoms/MetaItem';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import type { MarketCard } from '@/types/nftMarket';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Flag, Star, Tag } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useState } from "react";
+import { WishToggleButton } from '@/components/atoms/WishToggleButton'
 
 
 export default function NFTCard({ nft }: { nft: MarketCard }) {
   const reduce = useReducedMotion()
+
+  const [isHovered, setIsHovered] = useState(false);
+  const [videoError, setVideoError] = useState(false);
+
   const total = Math.max(0, nft.revealCount ?? 0)
   const onSaleCount = Math.max(0, Math.min(nft.sellCount ?? 0, total))
   const pct = total > 0 ? Math.round((onSaleCount / total) * 100) : 0
@@ -24,15 +29,51 @@ export default function NFTCard({ nft }: { nft: MarketCard }) {
       whileHover={reduce ? {} : { y: -2, scale: 1.015 }}
       transition={{ type: 'spring', stiffness: 260, damping: 22, mass: 0.6 }}
     >
-      <Card
-        className="
-          overflow-hidden p-0 rounded-xl card-holo-outline backdrop-blur-md
-          shadow-sm hover:shadow-lg
-        "
-      >
+      <Card className="relative isolate overflow-hidden p-0 rounded-xl card-holo-outline backdrop-blur-md shadow-sm hover:shadow-lg">
         <Link href={`/card/detail/${nft.id}`} className="group block" aria-label={`${nft.title} 상세로 이동`}>
-          <div className="relative w-full aspect-[2/3] rounded-t-[inherit] overflow-hidden">
-            <Image src={nft.imgUrl ?? '/placeholder.png'} alt={nft.title} fill className="object-cover" />
+          <div
+            className="relative w-full aspect-[2/3] rounded-t-[inherit] overflow-hidden"
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+          >
+            {isHovered && nft.videoUrl && !videoError ? (
+              <>
+                <video
+                  src={nft.videoUrl}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="absolute inset-0 w-full h-full object-cover z-10"
+                  onError={() => setVideoError(true)}
+                />
+                <div className="absolute top-2 right-2 z-50 pointer-events-auto">
+                  <WishToggleButton
+                    cardId={Number(nft.id)} // 서버 cardId가 number이므로 변환
+                    onAuthRequired={() => { /* openLoginModal(); */ }}
+                    size="sm"
+                    variant="icon-overlay"
+                  />
+                </div>
+              </>
+            ) : (
+              <>
+                <Image
+                  src={nft.imgUrl ?? "/placeholder.png"}
+                  alt={nft.title}
+                  fill
+                  className="object-cover"
+                />
+                <div className="absolute top-2 right-2 z-50 pointer-events-auto">
+                  <WishToggleButton
+                    cardId={Number(nft.id)} // 서버 cardId가 number이므로 변환
+                    onAuthRequired={() => { /* openLoginModal(); */ }}
+                    size="sm"
+                    variant="icon-overlay"
+                  />
+                </div>
+              </>
+            )}
           </div>
         </Link>
         <CardContent className="px-5 pb-5 pt-0 space-y-3">

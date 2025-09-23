@@ -1,81 +1,59 @@
 // src/components/templates/RankingSection.tsx
 "use client";
-
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import RankingList from "@/components/organisms/RankingList";
 import type { RankingRowItem } from "@/components/molecules/RankingRow";
-import type { NftMaxItem, IdolSumItem, GroupSumItem, UsersSumItem } from "@/types/landingApi";
-import { nftMaxMock, idolSumMock, groupSumMock, usersSumMock } from "@/mocks/landing.mocks";
+import { useQuery } from "@tanstack/react-query";
+import { getNftMaxRanking, getIdolSumRanking, getGroupSumRanking } from "@/api/leaderboard";
 
 
 export default function RankingSection() {
-  // NFT: rank + nft.price, subtitle = 시리얼
-  const nft: RankingRowItem[] = nftMaxMock.items.map((x: NftMaxItem) => ({
-    rank: x.rank,
-    title: x.nft.name,
-    subtitle: x.nft.serialNumber.toString(),      // "#123"
-    thumb: x.nft.cardCoverImageUrl,
-    value: x.nft.price,                // 최고가
-  }));
+  const { data: nftMax, isLoading: l1 } = useQuery({ queryKey: ["lb","nftMax"], queryFn: getNftMaxRanking });
+  const { data: idolSum, isLoading: l2 } = useQuery({ queryKey: ["lb","idolSum"], queryFn: getIdolSumRanking });
+  const { data: groupSum, isLoading: l3 } = useQuery({ queryKey: ["lb","groupSum"], queryFn: getGroupSumRanking });
 
-  // 개인: rank + totalValue
-  const solo: RankingRowItem[] = idolSumMock.items.map((x: IdolSumItem) => ({
-    rank: x.rank,
-    title: x.idol.name,
-    thumb: x.idol.idolImageUrl,
-    value: x.totalValue,               // 합계
-  }));
+  const nft: RankingRowItem[] =
+    nftMax?.items.map(x => ({
+      rank: x.rank,
+      title: x.nft.name,
+      subtitle: `#${x.nft.serialNumber}`,
+      thumb: x.nft.cardCoverImageUrl,
+      value: x.nft.price,
+    })) ?? [];
 
-  // 그룹: rank + totalValue
-  const group: RankingRowItem[] = groupSumMock.items.map((x: GroupSumItem) => ({
-    rank: x.rank,
-    title: x.group.name,
-    thumb: x.group.groupImageUrl,
-    value: x.totalValue,               // 합계
-  }));
+  const solo: RankingRowItem[] =
+    idolSum?.items.map(x => ({
+      rank: x.rank,
+      title: x.idol.idolName,
+      subtitle: x.idol.groupName,
+      thumb: x.idol.idolImageUrl,
+      value: x.idol.totalPrice,
+    })) ?? [];
 
-  // 구매자: rank + totalValue (subtitle = 보유 개수)
-  const buyer: RankingRowItem[] = usersSumMock.items.map((x: UsersSumItem) => ({
-    rank: x.rank,
-    title: x.user.name,
-    subtitle: `보유 ${x.holdingCount.toLocaleString()}개`,
-    thumb: x.user.profileImageUrl,
-    value: x.totalValue,               // 합계
-  }));
+  const group: RankingRowItem[] =
+    groupSum?.items.map(x => ({
+      rank: x.rank,
+      title: x.group.groupName,
+      thumb: x.group.groupImageUrl,
+      value: x.group.totalPrice,
+    })) ?? [];
+
+  const loading = l1 || l2 || l3;
 
   return (
     <section className="rounded-xl bg-gray-100 dark:bg-neutral-900 py-8 px-6">
       <div className="max-w-6xl mx-auto">
         <div className="flex items-center justify-between mb-8">
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-gray-100">
-            랭킹
-          </h2>
+          <h2 className="text-3xl font-bold text-gray-900 dark:text-gray-100">랭킹</h2>
         </div>
 
         <Tabs defaultValue="nft" className="w-full">
-          {/* 리스트 래퍼: 개별 버튼으로 나열 */}
           <div className="w-full flex justify-center">
-            {/* 회색 바탕 없애고 개별 칩으로 */}
             <TabsList className="bg-transparent p-0 h-auto flex gap-4">
-              {[
-                { v:'nft',   label:'개별 NFT' },
-                { v:'solo',  label:'개인 아티스트' },
-                { v:'group', label:'그룹 아티스트' },
-                { v:'buyer', label:'구매자' },
-              ].map(t => (
-                <TabsTrigger
-                  key={t.v}
-                  value={t.v}
-                  className="
-                    btn btn-outline-glass h-10 px-6 text-sm text-gray-600
-                    data-[state=active]:btn-holo-fill
-                    data-[state=active]:text-white
-                    cursor-pointer
-                  "
-                >
-                  {t.label}
-                </TabsTrigger>
-              ))}
+              <TabsTrigger value="nft"   className="btn btn-outline-glass h-10 px-6 text-sm data-[state=active]:btn-holo-fill data-[state=active]:text-white">개별 NFT</TabsTrigger>
+              <TabsTrigger value="solo"  className="btn btn-outline-glass h-10 px-6 text-sm data-[state=active]:btn-holo-fill data-[state=active]:text-white">개인 아티스트</TabsTrigger>
+              <TabsTrigger value="group" className="btn btn-outline-glass h-10 px-6 text-sm data-[state=active]:btn-holo-fill data-[state=active]:text-white">그룹 아티스트</TabsTrigger>
+              {/* “구매자/개별 NFT 총합산” 탭은 BE 준비되면 추가 */}
             </TabsList>
           </div>
 
@@ -90,11 +68,9 @@ export default function RankingSection() {
           <TabsContent value="group">
             <RankingList headerMiddle="그룹명" headerRight="합계" items={group} />
           </TabsContent>
-
-          <TabsContent value="buyer">
-            <RankingList headerMiddle="사용자명" headerRight="합계" items={buyer} />
-          </TabsContent>
         </Tabs>
+
+        {loading && <div className="mt-4 text-sm text-muted-foreground text-center">불러오는 중…</div>}
       </div>
     </section>
   );

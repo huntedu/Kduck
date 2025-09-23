@@ -4,6 +4,9 @@ public record NftOwnerDto(
     Long nftId,
     Long cardId,
     Integer serialNum,
-    Integer ownerId
+    Integer ownerId,
+    String ownerName,
+    String ownerImageBucket,
+    String ownerImageKey
 ) {}
 

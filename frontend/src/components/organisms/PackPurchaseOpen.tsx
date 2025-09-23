@@ -1,9 +1,9 @@
 // src/components/organisms/PackPurchaseOpen.tsx
 'use client';
-import { usePurchase } from '@/store/purchase';
 import { Button } from '@/components/ui/button';
-import { useRouter } from 'next/navigation';
+import { usePurchase } from '@/store/purchase';
 import { Home, Undo2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import PackOpenAnimation from '@/components/organisms/PackOpenAnimation';
 
 
@@ -23,11 +23,6 @@ export default function PackPurchaseOpen() {
           <h2 className="text-xl font-semibold">
             {gained > 0 ? `획득한 카드 ${gained}개` : '팩 오픈'}
           </h2>
-          {lastResult && (
-            <p className="text-xs text-white/70">
-              주문번호 #{lastResult.orderId}
-            </p>
-          )}
         </div>
 
         {/* 콘텐츠 영역 */}

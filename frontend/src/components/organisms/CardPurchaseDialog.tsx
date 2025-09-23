@@ -1,6 +1,7 @@
 // src/components/organisms/CardPurchaseDialog.tsx
 'use client';
 
+import Link from 'next/link';
 import { useCardPurchase } from '@/store/cardPurchase';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -74,8 +75,12 @@ export default function CardPurchaseDialog() {
                 </div>
                 {/* 판매자 정보 */}
                 <div className="flex items-center gap-2 mt-2">
-                  <Image src={listing.profileImageUrl ?? '/placeholder.png'} alt={listing.userName} width={28} height={28} className="rounded-full" />
-                  <span className="text-sm">{listing.userName}</span>
+                  <Link href={`/profile/${listing.sellerId}`}>
+                    <Image src={listing.profileImageUrl ?? '/placeholder.png'} alt={listing.userName} width={28} height={28} className="rounded-full" />
+                  </Link>
+                  <Link href={`/profile/${listing.sellerId}`}>
+                    <span className="text-sm">{listing.userName}</span>
+                  </Link>
                 </div>
               </div>
             </div>

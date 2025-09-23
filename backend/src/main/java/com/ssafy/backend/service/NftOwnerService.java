@@ -1,14 +1,18 @@
 package com.ssafy.backend.service;
 
+import com.ssafy.backend.dto.NftDtos;
 import com.ssafy.backend.dto.NftOwnerDto;
 import com.ssafy.backend.repository.NftRepository;
 import com.ssafy.backend.repository.CardRepository;
 import com.ssafy.backend.domain.Card;
+import com.ssafy.backend.s3.S3UrlService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,11 +22,24 @@ public class NftOwnerService {
 
     private final NftRepository nftRepo;
     private final CardRepository cardRepo;
+    private final S3UrlService s3UrlService;
 
     // 전체 목록
     @Transactional(readOnly = true)
-    public List<NftOwnerDto> listOwnersByCard(Long cardId) {
-        return nftRepo.findOwnersByCardId(cardId);
+    public List<NftDtos.NftOwnerResponse> listOwnersByCard(Long cardId) {
+        List<NftOwnerDto> nftOwnerDtos = nftRepo.findOwnersByCardId(cardId);
+        List<NftDtos.NftOwnerResponse> nftDtos = new ArrayList<>();
+        for (NftOwnerDto nftOwnerDto : nftOwnerDtos) {
+            nftDtos.add(new NftDtos.NftOwnerResponse(
+                    nftOwnerDto.nftId(),
+                    nftOwnerDto.cardId(),
+                    nftOwnerDto.serialNum(),
+                    nftOwnerDto.ownerId(),
+                    nftOwnerDto.ownerName(),
+                    s3UrlService.presignedGet(nftOwnerDto.ownerImageBucket(), nftOwnerDto.ownerImageKey(), Duration.ofMinutes(30))
+            ));
+        }
+        return nftDtos;
     }
 
     // 타깃 시리얼 단건 조회 (뽑혔는지 체크)

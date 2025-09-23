@@ -10,6 +10,7 @@ import com.ssafy.backend.dto.ListingDtos;
 import com.ssafy.backend.enums.ListingStatus;
 import com.ssafy.backend.enums.TransactionStatus;
 import com.ssafy.backend.enums.TransactionType;
+import com.ssafy.backend.kms.KmsService;
 import com.ssafy.backend.repository.ListingRepository;
 import com.ssafy.backend.repository.NftRepository;
 import com.ssafy.backend.repository.SoboruWalletRepository;
@@ -35,6 +36,7 @@ public class ListingService {
     private final SoboruWalletRepository walletRepo;
     private final Minting minting;
     private final TransactionRepository txRepo;
+    private final KmsService kmsService;
 
     /* ===== 조회 ===== */
 
@@ -59,7 +61,7 @@ public class ListingService {
     /* ===== 등록 ===== */
 
     @Transactional
-    public Listing create(ListingDtos.CreateRequest req) {
+    public Listing create(ListingDtos.ListingCreateRequest req) {
         User seller = userRepo.findById(Math.toIntExact(req.sellerId()))
                 .orElseThrow(() -> new EntityNotFoundException("SELLER_NOT_FOUND"));
 
@@ -169,10 +171,10 @@ public class ListingService {
         }
 
         // users 테이블에서 seller의 개인키 가져오기 (예: User 엔티티에 getWalletPrivateKey() 필드/메서드가 있다고 가정)
-        String ownerPk = seller.getWalletPrivateKey();
+        String ownerPk = kmsService.decrypt(seller.getWalletPrivateKey());
         if (ownerPk == null || ownerPk.isBlank()) {
             throw new IllegalStateException("SELLER_WALLET_PK_NOT_SET");
-}
+        }
 
         // tokenId 문자열을 BigInteger로 변환 (10진 문자열 가정)
         BigInteger tokenId = new BigInteger(nft.getTokenId());
@@ -191,7 +193,7 @@ public class ListingService {
 
         // 5-2) NFT 소유권 이전
         nft.setOwnerId(buyer.getId());
-
+        nft.setPrice(listing.getPrice().doubleValue());
         // 5-3) 리스팅 완료
         listing.sold();
 

@@ -101,7 +101,7 @@ export const usePurchase = create<S & A>((set, get) => ({
         packId: pack.packId,
         userId: user.userId,
         quantity: qty,
-        idempotenKey: idem, // 서버 스펙 철자 그대로
+        idempotencyKey: idem, // 서버 스펙 철자 그대로
       });
 
       // 성공: 모달 닫고 오버레이 오픈, 결과 저장

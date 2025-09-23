@@ -6,7 +6,7 @@ import { PackDetailMainInfoCardProps } from "@/types/pack";
 
 export function PackDetailMainInfoCard({ title, description, providerName, saleDate }: PackDetailMainInfoCardProps) {
   return (
-    <Card className="p-8 flex flex-col gap-2 border-gradient">
+    <Card className="p-8 flex flex-col gap-2 card-holo-outline">
       <PackDetailInfoHeader />
       <PackDetailInfoBody
         title={title}

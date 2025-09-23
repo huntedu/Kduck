@@ -1,6 +1,7 @@
 package com.ssafy.backend.repository;
 
 import com.ssafy.backend.domain.Listing;
+import com.ssafy.backend.domain.NFT;
 import com.ssafy.backend.enums.ListingStatus;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
@@ -51,4 +52,13 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
     List<Listing> findActiveByCardId(@Param("cardId") Long cardId,
                                      @Param("status") ListingStatus status,
                                      @Param("now") Timestamp now);
+
+    boolean existsByNft(NFT n);
+
+
+    @Query("""
+           select count(*) from Listing l
+           where l.status = :status
+           """)
+    long findstatusAllcount(@Param("status") ListingStatus status);
 }

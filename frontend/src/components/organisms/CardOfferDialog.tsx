@@ -1,6 +1,7 @@
 // src/components/organisms/CardOfferDialog.tsx
 'use client';
-
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner'
 import { useEffect, useMemo, useState, useId } from 'react';
 import Image from 'next/image';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -17,9 +18,12 @@ import { createOfferForCard, createOfferForNft, getOfferTargetsByCard, isDuplica
 import { getCardById } from '@/api/card';
 import type { OfferDuration, OfferTarget } from '@/api/offer/types';
 
+
 const DURATIONS: OfferDuration[] = [24, 48, 72];
+const AFTER_URL = '/profile/my/dashboard';
 
 export default function CardOfferDialog() {
+  const router = useRouter();
   const { isOpen, cardId, mode: storeMode, nftId: storeNftId, close } = useOfferDialog();
   const user = useAuthStore((s) => s.user);
 
@@ -28,6 +32,7 @@ export default function CardOfferDialog() {
   const [price, setPrice] = useState<string>('');
   const [duration, setDuration] = useState<OfferDuration>(24);
   const [nftId, setNftId] = useState<number | undefined>(undefined);
+  
 
   useEffect(() => {
     if (!isOpen) return;
@@ -112,8 +117,11 @@ export default function CardOfferDialog() {
       } else {
         await mNft.mutateAsync({ nftId: nftId as number, price: priceValue, duration });
       }
-      alert('오퍼 완료! 마이페이지에서 상태를 확인할 수 있습니다');
-      close();
+      // alert('오퍼 완료! 오퍼/대시보드에서 상태를 확인할 수 있습니다');
+      // close();
+      toast.success('오퍼 완료! 오퍼/대시보드 페이지로 이동합니다!');
+      router.replace(AFTER_URL); // 뒤로가기 시 모달로 안 돌아오게 하려면 replace
+      // router.replace(AFTER_URL); // 뒤로가기 시 모달로 안 돌아오게 하려면 replace
     } catch (e: any) {
       const s = e?.status ?? e?.response?.status;
       if (s === 401 || s === 403) {
@@ -136,7 +144,7 @@ export default function CardOfferDialog() {
       <DialogContent className="max-w-md">
         <DialogHeader className="text-center space-y-1 sm:text-center">
           <DialogTitle className='text-2xl font-bold'>오퍼 모달</DialogTitle>
-          <DialogDescription className="text-muted-foreground"> 오퍼로 원하는 카드 획득하기 </DialogDescription>
+          <DialogDescription className="text-muted-foreground"> 오퍼로 원하는 카드를 획득하세요 </DialogDescription>
         </DialogHeader>
 
         {/* 1. 오퍼 대상 카드 */}
@@ -281,7 +289,7 @@ export default function CardOfferDialog() {
           <Label>안내사항</Label>
           <div className="rounded-md border p-3 text-sm bg-muted space-y-1">
             <p>상대가 수락하면 거래가 바로 체결되며 거래는 선착순으로 이뤄집니다</p>
-            <p>만료 전까지 마이페이지에서 취소 가능합니다</p>
+            <p>만료 전까지 오퍼/대시보드에서 취소 가능합니다</p>
           </div>
         </section>
 

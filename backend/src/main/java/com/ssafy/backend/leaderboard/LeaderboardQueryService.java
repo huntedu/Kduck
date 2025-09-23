@@ -80,6 +80,7 @@ public class LeaderboardQueryService {
 
                 LeaderboardDtos.NftPayload payload = new LeaderboardDtos.NftPayload(
                         meta.nftId(),
+                        meta.cardId(),
                         meta.name(),
                         meta.serialNumber(),
                         price,
