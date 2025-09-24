@@ -22,16 +22,81 @@ import java.util.Map;
 public class OfferController {
     private final OfferService offerService;
 
+    private record ErrorResponse(String code, String message, int status) {}
+
+    private ResponseEntity<ErrorResponse> error(String code, String message, HttpStatus status) {
+        return ResponseEntity.status(status)
+                .body(new ErrorResponse(code, message, status.value()));
+    }
+
+    private ResponseEntity<ErrorResponse> mapIllegalArg(IllegalArgumentException e) {
+        String msg = e.getMessage() != null ? e.getMessage() : "";
+        String lower = msg.toLowerCase();
+
+        if (lower.equals("insufficient balance")) {
+            return error("INSUFFICIENT_BALANCE", msg, HttpStatus.BAD_REQUEST);
+        }
+        if (lower.equals("price must be > 0")) {
+            return error("INVALID_PRICE", msg, HttpStatus.BAD_REQUEST); // 필요시 422로 변경 가능
+        }
+        if (lower.equals("existing pending offer for this card")) {
+            return error("OFFER_ALREADY_EXISTS", msg, HttpStatus.CONFLICT);
+        }
+
+        if (lower.equals("buyer not found")) {
+            return error("USER_NOT_FOUND", msg, HttpStatus.NOT_FOUND);
+        }
+        if (lower.equals("nft not found")) {
+            return error("NFT_NOT_FOUND", msg, HttpStatus.NOT_FOUND);
+        }
+        if (lower.equals("card not found")) {
+            return error("CARD_NOT_FOUND", msg, HttpStatus.NOT_FOUND);
+        }
+        if (lower.equals("wallet not found")) {
+            return error("WALLET_NOT_FOUND", msg, HttpStatus.NOT_FOUND);
+        }
+        if (lower.equals("wallet has no balance")) {
+            return error("WALLET_NO_BALANCE", msg, HttpStatus.BAD_REQUEST);
+        }
+        if (lower.equals("cannot offer to your own nft")) {
+            return error("CANNOT_OFFER_OWN_NFT", msg, HttpStatus.BAD_REQUEST);
+        }
+        if (lower.equals("offer not found")) {
+            return error("OFFER_NOT_FOUND", msg, HttpStatus.NOT_FOUND);
+        }
+        if (lower.equals("offer is not pending")) {
+            return error("OFFER_NOT_PENDING", msg, HttpStatus.CONFLICT);
+        }
+        if (lower.equals("offer expired")) {
+            return error("OFFER_EXPIRED", msg, HttpStatus.GONE);
+        }
+        if (lower.equals("seller no longer owns this nft")) {
+            return error("SELLER_NOT_OWNER", msg, HttpStatus.CONFLICT);
+        }
+        if (lower.equals("another offer in this batch already accepted")) {
+            return error("BATCH_ALREADY_ACCEPTED", msg, HttpStatus.CONFLICT);
+        }
+        if (lower.equals("wallet address missing")) {
+            return error("WALLET_ADDRESS_MISSING", msg, HttpStatus.BAD_REQUEST);
+        }
+        if (lower.equals("invalid tokenid format")) {
+            return error("INVALID_TOKEN_ID", msg, HttpStatus.BAD_REQUEST);
+        }
+
+        return error("INTERNAL_SERVER_ERROR", "서버 오류가 발생했습니다", HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
     @Operation(summary = "NFT 대상 오퍼 생성")
     @PostMapping("/nft")
     private ResponseEntity<?> createNftOffer(@RequestBody OfferDtos.CreateNftOfferRequest request){
         try{
             OfferDtos.OfferResponse created = offerService.createNftOffer(request);
-            return  ResponseEntity.ok().body(created);
+            return ResponseEntity.ok(created);
+        } catch (IllegalArgumentException e) {
+            return mapIllegalArg(e);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+            return error("INTERNAL_SERVER_ERROR", "서버 오류가 발생했습니다", HttpStatus.INTERNAL_SERVER_ERROR);
         }
-
     }
 
     @Operation(summary = "카드 전체 오퍼 생성", description = "카드에 속한 여러 NFT에 일괄 오퍼")
@@ -39,11 +104,12 @@ public class OfferController {
     private ResponseEntity<?> createCardOffer(@RequestBody OfferDtos.CreateCardOfferRequest request){
         try{
             List<OfferDtos.OfferResponse> created = offerService.createCardOffer(request);
-            return  ResponseEntity.ok().body(created);
-        }catch (Exception e){
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+            return ResponseEntity.ok(created);
+        } catch (IllegalArgumentException e) {
+            return mapIllegalArg(e);
+        } catch (Exception e){
+            return error("INTERNAL_SERVER_ERROR", "서버 오류가 발생했습니다", HttpStatus.INTERNAL_SERVER_ERROR);
         }
-
     }
 
     @Operation(summary = "수신한 오퍼 목록 조회", description = "인증 필요")
@@ -51,108 +117,96 @@ public class OfferController {
     private ResponseEntity<?> getReceivedOffers(@AuthenticationPrincipal UserPrincipal principal){
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(java.util.Map.of("message", "Unauthenticated"));
+                    .body(new ErrorResponse("UNAUTHENTICATED", "Unauthenticated", HttpStatus.UNAUTHORIZED.value()));
         }
         try{
             Integer userId = Integer.valueOf(principal.getUserId());
-
             List<OfferDtos.OfferTradeResponse> list = offerService.getReceivedOffers(userId);
-            return ResponseEntity.ok().body(list);
+            return ResponseEntity.ok(list);
+        } catch (IllegalArgumentException e) {
+            return mapIllegalArg(e);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+            return error("INTERNAL_SERVER_ERROR", "서버 오류가 발생했습니다", HttpStatus.INTERNAL_SERVER_ERROR);
         }
-
     }
-
 
     @Operation(summary = "보낸 오퍼 목록 조회", description = "인증 필요")
     @GetMapping("/sent")
     private ResponseEntity<?> getSentOffers(@AuthenticationPrincipal UserPrincipal principal){
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(java.util.Map.of("message", "Unauthenticated"));
+                    .body(new ErrorResponse("UNAUTHENTICATED", "Unauthenticated", HttpStatus.UNAUTHORIZED.value()));
         }
         try{
             Integer userId = Integer.valueOf(principal.getUserId());
-
             List<OfferDtos.OfferTradeResponse> list = offerService.getSentOffers(userId);
-
-            return ResponseEntity.ok().body(list);
-        }catch (Exception e){
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+            return ResponseEntity.ok(list);
+        } catch (IllegalArgumentException e){
+            return mapIllegalArg(e);
+        } catch (Exception e){
+            return error("INTERNAL_SERVER_ERROR", "서버 오류가 발생했습니다", HttpStatus.INTERNAL_SERVER_ERROR);
         }
-
-
     }
-
 
     @Operation(summary = "오퍼 수락", description = "인증 필요")
     @PostMapping("/accept/{offerId}")
-    private ResponseEntity<?> acceptOffer(@PathVariable Integer offerId, @AuthenticationPrincipal UserPrincipal principal) throws Exception {
+    private ResponseEntity<?> acceptOffer(@PathVariable Integer offerId, @AuthenticationPrincipal UserPrincipal principal){
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("message", "Unauthenticated"));
+                    .body(new ErrorResponse("UNAUTHENTICATED", "Unauthenticated", HttpStatus.UNAUTHORIZED.value()));
         }
-
         Integer userId = Integer.valueOf(principal.getUserId());
         try {
             OfferDtos.OfferResponse resp = offerService.acceptOffer(offerId, userId);
             return ResponseEntity.ok(resp);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", e.getMessage()));
+            return mapIllegalArg(e);
         } catch (AccessDeniedException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("message", e.getMessage()));
+            return error("FORBIDDEN", e.getMessage(), HttpStatus.FORBIDDEN);
+        } catch (Exception e) {
+            return error("INTERNAL_SERVER_ERROR", "서버 오류가 발생했습니다", HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
     @Operation(summary = "오퍼 거절", description = "인증 필요")
-    @PostMapping(
-            "/reject/{offerId}")
-    public ResponseEntity<?> rejectOffer(
-            @PathVariable Integer offerId,
-            @AuthenticationPrincipal UserPrincipal principal
-    ) {
+    @PostMapping("/reject/{offerId}")
+    public ResponseEntity<?> rejectOffer(@PathVariable Integer offerId,
+                                         @AuthenticationPrincipal UserPrincipal principal) {
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("message", "Unauthenticated"));
+                    .body(new ErrorResponse("UNAUTHENTICATED", "Unauthenticated", HttpStatus.UNAUTHORIZED.value()));
         }
-
         Integer userId = Integer.valueOf(principal.getUserId());
-
         try {
             OfferDtos.OfferResponse resp = offerService.rejectOffer(offerId, userId);
             return ResponseEntity.ok(resp);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("message", e.getMessage()));
+            return mapIllegalArg(e);
         } catch (AccessDeniedException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(Map.of("message", e.getMessage()));
+            return error("FORBIDDEN", e.getMessage(), HttpStatus.FORBIDDEN);
+        } catch (Exception e) {
+            return error("INTERNAL_SERVER_ERROR", "서버 오류가 발생했습니다", HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
     @Operation(summary = "오퍼 취소", description = "인증 필요")
     @DeleteMapping("/cancel/{offerId}")
-    public ResponseEntity<?> cancelOffer(
-            @PathVariable Integer offerId,
-            @AuthenticationPrincipal UserPrincipal principal
-    ) {
+    public ResponseEntity<?> cancelOffer(@PathVariable Integer offerId,
+                                         @AuthenticationPrincipal UserPrincipal principal) {
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("message", "Unauthenticated"));
+                    .body(new ErrorResponse("UNAUTHENTICATED", "Unauthenticated", HttpStatus.UNAUTHORIZED.value()));
         }
-
         Integer userId = Integer.valueOf(principal.getUserId());
-
         try {
             OfferDtos.OfferResponse resp = offerService.cancelOffer(offerId, userId);
             return ResponseEntity.ok(resp);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("message", e.getMessage()));
+            return mapIllegalArg(e);
         } catch (AccessDeniedException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(Map.of("message", e.getMessage()));
+            return error("FORBIDDEN", e.getMessage(), HttpStatus.FORBIDDEN);
+        } catch (Exception e) {
+            return error("INTERNAL_SERVER_ERROR", "서버 오류가 발생했습니다", HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -161,56 +215,10 @@ public class OfferController {
         try{
             offerService.deleteOffer(offerId);
             return ResponseEntity.ok().build();
-        }catch (IllegalArgumentException e){
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("message", e.getMessage()));
+        } catch (IllegalArgumentException e){
+            return mapIllegalArg(e);
+        } catch (Exception e) {
+            return error("INTERNAL_SERVER_ERROR", "서버 오류가 발생했습니다", HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
-
-//    @GetMapping("/receive/{userId}")
-//    private ResponseEntity<?> getReceivedOffers(@PathVariable("userId") Integer userId){
-//        List<OfferDtos.OfferReceivedResponse> list = offerService.getReceivedOffers(userId);
-//
-//        return ResponseEntity.ok().body(list);
-//    }
-//    @GetMapping("/sent/{userId}")
-//    private ResponseEntity<?> getReceivedOffers(@PathVariable("userId") Integer userId){
-//        List<OfferDtos.OfferTradeResponse> list = offerService.getSentOffers(userId);
-//
-//        return ResponseEntity.ok().body(list);
-//    }
-//    @PostMapping("/accept/{offerId}")
-//    private ResponseEntity<?> acceptOffer(@PathVariable Integer offerId, @RequestParam(name = "userId") Integer userId) throws Exception {
-//
-//        try {
-//            OfferDtos.OfferResponse resp = offerService.acceptOffer(offerId, userId);
-//            return ResponseEntity.ok(resp);
-//        } catch (IllegalArgumentException e) {
-//            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", e.getMessage()));
-//        } catch (AccessDeniedException e) {
-//            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("message", e.getMessage()));
-//        }
-//    }
-//
-//    @PostMapping("/reject/{offerId}")
-//    private ResponseEntity<?> rejectOffer(@PathVariable Integer offerId, @RequestParam Integer userId  ) throws Exception{
-//        try {
-//            OfferDtos.OfferResponse resp = offerService.rejectOffer(offerId, userId);
-//            return ResponseEntity.ok(resp);
-//        } catch (IllegalArgumentException e) {
-//            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", e.getMessage()));
-//        }
-//    }
-//
-//    @DeleteMapping("/cancel/{offerId}")
-//    private ResponseEntity<?> cancelOffer(@PathVariable Integer offerId, @RequestParam Integer userId ){
-//        try {
-//            OfferDtos.OfferResponse resp = offerService.cancelOffer(offerId, userId);
-//            return ResponseEntity.ok(resp);
-//        } catch (IllegalArgumentException e) {
-//            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", e.getMessage()));
-//        } catch (AccessDeniedException e) {
-//            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("message", e.getMessage()));
-//        }
-//    }
 }
