@@ -83,7 +83,9 @@ export function ProfileNftCard({
           <div className="grid grid-cols-1 gap-1.5 text-xs">
             <p className="text-xs ">아티스트: {artist}</p>
             <p className="text-xs">발행 엔터사: {provider}</p>
-            <p className="text-xs">시리얼 넘버: {seiralNum}</p>
+            {!showWishlistActions && (
+              <p className="text-xs">시리얼 넘버: #{seiralNum}</p>
+            )}
           </div>
 
           {/* 액션: 디자인은 NFTCard와 통일 (하단 풀폭 버튼) */}

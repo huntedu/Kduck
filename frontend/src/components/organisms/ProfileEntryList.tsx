@@ -61,11 +61,11 @@ export function EntryList({ entries }: { entries: UserRecentTransactionItem[] })
             <div className="min-w-0 flex-1">
               <div className="mb-1 flex items-center gap-2">
                 <h4 className="truncate text-sm font-medium">
-                  NFT 카드명: {e.cardName}
+                  {e.cardName}
                 </h4>                  
                 <CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0" />
               </div>
-              <p className="text-xs text-gray-500 mb-1">일련번호: {e.nftSerialNumber}</p>
+              <p className="text-xs text-gray-500 mb-1">#{e.nftSerialNumber}</p>
             </div>
             
             {/* 거래 타입 및 금액 */}

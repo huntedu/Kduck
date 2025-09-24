@@ -39,8 +39,8 @@ const { data: txRes } = useQuery({
         nftId: cid,             // 별도 nftId가 없다면 cardId로 채움
         cardId: cid,            // WishToggleButton은 이 값만 보면 됨
         title: it.cardTitle ?? '',
-        artistName: '',         // 정확성 우선: 모르면 빈 문자열
-        provider: '',
+        artistName: it.artistName,         // 정확성 우선: 모르면 빈 문자열
+        provider: it.provider,
         seiralNum: cid,         // 표시는 임시로 cardId (메타 붙이면 교체)
         nftImageUrl: it.imgUrl,
         status: '',             // 상태 모르면 비움
