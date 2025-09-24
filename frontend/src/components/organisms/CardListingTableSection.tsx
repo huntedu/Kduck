@@ -74,9 +74,9 @@ export function CardListingTableSection({ listings, card, searchTerm }: CardList
                         className="w-12 h-12 rounded-full object-cover cursor-pointer"
                       />
                     </Link>
-                    <span>{listing.userName}</span>
+                    <span className="dark:text-black">{listing.userName}</span>
                   </td>
-                  <td className="py-4 text-lg font-mono text-gray-700 text-center">{listing.nftSerialNumber}</td>
+                  <td className="py-4 text-lg font-mono text-gray-700 text-center">#{listing.nftSerialNumber}</td>
                   <td className="py-4 text-lg text-gray-700 text-center">{listing.price.toLocaleString()} 소보로</td>
                   <td className="py-4 text-center">
                     {myUserId === listing.sellerId ? (
