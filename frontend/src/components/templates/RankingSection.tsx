@@ -57,6 +57,16 @@ export default function RankingSection() {
       <div className="max-w-6xl mx-auto">
         <div className="flex items-center justify-between mb-8">
           <h2 className="text-3xl font-bold text-gray-900 dark:text-gray-100">랭킹</h2>
+          <div className="text-sm text-gray-400">
+            업데이트 시각: {nftMax?.asOf ? new Date(nftMax.asOf).toLocaleString("ko-KR", {
+              year: "numeric",
+              month: "2-digit",
+              day: "2-digit",
+              hour: "2-digit",
+              minute: "2-digit",
+              second: "2-digit",
+            }) : "-"}
+          </div>
         </div>
 
         <Tabs defaultValue="nft" className="w-full">

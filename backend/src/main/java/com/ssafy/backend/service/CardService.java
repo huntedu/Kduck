@@ -139,7 +139,7 @@ public class CardService {
                             l.getId().intValue(),
                             seller.getId(),
                             seller.getName(),
-                            s3UrlService.presignedGet(seller.getProfileImageBucket(), seller.getProfileImageBucket(), Duration.ofMinutes(30)),
+                            s3UrlService.presignedGet(seller.getProfileImageBucket(), seller.getProfileImageKey(), Duration.ofMinutes(30)),
                             nft.getSerialNum() == null ? null : nft.getSerialNum().toString(),
                             null,
                             new java.sql.Timestamp(l.getExpiresAt().getTime()),

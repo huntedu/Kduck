@@ -137,7 +137,7 @@ export function WishToggleButton({
       {pending ? (
         <Loader2 className="h-4 w-4 animate-spin" />
       ) : (
-        <Heart className={cn('h-4 w-4', wished && 'fill-pink-500 stroke-pink-500')} />
+        <Heart className={cn('h-4 w-4 dark:text-gray-600', wished && 'fill-pink-500 stroke-pink-500' )} />
       )}
       {variant === 'inline' && (
         <span className="text-xs text-gray-700">{wished ? '위시됨' : '위시'}</span>
