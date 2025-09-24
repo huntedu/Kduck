@@ -96,19 +96,19 @@ export default function RankingSection() {
           </div>
 
           <TabsContent value="nft">
-            <RankingList headerMiddle={"제목 | 시리얼번호"} headerRight="최고가" items={nft} />
+            <RankingList headerMiddle={"제목 | 시리얼번호"} headerRight="최고가" items={nft} pageSize={5} />
           </TabsContent>
 
           <TabsContent value="solo">
-            <RankingList headerMiddle="활동명" headerRight="합계" items={solo} />
+            <RankingList headerMiddle="활동명" headerRight="합계" items={solo} pageSize={5} />
           </TabsContent>
 
           <TabsContent value="group">
-            <RankingList headerMiddle="그룹명" headerRight="합계" items={group} />
+            <RankingList headerMiddle="그룹명" headerRight="합계" items={group} pageSize={5} />
           </TabsContent>
 
           <TabsContent value="buyer">
-            <RankingList headerMiddle="사용자명" headerRight="총구매" items={buyer} />
+            <RankingList headerMiddle="사용자명" headerRight="총구매" items={buyer} pageSize={5} />
           </TabsContent>
         </Tabs>
 
