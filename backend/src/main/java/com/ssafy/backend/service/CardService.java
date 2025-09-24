@@ -65,6 +65,7 @@ public class CardService {
                     .description(meta.description())
                     .authorName(agency.getName())
                     .authorId(meta.agencyId())
+                    .idolId(meta.idolId())
                     .imgCid(imgCid)
                     .videoCid(videoCid)
                     .imgFilename(imgFilename)
