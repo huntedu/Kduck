@@ -91,7 +91,7 @@ export default function CardOfferDialog() {
 
   const onSubmit = async () => {
     if (!user) {
-      alert('로그인 후 이용 가능합니다.');
+      toast.error('로그인 후 이용 가능합니다'); 
       close();
       return;
     }
@@ -125,15 +125,15 @@ export default function CardOfferDialog() {
     } catch (e: any) {
       const s = e?.status ?? e?.response?.status;
       if (s === 401 || s === 403) {
-        alert('로그인이 필요합니다');
+        toast.error('로그인이 필요합니다');
         close();
         return;
       }
       if (isDuplicateOfferError(e)) {
-        alert('이미 보낸 오퍼가 진행 중입니다');
+        toast.error('이미 보낸 오퍼가 진행 중입니다');
         return;
       }
-      alert('오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
+      toast.error('오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
     }
   };
 

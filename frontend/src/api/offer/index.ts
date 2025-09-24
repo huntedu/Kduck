@@ -39,6 +39,7 @@ function toOfferApiError(e: unknown): OfferApiError {
 // 로그인 사용자 ID 조회 헬퍼
 const getBuyerId = () => useAuthStore.getState().user?.userId ?? null;
 
+// 카드 오퍼 생성: 전체 소유자에게
 export async function createOfferForCard(payload: OfferCreateForCard): Promise<Offer> {
   try {
     const buyerId = getBuyerId();
@@ -63,6 +64,7 @@ export async function createOfferForCard(payload: OfferCreateForCard): Promise<O
   }
 }
 
+// NFT 오퍼 생성: 특정 NFT 소유자에게
 export async function createOfferForNft(payload: OfferCreateForNft): Promise<Offer> {
   try {
     const buyerId = getBuyerId();
