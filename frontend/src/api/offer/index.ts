@@ -40,25 +40,51 @@ function toOfferApiError(e: unknown): OfferApiError {
 const getBuyerId = () => useAuthStore.getState().user?.userId ?? null;
 
 // 카드 오퍼 생성: 전체 소유자에게
-export async function createOfferForCard(payload: OfferCreateForCard): Promise<Offer> {
-  try {
-    const buyerId = getBuyerId();
-    if (!buyerId) {
-      const err: OfferApiError = Object.assign(new Error('Unauthorized'), {
-        code: 'UNAUTHORIZED' as const,
-        status: 401,
-      });
-      throw err;
-    }
+// export async function createOfferForCard(payload: OfferCreateForCard): Promise<Offer> {
+//   try {
+//     const buyerId = getBuyerId();
+//     if (!buyerId) {
+//       const err: OfferApiError = Object.assign(new Error('Unauthorized'), {
+//         code: 'UNAUTHORIZED' as const,
+//         status: 401,
+//       });
+//       throw err;
+//     }
     
-    const body = {
-      price: payload.price,
-      cardId: payload.cardId,
-      userId: buyerId,            // 서버 스펙
-      duration: payload.duration,
-    };
-    const { data } = await axiosInstance.post<OfferDTO>('/offer/card', body);
-    return adaptOffer(data);
+//     const body = {
+//       price: payload.price,
+//       cardId: payload.cardId,
+//       userId: buyerId,            // 서버 스펙
+//       duration: payload.duration,
+//     };
+//     const { data } = await axiosInstance.post<OfferDTO>('/offer/card', body);
+//     return adaptOffer(data);
+//   } catch (e) {
+//     throw toOfferApiError(e);
+//   }
+// }
+
+export async function createOfferForCard(payload: OfferCreateForCard): Promise<void> {
+  const buyerId = getBuyerId();
+  if (!buyerId) {
+    const err: OfferApiError = Object.assign(new Error("Unauthorized"), {
+      code: "UNAUTHORIZED" as const,
+      status: 401,
+    });
+    throw err;
+  }
+
+  const body = {
+    price: payload.price,
+    cardId: payload.cardId,
+    userId: buyerId,
+    duration: payload.duration,
+  };
+
+  try {
+    const res = await axiosInstance.post("/offer/card", body, { withCredentials: true });
+    // 성공이면 반환값 없음
+    return;
   } catch (e) {
     throw toOfferApiError(e);
   }
