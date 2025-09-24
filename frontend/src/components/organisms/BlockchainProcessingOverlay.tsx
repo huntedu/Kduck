@@ -3,12 +3,12 @@
 
 import * as React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Loader2, Link } from 'lucide-react';
+import { Loader2, Link as ChainIcon } from 'lucide-react';
 import { useBackBlock } from '@/hooks/useBackBlock';
 
 const STEPS = ['서명 준비', '네트워크 전파', '컨펌 대기', '정산 처리'] as const;
 const SCHEDULE_MS = [0, 4000, 12000, 22000];
-const COLOR_SEQUENCE = ['#00b1ff', '#5e00ff', '#b833f3', '#02f2ffff'];
+const COLOR_SEQUENCE = ['#00b1ff', '#5e00ff', '#b833f3', '#02f2ff'];
 
 export default function BlockchainProcessingOverlay() {
   useBackBlock(true, { message: '블록체인을 처리 중입니다!' });
@@ -33,7 +33,7 @@ export default function BlockchainProcessingOverlay() {
         {/* 헤더 */}
         <div className="mb-3 flex items-center gap-2">
           <Loader2 className="size-5 animate-spin text-blue-600" aria-hidden />
-          <h2 id="bc-title" className="text-lg font-semibold">블록체인 처리 중</h2>
+          <h2 id="bc-title" className="text-lg font-semibold">랜덤 체이닝 시작!</h2>
         </div>
 
         {/* 컨베이어: 재배열 + 체인 아이콘 */}
@@ -44,8 +44,8 @@ export default function BlockchainProcessingOverlay() {
           {STEPS.map((label, i) => {
             const state = i < active ? 'done' : i === active ? 'active' : 'todo';
             const dot =
-              state === 'done' ? 'bg-emerald-500' :
-              state === 'active' ? 'bg-blue-600' :
+              state === 'done' ? 'bg-indigo-500' :
+              state === 'active' ? 'bg-pink-600' :
               'bg-zinc-300 dark:bg-zinc-700';
             const text =
               state === 'active' ? 'font-medium' :
@@ -110,7 +110,7 @@ function ReorderLoop({ reduced }: { reduced: boolean }) {
   }, [reduced]);
 
   return (
-    <div className="relative h-14 overflow-hidden rounded-xl bg-gradient-to-r from-zinc-50 to-zinc-100 dark:from-zinc-800 dark:to-zinc-700">
+    <div className="relative h-14 overflow-hidden rounded-xl bg-transparent">
       {!reduced ? (
         <div className="absolute inset-0 flex items-center justify-center gap-3 px-4" aria-hidden>
           {items.map((it) => (
@@ -125,7 +125,7 @@ function ReorderLoop({ reduced }: { reduced: boolean }) {
                 className="inline-flex"
                 style={{ color: it.color }}        /* Lucide는 currentColor 사용 */
               >
-                <Link className="h-7 w-7 opacity-90" />
+                <ChainIcon className="h-7 w-7 opacity-90" />
               </motion.span>
             </motion.div>
           ))}
