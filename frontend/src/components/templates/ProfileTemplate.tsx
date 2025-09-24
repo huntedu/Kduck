@@ -26,6 +26,7 @@ export function ProfileTemplate({
         entries={entries || []}
         isOwner={isOwner}
       />
+      <NftOfferDialog />
     </div>
   );
 }

@@ -133,7 +133,7 @@ export function ProfileNftCard({
                   className="w-full rounded-full btn-holo-fill cursor-pointer"
                   aria-label="오퍼 보내기"
                 >
-                  Offer
+                  오퍼
                 </Button>
               )
             )}
