@@ -81,38 +81,6 @@ public class IPFSService {
           return base + "/" + cid;
       }
       return base + "/" + cid + "/" + encodePathPreservingSlashes(restPath);
-  /** ----- 공용 유틸 ----- */
-  private static boolean isCidV1Base32(String cid) {
-      // base32 소문자 + 숫자, 보통 'b' 로 시작 (간단 체크)
-      // 너무 엄격할 필요 없이, 서브도메인용으로 안전한지 가볍게 확인
-      return cid != null && cid.length() > 0 && cid.matches("^[a-z2-7]+$");
-  }
-
-  private static String encodePathPreservingSlashes(String raw) {
-      if (raw == null || raw.isBlank()) return "";
-      String[] segs = raw.split("/");
-      StringBuilder sb = new StringBuilder();
-      for (int i = 0; i < segs.length; i++) {
-          if (i > 0) sb.append('/');
-          try {
-              // 공백은 %20로, + 방지
-              sb.append(java.net.URLEncoder.encode(segs[i], java.nio.charset.StandardCharsets.UTF_8)
-                      .replace("+", "%20"));
-          } catch (Exception e) {
-              sb.append(segs[i]);
-          }
-      }
-      return sb.toString();
-  }
-
-  private String toPathStyleUrl(String cid, String restPath) {
-      String base = ipfsGatewayBase.endsWith("/")
-              ? ipfsGatewayBase.substring(0, ipfsGatewayBase.length() - 1)
-              : ipfsGatewayBase;
-      if (restPath == null || restPath.isBlank()) {
-          return base + "/" + cid;
-      }
-      return base + "/" + cid + "/" + encodePathPreservingSlashes(restPath);
   }
 
   // CID만 받는 버전: 서브도메인 URL로
@@ -133,25 +101,6 @@ public class IPFSService {
 
   // 디렉터리 CID + 파일(경로) 받는 버전: 서브도메인 URL로
   public String toIpfsUrl(String cid, String filename) {
-      if (cid == null || cid.isBlank()) return null;
-      if (filename == null || filename.isBlank()) {
-          return toIpfsUrl(cid);
-      }
-      String fname = filename.startsWith("/") ? filename.substring(1) : filename;
-
-      // 이미 완전한 URL이면(실수 방지) 그대로
-      if (cid.startsWith("http://") || cid.startsWith("https://")) {
-          // cid에 이미 전체 URL이 들어온 특이 케이스면 filename만 안전하게 붙임
-          String base = cid.endsWith("/") ? cid.substring(0, cid.length() - 1) : cid;
-          return base + "/" + encodePathPreservingSlashes(fname);
-      }
-
-      if (isCidV1Base32(cid)) {
-          return "https://" + cid + ".ipfs." + ipfsSubdomainHost + "/" + encodePathPreservingSlashes(fname);
-      }
-
-      // v0(Qm...) 등은 경로형 폴백
-      return toPathStyleUrl(cid, fname);
       if (cid == null || cid.isBlank()) return null;
       if (filename == null || filename.isBlank()) {
           return toIpfsUrl(cid);

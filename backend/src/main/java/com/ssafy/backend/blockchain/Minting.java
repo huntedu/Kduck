@@ -39,8 +39,8 @@ public class Minting {
     @Value("${web3.operator}")      private String operator;  //관리자 지갑 주소
 
     // ==== EIP-1559 기본값 ====
-    @Value("${GAS_LIMIT:500000}")     private BigInteger gasLimit;
-    @Value("${MAX_FEE_GWEI:40}")      private long maxFeeGweiDefault;      // 레거시 fallback
+    @Value("${GAS_LIMIT:5000000}")     private BigInteger gasLimit;
+    @Value("${MAX_FEE_GWEI:400}")      private long maxFeeGweiDefault;      // 레거시 fallback
     @Value("${PRIORITY_FEE_GWEI:35}") private long priorityFeeGweiDefault; // tip 바닥값(gwei)
 
     private Web3j web3j;
