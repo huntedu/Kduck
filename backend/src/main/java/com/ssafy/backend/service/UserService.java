@@ -2,11 +2,9 @@ package com.ssafy.backend.service;
 
 import com.ssafy.backend.IPFS.IPFSService;
 import com.ssafy.backend.IPFS.IpfsProxyController;
-import com.ssafy.backend.blockchain.WalletGenerator;
-import com.ssafy.backend.blockchain.WalletInfo;
+import com.ssafy.backend.blockchain.*;
 import com.ssafy.backend.domain.*;
 import com.ssafy.backend.dto.UserDtos;
-import com.ssafy.backend.dto.NftDtos;
 import com.ssafy.backend.enums.ListingStatus;
 import com.ssafy.backend.enums.Role;
 import com.ssafy.backend.repository.*;
@@ -38,13 +36,13 @@ public class UserService {
     private final NftRepository nftRepository;
     private final CardRepository cardRepository;
     private final WalletGenerator walletGenerator;
+    private final PolygonTransfer polygonTransfer;
     private final S3StorageService s3StorageService;
     private final S3UrlService s3UrlService;
     private final SoboruWalletRepository SoboruWalletRepository;
     private final TransactionRepository transactionRepository;
     private final KmsService kmsService;
     private final IPFSService ipfsService;
-    private final NftService nftService;
     private final IdolRepository idolRepository;
 
     private static final int RECENT_LIMIT = 20;
@@ -86,6 +84,13 @@ public class UserService {
             }
         }
 
+        try {
+            polygonTransfer.basicFunds(wallet.getAddress());
+        } catch (Exception e) {
+            log.error("Failed to transfer basic funds to new wallet: {}", wallet.getAddress(), e);
+            throw new IllegalStateException("기초 자본 송금 실패", e);
+        }
+        
         return toResponse(saved);
     }
 
