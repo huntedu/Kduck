@@ -65,7 +65,7 @@ export function CardNftOwnerTableSection({ nftOwners, card, searchTerm }: CardNf
                           className="w-12 h-12 rounded-full object-cover cursor-pointer"
                         />
                     </Link>
-                    <span>{nftOwner.ownerName}</span>
+                    <span className="dark:text-black">{nftOwner.ownerName}</span>
                   </td>
                   <td className="py-3 text-base font-mono text-gray-700 text-center">#{nftOwner.serialNum}</td>
                 </tr>

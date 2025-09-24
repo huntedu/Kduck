@@ -12,7 +12,7 @@ export function LoginButton() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <button
-          className="rounded-full border px-3 py-1.5 text-sm hover:bg-gray-50 dark-hover dark:hover:bg-gray-900"
+          className="rounded-full border px-3 py-1.5 text-sm hover:bg-gray-50 dark:border-gray-400 dark-hover dark:hover:bg-gray-900"
           aria-haspopup="dialog"
           aria-expanded={open}
         >

@@ -7,6 +7,8 @@ import { User, Hash, DollarSign, CheckCircle } from "lucide-react";
 import { CardTopTransactionSectionProps } from "@/types/card";
 
 export function CardTopTransactionSection({ transactions }: CardTopTransactionSectionProps) {
+  const topTransactions = transactions.slice(-5).reverse();
+
   return (
     <section className="rounded-xl border border-gray-400 p-6 mt-8 bg-white">
       <div className="flex items-center mb-4 gap-2 font-bold text-lg dark:text-black">
@@ -38,28 +40,28 @@ export function CardTopTransactionSection({ transactions }: CardTopTransactionSe
             </tr>
           </thead>
           <tbody>
-            {transactions.length === 0 ? (
+            {topTransactions.length === 0 ? (
               <tr>
                 <td colSpan={3} className="py-6 text-center text-gray-500 text-base">
                   체결된 NFT가 없습니다.
                 </td>
               </tr>
             ) : (
-              transactions.map((tx, idx) => (
+              topTransactions.map((tx, idx) => (
                 <tr key={idx} className="border-b last:border-b-0">
                   <td className="py-4 text-center">
                     <div className="flex items-center gap-4 justify-center">
                       <Link href={`/profile/${tx.buyerId}`}>
                           <img
-                            src={tx.profileImageUrl ?? '/brand/kduck-soboro-v1.svg'}
+                            src={tx.profileImageUrl || '/brand/kduck-soboro-v1.svg'}
                             alt={tx.userName}
                             className="w-14 h-14 rounded-full object-cover"
                           />
                       </Link>
-                      <span className="text-lg">{tx.userName}</span>
+                      <span className="dark:text-black text-lg">{tx.userName}</span>
                     </div>
                   </td>
-                  <td className="py-6 text-lg text-center text-gray-700">{tx.nftSerialNumber}</td>
+                  <td className="py-6 text-lg text-center text-gray-700">#{tx.nftSerialNumber}</td>
                   <td className="py-6 text-lg text-center text-gray-700">
                     {tx.price.toLocaleString()} 소보로
                   </td>
