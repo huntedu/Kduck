@@ -25,15 +25,25 @@ public class OfferController {
     @Operation(summary = "NFT 대상 오퍼 생성")
     @PostMapping("/nft")
     private ResponseEntity<?> createNftOffer(@RequestBody OfferDtos.CreateNftOfferRequest request){
-        OfferDtos.OfferResponse created = offerService.createNftOffer(request);
-        return  ResponseEntity.ok().body(created);
+        try{
+            OfferDtos.OfferResponse created = offerService.createNftOffer(request);
+            return  ResponseEntity.ok().body(created);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+        }
+
     }
 
     @Operation(summary = "카드 전체 오퍼 생성", description = "카드에 속한 여러 NFT에 일괄 오퍼")
     @PostMapping("/card")
     private ResponseEntity<?> createCardOffer(@RequestBody OfferDtos.CreateCardOfferRequest request){
-        List<OfferDtos.OfferResponse> created = offerService.createCardOffer(request);
-        return  ResponseEntity.ok().body(created);
+        try{
+            List<OfferDtos.OfferResponse> created = offerService.createCardOffer(request);
+            return  ResponseEntity.ok().body(created);
+        }catch (Exception e){
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+        }
+
     }
 
     @Operation(summary = "수신한 오퍼 목록 조회", description = "인증 필요")
@@ -43,12 +53,15 @@ public class OfferController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(java.util.Map.of("message", "Unauthenticated"));
         }
+        try{
+            Integer userId = Integer.valueOf(principal.getUserId());
 
-        Integer userId = Integer.valueOf(principal.getUserId());
+            List<OfferDtos.OfferTradeResponse> list = offerService.getReceivedOffers(userId);
+            return ResponseEntity.ok().body(list);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+        }
 
-        List<OfferDtos.OfferTradeResponse> list = offerService.getReceivedOffers(userId);
-
-        return ResponseEntity.ok().body(list);
     }
 
 
@@ -59,12 +72,16 @@ public class OfferController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(java.util.Map.of("message", "Unauthenticated"));
         }
+        try{
+            Integer userId = Integer.valueOf(principal.getUserId());
 
-        Integer userId = Integer.valueOf(principal.getUserId());
+            List<OfferDtos.OfferTradeResponse> list = offerService.getSentOffers(userId);
 
-        List<OfferDtos.OfferTradeResponse> list = offerService.getSentOffers(userId);
+            return ResponseEntity.ok().body(list);
+        }catch (Exception e){
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+        }
 
-        return ResponseEntity.ok().body(list);
 
     }
 
