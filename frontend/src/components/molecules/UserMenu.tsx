@@ -1,13 +1,6 @@
 // src/components/molecules/UserMenu.tsx
 'use client'
-
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { useAuthStore } from '@/store/auth';
 import { useUserSummary } from '@/hooks/useUserSummary'
@@ -34,15 +27,20 @@ export function UserMenu() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center gap-2 rounded-full border px-3 py-1.5 hover:bg-gray-50">
+      <DropdownMenuTrigger 
+        className="flex items-center gap-2 rounded-full border px-3 py-1.5 hover:bg-gray-50">
         <Avatar className="h-6 w-6">
           <AvatarImage src={user.profileImageUrl || '/brand/kduck-soboro-v1.svg'} alt={user.name} />
           <AvatarFallback className="text-xs">{initials}</AvatarFallback>
         </Avatar>
-        <span className="text-sm">{user.name}</span>
+        <span className="text-sm dark:text-gray-700">{user.name}</span>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent side="bottom" align="end" className="min-w-64 rounded-xl border bg-white p-3 shadow-lg">
+      <DropdownMenuContent 
+        side="bottom" 
+        align="end" 
+        className="min-w-64 rounded-xl border bg-white p-3 shadow-lg dark:text-gray-900"
+      >
         <div className="mb-2 flex items-center gap-3">
           <Avatar className="h-8 w-8">
             <AvatarImage src={user.profileImageUrl || '/brand/kduck-soboro-v1.svg'} alt={user.name} />
