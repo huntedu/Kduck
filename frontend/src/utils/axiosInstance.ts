@@ -10,7 +10,7 @@ const axiosInstance = axios.create({
     'Content-Type': 'application/json',
     // "X-DEV-USER" : "",
    },
-  timeout: 30000,
+  timeout: 60000,
 });
 
 export default axiosInstance;
