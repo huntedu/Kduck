@@ -34,14 +34,14 @@ export function EntryList({ entries }: { entries: UserRecentTransactionItem[] })
 
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold mb-6 text-gray-900">최근 거래 중 성사내역</h3>
+      <h3 className="text-lg font-semibold mb-6 text-gray-900 dark:text-gray-50">최근 거래 중 성사내역</h3>
       <div className="max-h-96 overflow-y-auto space-y-3 pr-2">
         {entries.map((e) => (
             <div 
               key={e.transactionId} 
               className="
                 flex items-center gap-4 p-4 
-                bg-white rounded-lg border border-gray-200 
+                bg-white dark:bg-gray-800 rounded-lg border card-holo-outline kpi-glow 
                 hover:shadow-sm hover:border-gray-300 
                 transition-all duration-200
               "
