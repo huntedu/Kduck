@@ -73,22 +73,38 @@ export default function RankingSection() {
           <div className="w-full flex justify-center">
             <TabsList className="bg-transparent p-0 h-auto flex gap-4">
               <TabsTrigger value="nft"   
-                className="btn btn-outline-glass h-10 px-6 text-sm data-[state=active]:btn-holo-fill data-[state=active]:text-white cursor-pointer"
+                className="btn btn-outline-glass h-10 px-6 text-sm data-[state=active]:btn-holo-fill data-[state=active]:text-white cursor-pointer 
+  rounded-md font-medium
+  bg-indigo-500 text-white shadow
+  transition-all duration-200
+  hover:-translate-y-0.5 hover:shadow-lg"
               >
                 개별 NFT
               </TabsTrigger>
               <TabsTrigger value="solo"
-                className="btn btn-outline-glass h-10 px-6 text-sm data-[state=active]:btn-holo-fill data-[state=active]:text-white cursor-pointer"
+                className="btn btn-outline-glass h-10 px-6 text-sm data-[state=active]:btn-holo-fill data-[state=active]:text-white cursor-pointer
+  rounded-md font-medium
+  bg-indigo-500 text-white shadow
+  transition-all duration-200
+  hover:-translate-y-0.5 hover:shadow-lg"
               >
                 개인 아티스트
               </TabsTrigger>
               <TabsTrigger value="group" 
-                className="btn btn-outline-glass h-10 px-6 text-sm data-[state=active]:btn-holo-fill data-[state=active]:text-white cursor-pointer"
+                className="btn btn-outline-glass h-10 px-6 text-sm data-[state=active]:btn-holo-fill data-[state=active]:text-white cursor-pointer
+  rounded-md font-medium
+  bg-indigo-500 text-white shadow
+  transition-all duration-200
+  hover:-translate-y-0.5 hover:shadow-lg"
               >
                 그룹 아티스트
               </TabsTrigger>
               <TabsTrigger value="buyer"
-                className="btn btn-outline-glass h-10 px-6 text-sm data-[state=active]:btn-holo-fill data-[state=active]:text-white cursor-pointer"
+                className="btn btn-outline-glass h-10 px-6 text-sm data-[state=active]:btn-holo-fill data-[state=active]:text-white cursor-pointer
+  rounded-md font-medium
+  bg-indigo-500 text-white shadow
+  transition-all duration-200
+  hover:-translate-y-0.5 hover:shadow-lg"
               >
                 구매자
               </TabsTrigger>
