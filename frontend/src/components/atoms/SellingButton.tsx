@@ -110,8 +110,8 @@ export default function SellingButton({ nftId, initialStatus = 'NOT_SALE', class
   const label = isPending ? '처리 중…' : isListedLocal ? '판매 정보 보기' : '판매하기';
 
   const buttonClasses = isListedLocal
-    ? 'w-full rounded-full btn-outline-glass text-black dark:text-white' // 판매 정보 보기 버튼 스타일 예시
-    : 'w-full rounded-full btn-holo-fill text-white'; // 기본 판매하기 버튼 스타일
+    ? 'w-full rounded-full border-gradient text-black dark:text-white cursor-pointer' // 판매 정보 보기 버튼 스타일 예시
+    : 'w-full rounded-full btn-holo-fill text-white cursor-pointer'; // 기본 판매하기 버튼 스타일
 
   const buttonVariant = isListedLocal ? 'outline' : 'default';
   
@@ -129,17 +129,17 @@ export default function SellingButton({ nftId, initialStatus = 'NOT_SALE', class
 
       {/* 판매 정보 보기 모달 */}
       <AlertDialog open={infoOpen} onOpenChange={(open) => { if (!isPending) setInfoOpen(open); }}>
-        <AlertDialogContent>
+        <AlertDialogContent className="sm:max-w-md">
           <AlertDialogHeader>
-            <AlertDialogTitle>판매 정보</AlertDialogTitle>
-            <AlertDialogDescription className="text-base space-y-1">
+            <AlertDialogTitle className='text-center space-y-1 sm:text-center text-2xl font-bold'>판매 정보</AlertDialogTitle>
+            <AlertDialogDescription className="mt-3 text-base space-y-1">
               <p>가격: <span className="font-bold">{listingInfo?.price.toLocaleString()}</span> 소보로</p>
               <p>판매 종료까지 남은 시간: <span className="font-bold">{remainingTime}</span></p>
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setInfoOpen(false)} disabled={isPending}>닫기</AlertDialogCancel>
-            <AlertDialogAction onClick={onOpenCancelConfirm} disabled={isPending}>
+          <AlertDialogFooter className="mt-3 grid grid-cols-2 gap-7 justify-center sm:justify-center sm:flex-row">
+            <AlertDialogCancel className='btn cursor-pointer' onClick={() => setInfoOpen(false)} disabled={isPending}>닫기</AlertDialogCancel>
+            <AlertDialogAction className="btn-holo-fill text-white cursor-pointer" onClick={onOpenCancelConfirm} disabled={isPending}>
               판매 취소
             </AlertDialogAction>
           </AlertDialogFooter>

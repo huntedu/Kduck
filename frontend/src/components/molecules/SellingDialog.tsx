@@ -68,7 +68,7 @@ function SellingDialogInner({ nftId, onClose }: { nftId: number; onClose: () => 
       await qc.invalidateQueries({ queryKey: ['listingByNft', nftId] });
       await qc.invalidateQueries({ queryKey: ['listings'] });
       await qc.invalidateQueries({ queryKey: ['me'] });
-      toast.success('판매 등록되었습니다.');
+      toast.success('판매 등록이 완료되었습니다');
       onClose();
       router.refresh();
       // window.location.reload();
@@ -135,17 +135,17 @@ function SellingDialogInner({ nftId, onClose }: { nftId: number; onClose: () => 
           </div>
         </div> */}
 
-        <DialogFooter className="flex gap-2 justify-center sm:justify-center sm:flex-row">
+        <DialogFooter className="mt-5 grid grid-cols-2 gap-12 justify-center sm:justify-center sm:grid-cols-2">
           <Button 
             variant="outline"
-            className='btn' 
+            className='btn w-full cursor-pointer' 
             disabled={isPending}
             onClick={() => onClose()}
           >
-            취소하기
+            닫기  
           </Button>
           <Button
-            className="btn-holo-fill text-white"
+            className="btn-holo-fill text-white w-full cursor-pointer"
             disabled={isPending || !price || Number(price) <= 0}
             onClick={() => mutate()}
           >
