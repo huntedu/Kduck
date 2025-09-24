@@ -147,7 +147,7 @@ export default function CardPurchaseDialog() {
                 resetStatus();
                 close();
                 // 마이페이지 이동
-                window.location.href = '/profile/my'; 
+                window.location.href = '/profile/my';
               }}>
                 마이페이지로 이동
               </Button>

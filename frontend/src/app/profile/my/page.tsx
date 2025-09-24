@@ -1,20 +1,62 @@
-폴리곤 돈 채우기
-유즈시나리오 제작
-팀장미팅 15:30(블록체인)
-계정 삭제 개발(dangerzone)
+// src/app/profile/my/page.tsx
+'use client';
 
-홈 화면 구경(
-로그인 > 프로필 변경 및 계좌 잔액 조회 및 오퍼 대시보드(일단 살펴보기)
-비어 있으니 1차 팩 구매
+import { getMe } from '@/api/user';
+import { getUserRecentTransactions } from '@/api/user/index'; // 새로 만든 API 함수
+import type { UserRecentTransactionItem } from '@/api/user/types';
+import { nft } from '@/api/user/types';
+import { getUserWishlist } from '@/api/wishlist/index';
+import { ProfileTemplate } from '@/components/templates/ProfileTemplate';
+import SellingDialog from '@/components/molecules/SellingDialog';
+import { useQuery } from '@tanstack/react-query';
 
-당근이나 트위터처럼 2차 거래 번거롭지 않게
+export default function ProfilePage() {
+  const { data: me, isLoading, error } = useQuery({
+    queryKey: ['me'],
+    queryFn: getMe,
+    refetchOnWindowFocus: false,
+  });
 
+  const { data: wishlistRes } = useQuery({
+    queryKey: ['wishlist', me?.userId],
+    queryFn: () => getUserWishlist(me!.userId),
+    enabled: !!me?.userId,
+  });
 
--------
+const { data: txRes } = useQuery({
+  queryKey: ['transactions', me?.userId],
+  queryFn: () => getUserRecentTransactions(me!.userId),
+  enabled: !!me?.userId,
+});
 
+  if (isLoading) return <div className="p-6">로딩...</div>;
+  if (error || !me || !Number.isFinite(me.userId)) return <div className="p-6 text-red-500">내 정보를 불러오지 못했습니다.</div>;
 
-전체오퍼할 때 성공했음에도 500에러 나옴..
+  const wishlistNfts: nft[] =
+    wishlistRes?.items?.map((it) => {
+      const cid = Number(it.cardId);
+      return {
+        nftId: cid,             // 별도 nftId가 없다면 cardId로 채움
+        cardId: cid,            // WishToggleButton은 이 값만 보면 됨
+        title: it.cardTitle ?? '',
+        artistName: '',         // 정확성 우선: 모르면 빈 문자열
+        provider: '',
+        seiralNum: cid,         // 표시는 임시로 cardId (메타 붙이면 교체)
+        nftImageUrl: it.imgUrl,
+        status: '',             // 상태 모르면 비움
+      };
+    }) ?? [];
+  const entries: UserRecentTransactionItem[] = txRes?.items ?? [];
 
-블록체인 거래 진행되는 부분에 애니메이션 넣기
-
-판매자(엔터사) 페이지 만들어 관리하게
+  return (
+    <>
+      <ProfileTemplate
+        user={me}
+        entries={entries}
+        isOwner={true}
+        wishlistNfts={wishlistNfts}
+      />
+      <SellingDialog />
+    </>
+  );
+}
