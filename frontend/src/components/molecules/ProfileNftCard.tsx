@@ -80,10 +80,10 @@ export function ProfileNftCard({
           <div className="text-base font-semibold leading-tight line-clamp-1" title={title}>
             {title}
           </div>
-          <div className="grid grid-cols-1 gap-1.5 text-xs text-gray-700">
-            <p className="text-xs text-gray-600">아티스트명: {artist}</p>
-            <p className="text-xs text-gray-600">발행회사: {provider}</p>
-            <p className="text-xs text-gray-600">일련번호: {seiralNum}</p>
+          <div className="grid grid-cols-1 gap-1.5 text-xs">
+            <p className="text-xs ">아티스트명: {artist}</p>
+            <p className="text-xs">발행회사: {provider}</p>
+            <p className="text-xs">일련번호: {seiralNum}</p>
           </div>
 
           {/* 액션: 디자인은 NFTCard와 통일 (하단 풀폭 버튼) */}
@@ -129,8 +129,9 @@ export function ProfileNftCard({
             ) : (
               showOfferButton && (
                 <Button
-                  onClick={() => onOffer?.(nft)}
-                  className="w-full rounded-full btn-holo-fill cursor-pointer"
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); onOffer?.(nft); }}
+                  className="relative z-[1] w-full rounded-full btn-holo-fill"
                   aria-label="오퍼 보내기"
                 >
                   Offer
