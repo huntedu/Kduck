@@ -60,7 +60,7 @@ export function CardNftOwnerTableSection({ nftOwners, card, searchTerm }: CardNf
                   <td className="py-3 flex items-center gap-4 text-base text-center justify-center">
                     <Link href={`/profile/${nftOwner.ownerId}`}>
                         <img
-                          src={nftOwner.ownerImageUrl}
+                          src={nftOwner.ownerImageUrl || '/brand/kduck-soboro-v1.svg'}
                           alt={nftOwner.ownerName}
                           className="w-12 h-12 rounded-full object-cover cursor-pointer"
                         />

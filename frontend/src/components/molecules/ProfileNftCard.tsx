@@ -77,7 +77,6 @@ export function ProfileNftCard({
 
         {/* 본문 */}
         <CardContent className="px-5 pb-5 pt-4 space-y-3">
-          <div className="text-xs leading-tight text-muted-foreground">{provider}</div>
           <div className="text-base font-semibold leading-tight line-clamp-1" title={title}>
             {title}
           </div>
