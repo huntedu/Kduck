@@ -1,6 +1,7 @@
 package com.ssafy.backend.service;
 
 import com.ssafy.backend.IPFS.IPFSService;
+import com.ssafy.backend.IPFS.IpfsProxyController;
 import com.ssafy.backend.blockchain.WalletGenerator;
 import com.ssafy.backend.blockchain.WalletInfo;
 import com.ssafy.backend.domain.*;
@@ -48,6 +49,7 @@ public class UserService {
 
     private static final int RECENT_LIMIT = 20;
     private final ListingRepository listingRepository;
+    private final IpfsProxyController ipfsProxyController;
 
     @Transactional
     public UserDtos.UserResponse create(UserDtos.CreateUserRequest request) {
@@ -177,7 +179,10 @@ public class UserService {
                 if (n.getCardId() != null) {
                     c = cardMap.get(n.getCardId().intValue());
                 }
-
+                String videoUrl = null;
+                if (c.getVideoCid() != null && c.getVideoFilename() != null) {
+                    videoUrl = ipfsProxyController.buildProxyUrl(c.getVideoCid(), c.getVideoFilename());
+                }
                 Idol idol = idolRepository.findById(Long.valueOf(c.getIdolId())).orElseThrow(() -> new EntityNotFoundException("Idol not found: "));
                 return new UserDtos.UserDetailResponse.UserNft(
                     n.getId() != null ? n.getId() : null,
@@ -187,6 +192,7 @@ public class UserService {
                     c != null ? c.getAuthorName() : null,
                     n.getSerialNum(),
                     ipfsService.toIpfsUrl(c.getImgCid(),c.getImgFilename()),
+                        videoUrl,
                         is_sell ? "SALE" : "NOT_SALE"
                 );
             })
