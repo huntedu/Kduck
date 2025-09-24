@@ -134,7 +134,7 @@ export function ProfileNftCard({
                   className="relative z-[1] w-full rounded-full btn-holo-fill"
                   aria-label="오퍼 보내기"
                 >
-                  Offer
+                  오퍼
                 </Button>
               )
             )}

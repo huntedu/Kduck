@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class WishlistService {
+public class  WishlistService {
 
     public enum Result { ADDED, ALREADY_EXISTS, DELETED, NOT_EXIST }
 
@@ -67,6 +67,8 @@ public class WishlistService {
                 .map(r -> new WishlistDtos.ProfileItem(
                         r.getCardId(),
                         r.getCardTitle(),
+                        r.getArtistName(),
+                        r.getProviderName(),
                         ipfsservice.toIpfsUrl(r.getimgCid(), r.getimgFilename()), // 여기서 URL 조립
                         ipfsservice.toIpfsUrl(r.getvideoCid(), r.getvideoFilename())
                 ))

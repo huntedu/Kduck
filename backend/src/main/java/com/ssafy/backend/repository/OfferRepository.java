@@ -79,4 +79,14 @@ public interface OfferRepository extends JpaRepository<Offer, Integer> {
       where o.status = :offerStatus
     """)
     long findstatusAllcount(OfferStatus offerStatus);
+
+    @Query("""
+    select (count(o) > 0)
+    from Offer o
+    where o.buyer.id = :buyerId
+      and o.status = com.ssafy.backend.enums.OfferStatus.PENDING
+      and o.card.id = :cardId
+""")
+    boolean existsPendingByBuyerAndCard(@Param("buyerId") Integer buyerId,
+                                        @Param("cardId") Integer cardId);
 }

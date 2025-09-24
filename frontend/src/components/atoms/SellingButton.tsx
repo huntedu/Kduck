@@ -30,6 +30,11 @@ export default function SellingButton({ nftId, initialStatus = 'NOT_SALE', class
   const [confirmOpen, setConfirmOpen] = React.useState(false);
   const [isListedLocal, setIsListedLocal] = React.useState(() => initialStatus !== 'NOT_SALE');
 
+  // 추가
+  React.useEffect(() => {
+    setIsListedLocal(initialStatus !== 'NOT_SALE');
+  }, [initialStatus]);  
+
   // 취소 시에만 listingId가 필요 → 그때 조회
   const ensureListingId = React.useCallback(async (): Promise<number | null> => {
     try {

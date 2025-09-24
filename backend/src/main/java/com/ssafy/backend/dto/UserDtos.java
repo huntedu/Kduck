@@ -34,6 +34,7 @@ public final class UserDtos {
             String provider,
             Integer seiralNum,
             String nftImageUrl,
+            String nftVideoUrl,
             String status
         ){}
 
