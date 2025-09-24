@@ -51,7 +51,7 @@ export function CardTopTransactionSection({ transactions }: CardTopTransactionSe
                     <div className="flex items-center gap-4 justify-center">
                       <Link href={`/profile/${tx.buyerId}`}>
                           <img
-                            src={tx.profileImageUrl}
+                            src={tx.profileImageUrl ?? '/brand/kduck-soboro-v1.svg'}
                             alt={tx.userName}
                             className="w-14 h-14 rounded-full object-cover"
                           />
