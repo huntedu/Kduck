@@ -28,4 +28,5 @@ public class ListingDtos {
             Timestamp createdAt,
             Timestamp expiresAt
     ) {}
+
 }

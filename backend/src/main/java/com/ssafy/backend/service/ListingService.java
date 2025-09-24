@@ -18,6 +18,7 @@ import com.ssafy.backend.repository.TransactionRepository;
 import com.ssafy.backend.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -216,5 +217,20 @@ public class ListingService {
         nftRepo.save(nft);
         listingRepo.save(listing);
         txRepo.save(tx); // ✅ 거래내역 저장
+    }
+
+    public ListingDtos.ListingView getListingById(Long listingId) {
+        Listing listing = listingRepo.findById(listingId).orElseThrow(() -> new EntityNotFoundException("LISTING_NOT_FOUND"));
+
+        ListingDtos.ListingView response = new ListingDtos.ListingView(
+                listing.getId(),
+                listing.getPrice(),
+                String.valueOf(listing.getStatus()),
+                listing.getSeller().getId().longValue(),
+                listing.getNft().getId(),
+                listing.getCreatedAt(),
+                listing.getExpiresAt()
+        );
+        return response;
     }
 }
