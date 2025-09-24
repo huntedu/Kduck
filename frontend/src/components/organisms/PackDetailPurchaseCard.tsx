@@ -7,6 +7,7 @@ import { PackDetailPurchaseCardProps } from "@/types/pack";
 export function PackDetailPurchaseCard({
   pack,
   saleEnds,
+  saleTimeLabel,
 }: PackDetailPurchaseCardProps) {
   const isSaleEnded = pack.status === "ENDED";
 
@@ -15,7 +16,7 @@ export function PackDetailPurchaseCard({
       <div className="flex justify-between gap-10 pr-6">
         <div className="flex flex-col gap-y-1">
           <PackDetailPriceBlock price={pack.price} />
-          <PackDetailSaleEndsBlock saleEnds={saleEnds} isSaleEnded={isSaleEnded} />
+          <PackDetailSaleEndsBlock saleEnds={saleEnds} isSaleEnded={isSaleEnded} saleTimeLabel={saleTimeLabel} />
         </div>
         <div className="flex flex-col items-start gap-y-1 min-w-[180px]">
           <PackDetailRemainingQuantityBlock currentQuantity={pack.currentQuantity} quantity={pack.quantity} />
