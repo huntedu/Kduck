@@ -31,3 +31,13 @@ export interface PurchaseResponse {
 export interface CancelListingRequest {
   sellerId: number;
 }
+
+export interface Listing {
+  id: number;
+  price: number;
+  status: string;
+  createdAt: string; // Timestamp, ISO string
+  expiresAt: string; // Timestamp, ISO string
+  sellerId: number;
+  nftId: number;
+}
