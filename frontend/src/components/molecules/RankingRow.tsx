@@ -22,7 +22,10 @@ export default function RankingRow({ item }: { item: RankingRowItem }) {
   const hasHref = !!item.href;
 
   return (
-    <Card className="bg-white shadow-sm card-holo-outline kpi-glow">
+    <Card className="bg-white shadow-sm card-holo-outline kpi-glow
+    transform-gpu will-change-transform
+    transition-transform duration-300 ease-out
+    hover:scale-105">
       <div className={`grid items-center gap-3 pr-4 grid-rows-[64px] ${COLS}`}>
         <RankNumber value={item.rank} />
 
