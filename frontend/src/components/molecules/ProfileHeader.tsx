@@ -27,7 +27,7 @@ export function ProfileHeader({ user, showEditButton }: Props) {
         <GradientRing>
           <div className="rounded-full bg-white p-[3px]">
             <Avatar className="h-24 w-24">
-              <AvatarImage src={user.profileImageUrl || ''} alt={user.name} />
+              <AvatarImage src={user.profileImageUrl || '/brand/kduck-soboro-v1.svg'} alt={user.name} />
               <AvatarFallback>{user.name?.[0] || "U"}</AvatarFallback>
             </Avatar>
           </div>

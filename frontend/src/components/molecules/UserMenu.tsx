@@ -30,7 +30,7 @@ export function UserMenu() {
       <DropdownMenuTrigger 
         className="flex items-center gap-2 rounded-full border px-3 py-1.5 hover:bg-gray-50">
         <Avatar className="h-6 w-6">
-          <AvatarImage src={user.profileImageUrl || ''} alt={user.name} />
+          <AvatarImage src={user.profileImageUrl || '/brand/kduck-soboro-v1.svg'} alt={user.name} />
           <AvatarFallback className="text-xs">{initials}</AvatarFallback>
         </Avatar>
         <span className="text-sm dark:text-gray-700">{user.name}</span>
@@ -43,7 +43,7 @@ export function UserMenu() {
       >
         <div className="mb-2 flex items-center gap-3">
           <Avatar className="h-8 w-8">
-            <AvatarImage src={user.profileImageUrl || ''} alt={user.name} />
+            <AvatarImage src={user.profileImageUrl || '/brand/kduck-soboro-v1.svg'} alt={user.name} />
             <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
           <div className="text-sm">

@@ -42,7 +42,7 @@ const { data: txRes } = useQuery({
         artistName: '',         // 정확성 우선: 모르면 빈 문자열
         provider: '',
         seiralNum: cid,         // 표시는 임시로 cardId (메타 붙이면 교체)
-        nftImageUrl: it.imgUrl ?? '/placeholder.png',
+        nftImageUrl: it.imgUrl,
         status: '',             // 상태 모르면 비움
       };
     }) ?? [];

@@ -58,7 +58,7 @@ export default function ProfileEditBody({ state, actions }: { state: State; acti
         <div className="flex items-center gap-6">
           <ProfileAvatarEdit
             name={name}
-            src={profileImageUrl ?? undefined}
+            src={profileImageUrl ?? '/brand/kduck-soboro-v1.svg'}
             editable={isEditing}
             onFileSelected={(file) => {
               if (process.env.NODE_ENV === 'development') {
