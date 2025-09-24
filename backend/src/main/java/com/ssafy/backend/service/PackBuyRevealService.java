@@ -7,6 +7,7 @@ import com.ssafy.backend.dto.PackPurchaseDtos.BuyRevealRequest;
 import com.ssafy.backend.repository.*;
 import com.ssafy.backend.IPFS.ExecUtils;
 import com.ssafy.backend.IPFS.IPFSService;
+import com.ssafy.backend.IPFS.IpfsProxyController;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -38,7 +39,8 @@ public class PackBuyRevealService {
     private final NftRepository nftRepo;
     private final Minting minting;
 
-    private final IPFSService ipfsService;   // ✅ 메타데이터 업로드에 사용
+    private final IPFSService ipfsService; // ✅ 메타데이터 업로드에 사용
+    private final IpfsProxyController ipfsProxyController;  
 
     @Transactional
     public BuyRevealResponse buyAndReveal(Integer userId, Integer packId, BuyRevealRequest req) {
@@ -160,7 +162,7 @@ public class PackBuyRevealService {
                     String imageIpfs = buildIpfsUri(picked.getImgCid(), safe(picked.getImgFilename()));
 
                     String imageUrl = ipfsService.toIpfsUrl(picked.getImgCid(), picked.getImgFilename());
-                    String videoUrl = ipfsService.toIpfsUrl(picked.getVideoCid(), picked.getVideoFilename());
+                    String videoUrl = ipfsProxyController.buildProxyUrl(picked.getVideoCid(), picked.getVideoFilename());
 
                     String metadataJson = buildMetadataJson(
                             safe(picked.getTitle(), "Card #" + picked.getId()),

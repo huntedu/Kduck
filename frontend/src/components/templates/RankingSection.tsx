@@ -45,7 +45,7 @@ export default function RankingSection() {
     buyerMax?.items.map(x => ({
       rank: x.rank,
       title: x.user.userName,
-      thumb: x.user.userProfileImageUrl ?? undefined,
+      thumb: x.user.userProfileImageUrl ?? '/brand/kduck-soboro-v1.svg',
       value: x.user.totalPurchaseAmount,
       href: `/profile/${x.user.userId}`,                 // ← 사용자 프로필
     })) ?? [];

@@ -85,7 +85,7 @@ export default function CardPurchaseDialog() {
                 {/* 판매자 정보 */}
                 <div className="flex items-center gap-2 mt-2">
                   <Link href={`/profile/${listing.sellerId}`}>
-                    <Image src={listing.profileImageUrl ?? '/placeholder.png'} alt={listing.userName} width={28} height={28} className="rounded-full" />
+                    <Image src={listing.profileImageUrl ?? '/brand/kduck-soboro-v1.svg'} alt={listing.userName} width={28} height={28} className="rounded-full" />
                   </Link>
                   <Link href={`/profile/${listing.sellerId}`}>
                     <span className="text-sm">{listing.userName}</span>

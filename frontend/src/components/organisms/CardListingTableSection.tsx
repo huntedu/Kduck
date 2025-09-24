@@ -69,7 +69,7 @@ export function CardListingTableSection({ listings, card, searchTerm }: CardList
                   <td className="py-4 flex items-center gap-4 text-lg text-center justify-center">
                     <Link href={`/profile/${listing.sellerId}`}>
                       <img
-                        src={listing.profileImageUrl}
+                        src={listing.profileImageUrl || '/brand/kduck-soboro-v1.svg'}
                         alt={listing.userName}
                         className="w-12 h-12 rounded-full object-cover cursor-pointer"
                       />
