@@ -28,11 +28,11 @@ export interface PurchaseResponse {
   nft: Nft;
 }
 
-export interface CancelListingRequest {
-  sellerId: number;
-}
+// export interface CancelListingRequest {
+//   sellerId: number;
+// }
 
-export interface Listing {
+export interface ListingDetail {
   id: number;
   price: number;
   status: string;

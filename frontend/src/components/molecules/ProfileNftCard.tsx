@@ -10,7 +10,9 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Eye, ShoppingCart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-
+import { getListingById } from '@/api/listing';
+import { getCardById } from '@/api/card';
+import { useCardPurchase } from '@/store/cardPurchase';
 
 type Props = {
   nft: nft;
@@ -42,6 +44,29 @@ export function ProfileNftCard({
   const seiralNum = nft.seiralNum || 0;
   const imageUrl = nft.nftImageUrl;
   const detailHref = `/card/detail/${nft.cardId}`;
+
+  const openWithListing = useCardPurchase(s => s.openWithListing);
+
+  const handleBuyClick = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!nft.listingId) {
+      alert('구매 가능한 리스팅 정보가 없습니다.');
+      return;
+    }
+    try {
+      const [listing, card] = await Promise.all([
+        getListingById(nft.listingId),
+        getCardById(nft.cardId),
+      ]);
+      console.log('listing:', listing);
+      console.log('card:', card);
+
+      openWithListing(listing, card.card);
+    } catch (error) {
+      alert('판매 리스팅 정보를 불러오지 못했습니다.');
+      console.error(error);
+    }
+  };
 
   return (
     <motion.div
@@ -94,25 +119,49 @@ export function ProfileNftCard({
             {showWishlistActions ? (
               <Button
                 type="button"
-                onClick={(e) => { e.stopPropagation(); onBuy?.(nft); }}
-                className="w-full rounded-full btn-holo-fill text-white"
-                aria-label="구매하기"
+                onClick={(e) => { e.stopPropagation(); /* 라우터 푸시로 대체해도 OK */ }}
+                asChild
+                className="w-full rounded-full bg-transparent border-gradient text-muted-foreground hover:bg-transparent"
+                data-gb-hover
               >
-                <ShoppingCart className="h-4 w-4 mr-1" />
-                구매하기
+                <Link href={detailHref}>  {/* 이 Link는 asChild로만 쓰이므로 OK */}
+                  <Eye className="h-4 w-4 mr-1" />
+                  상세보기
+                </Link> 
               </Button>
             ) : showSelligButton ? (
               <SellingButton nftId={nft.nftId} initialStatus={nft.status} />
             ) : (
               showOfferButton && (
-                <Button
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); onOffer?.(nft); }}
-                  className="relative z-[1] w-full rounded-full btn-holo-fill"
-                  aria-label="오퍼 보내기"
-                >
-                  오퍼
-                </Button>
+                nft.status === 'SALE' ? (
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); onOffer?.(nft); }}
+                      className="w-1/2 rounded-full btn-holo-fill"
+                      aria-label="오퍼 보내기"
+                    >
+                      오퍼
+                    </Button>
+                    <Button
+                      type="button"
+                      onClick={handleBuyClick}
+                      className="w-1/2 rounded-full btn-accent-fill"
+                      aria-label="구매하기"
+                    >
+                      구매하기
+                    </Button>
+                  </div>
+                ) : (
+                  <Button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); onOffer?.(nft); }}
+                    className="w-full rounded-full btn-holo-fill"
+                    aria-label="오퍼 보내기"
+                  >
+                    오퍼
+                  </Button>
+                )
               )
             )}
           </div>
