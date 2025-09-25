@@ -50,17 +50,27 @@ public interface PackRepository extends JpaRepository<Pack,Integer> {
     FROM packs p
     LEFT JOIN users prov ON prov.id = p.provider_id
     WHERE
-      ( :status = 'public'
+      (
+        :status = 'public'
         AND (p.starts_at IS NULL OR p.starts_at <= CURRENT_TIMESTAMP)
         AND (p.ends_at   IS NULL OR p.ends_at   >  CURRENT_TIMESTAMP)
       )
-      OR ( :status = 'unpublic' AND p.starts_at > CURRENT_TIMESTAMP )
-      OR ( :status = 'all' )
-    ORDER BY p.starts_at DESC NULLS LAST, p.id DESC
+      OR (
+        :status = 'unpublic'
+        AND p.starts_at > CURRENT_TIMESTAMP
+      )
+      OR (
+        :status = 'all'
+      )
+    ORDER BY
+      CASE WHEN :status = 'unpublic' THEN p.starts_at END ASC NULLS LAST,
+      CASE WHEN :status <> 'unpublic' THEN p.starts_at END DESC NULLS LAST,
+      p.id DESC
     LIMIT :limit
     """, nativeQuery = true)
     List<PackListProjection> findPacksByStatus(@Param("status") String status,
                                                @Param("limit") int limit);
+
 
     interface PackHeaderProjection {
         Integer getPackId();

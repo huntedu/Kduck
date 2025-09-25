@@ -93,7 +93,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         if (!soboruWalletRepository.existsByUserId(user.getId())) {
             SoboruWallets soboruWallet = SoboruWallets.builder()
                     .userId(user.getId())
-                    .balance(BigDecimal.valueOf(1_000_000L))
+                    .balance(BigDecimal.valueOf(50000))
                     .build();
             try {
                 soboruWalletRepository.save(soboruWallet);
