@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.util.List;
 
 
@@ -92,4 +93,11 @@ public final class UserDtos {
                 Timestamp settledAt
         ) {}
     }
+
+    public record CheckinResponse(
+           LocalDate date,
+           boolean granted,
+           String message,
+           String nextEligibleAt
+    ){}
 }

@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -26,4 +27,7 @@ public class SoboruWallets {
 
     @Column(name = "user_id", nullable = false)
     private Integer userId;
+
+    @Column(name = "last_checkin_date")
+    private LocalDate lastCheckinDate;
 }
