@@ -23,6 +23,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.time.Duration;
 import java.util.*;
 import java.util.function.Function;
@@ -180,7 +181,11 @@ public class UserService {
         List<UserDtos.UserDetailResponse.UserNft> nftDtos = nfts.stream()
             .map(n -> {
                 boolean is_sell = listingRepository.existsByNftAndStatus(n, ListingStatus.ACTIVE);
+                List<Listing> listings = listingRepository.findActiveByNftId(n.getId(),ListingStatus.ACTIVE, new Timestamp(System.currentTimeMillis()));
                 Card c = null;
+
+                Long listingId = listings.isEmpty() ? null : listings.get(0).getId();
+
                 if (n.getCardId() != null) {
                     c = cardMap.get(n.getCardId().intValue());
                 }
@@ -192,13 +197,14 @@ public class UserService {
                 return new UserDtos.UserDetailResponse.UserNft(
                     n.getId() != null ? n.getId() : null,
                     c.getId(),
+                    listingId,
                     c != null ? c.getTitle() : null,
                         idol.getName(),
                     c != null ? c.getAuthorName() : null,
                     n.getSerialNum(),
                     ipfsService.toIpfsUrl(c.getImgCid(),c.getImgFilename()),
                         videoUrl,
-                        is_sell ? "SALE" : "NOT_SALE"
+                        listingId != null ? "SALE" : "NOT_SALE"
                 );
             })
             .toList();

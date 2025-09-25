@@ -29,6 +29,7 @@ public final class UserDtos {
         public record UserNft(
             Long nftId,
             Integer cardId,
+            Long listingId,
             String title,
             String artistName,
             String provider,

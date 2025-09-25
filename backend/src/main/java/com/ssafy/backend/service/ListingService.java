@@ -1,5 +1,6 @@
 package com.ssafy.backend.service;
 
+import com.ssafy.backend.IPFS.IPFSService;
 import com.ssafy.backend.blockchain.Minting;
 import com.ssafy.backend.domain.Listing;
 import com.ssafy.backend.domain.NFT;
@@ -16,6 +17,7 @@ import com.ssafy.backend.repository.NftRepository;
 import com.ssafy.backend.repository.SoboruWalletRepository;
 import com.ssafy.backend.repository.TransactionRepository;
 import com.ssafy.backend.repository.UserRepository;
+import com.ssafy.backend.s3.S3UrlService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -25,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.sql.Timestamp;
+import java.time.Duration;
 import java.util.List;
 
 @Service
@@ -38,6 +41,9 @@ public class ListingService {
     private final Minting minting;
     private final TransactionRepository txRepo;
     private final KmsService kmsService;
+    private final UserRepository userRepository;
+    private final NftRepository nftRepository;
+    private final S3UrlService s3UrlService;
 
     /* ===== 조회 ===== */
 
@@ -219,17 +225,21 @@ public class ListingService {
         txRepo.save(tx); // ✅ 거래내역 저장
     }
 
-    public ListingDtos.ListingView getListingById(Long listingId) {
+    public ListingDtos.ListingDetailRequest getListingById(Long listingId) {
         Listing listing = listingRepo.findById(listingId).orElseThrow(() -> new EntityNotFoundException("LISTING_NOT_FOUND"));
+        User seller = userRepository.findById(listing.getSeller().getId()).orElseThrow(() -> new EntityNotFoundException("SELLER_NOT_FOUND"));
+        NFT nft = nftRepository.findById(listing.getNft().getId()).orElseThrow(() -> new EntityNotFoundException("NFT_NOT_FOUND"));
 
-        ListingDtos.ListingView response = new ListingDtos.ListingView(
-                listing.getId(),
-                listing.getPrice(),
-                String.valueOf(listing.getStatus()),
-                listing.getSeller().getId().longValue(),
-                listing.getNft().getId(),
+        ListingDtos.ListingDetailRequest response = new ListingDtos.ListingDetailRequest(
+                listing.getId().intValue(),
+                seller.getId(),
+                seller.getName(),
+                s3UrlService.presignedGet(seller.getProfileImageBucket(),seller.getProfileImageKey(), Duration.ofMinutes(30)),
+                String.valueOf(nft.getSerialNum()),
                 listing.getCreatedAt(),
-                listing.getExpiresAt()
+                listing.getExpiresAt(),
+                listing.getPrice().intValue()
+
         );
         return response;
     }

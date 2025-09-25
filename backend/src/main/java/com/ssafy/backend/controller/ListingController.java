@@ -83,7 +83,7 @@ public class ListingController {
     }
 
     @GetMapping("/{listingId}")
-    public ListingDtos.ListingView getListingById(@PathVariable("listingId")  Long listingId) {
+    public ListingDtos.ListingDetailRequest getListingById(@PathVariable("listingId")  Long listingId) {
         try{
             return svc.getListingById(listingId);
         } catch (Exception e) {
