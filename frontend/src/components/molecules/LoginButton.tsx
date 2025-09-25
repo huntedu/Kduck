@@ -12,7 +12,7 @@ export function LoginButton() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <button
-          className="rounded-full border px-3 py-1.5 text-sm hover:bg-gray-50"
+          className="rounded-full border px-3 py-1.5 text-sm hover:bg-gray-50 dark:border-gray-400 dark-hover dark:hover:bg-gray-900"
           aria-haspopup="dialog"
           aria-expanded={open}
         >
@@ -23,11 +23,11 @@ export function LoginButton() {
         <DialogTitle className="mb-3 text-center text-2xl font-semibold">로그인</DialogTitle>
             <AuthButtons />
             <div className="mt-3 rounded-[12px] bg-gray-100 p-3">
-                <div className="mb-1 flex items-center gap-1 text-sm font-semibold text-center">
+                <div className="mb-1 flex justify-center items-center gap-1 text-sm font-semibold text-center dark:text-gray-900">
                     <ShieldIcon />
-                    <div>대행지갑 자동 생성 안내</div>
+                    <div >대행지갑 자동 생성 안내</div>
                 </div>
-            <p className="text-xs leading-5 text-gray-600">
+            <p className="text-center text-xs leading-5 text-gray-600 dark:text-gray-700">
                 회원가입 시 NFT 관리를 위한 대행지갑이 자동으로 생성됩니다.
                 대행지갑을 통해 별도의 복잡한 지갑 설정 없이 안전하게 NFT를
                 보관하고 거래할 수 있습니다.

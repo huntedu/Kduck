@@ -21,8 +21,12 @@ export default function PackPurchaseConfirm() {
           <AlertDialogCancel onClick={() => usePurchase.setState({ status: 'idle' })}>취소</AlertDialogCancel>
           <AlertDialogAction
             onClick={async () => {
-              await buy();                // 처리중 → 닫힘
-              toast.success('구매가 완료되었습니다'); // 완료 토스트만 표시
+              try {
+                await buy();                // 처리중 → 닫힘
+                toast.success('구매가 완료되었습니다'); // 완료 토스트만 표시
+              } catch (err: any)  {
+                toast.error(err?.message || '구매에 실패했습니다'); // 에러 토스트만 표시
+              }
             }}
           >
             예, 구매합니다

@@ -42,6 +42,7 @@ export interface PackDetailInfoSectionProps {
 export interface PackDetailPurchaseCardProps {
   pack: Pack;
   saleEnds: string;
+  saleTimeLabel: string;
 }
 
 export interface PackDetailBuyButtonProps {

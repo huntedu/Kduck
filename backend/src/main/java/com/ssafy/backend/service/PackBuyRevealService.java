@@ -320,6 +320,7 @@ import com.ssafy.backend.dto.PackPurchaseDtos.BuyRevealRequest;
 import com.ssafy.backend.repository.*;
 import com.ssafy.backend.IPFS.ExecUtils;
 import com.ssafy.backend.IPFS.IPFSService;
+import com.ssafy.backend.IPFS.IpfsProxyController;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -351,7 +352,8 @@ public class PackBuyRevealService {
     private final Minting minting;
 
     // ✅ 메타데이터 업로드에 사용
-    private final IPFSService ipfsService;
+    private final IPFSService ipfsService; // ✅ 메타데이터 업로드에 사용
+    private final IpfsProxyController ipfsProxyController;  
 
     @Transactional
     public BuyRevealResponse buyAndReveal(Integer userId, Integer packId, BuyRevealRequest req) {

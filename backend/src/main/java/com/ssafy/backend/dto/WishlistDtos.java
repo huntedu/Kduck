@@ -18,6 +18,8 @@ public class WishlistDtos {
     public record ProfileItem(
             Integer cardId,
             String cardTitle,
+            String artistName,
+            String provider,
             String imgUrl,
             String videoUrl
     ) {}

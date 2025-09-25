@@ -15,6 +15,7 @@ export interface NftMaxRankingResponse {
     {
       nft: {
         nftId: number;
+        cardId: number;
         name: string;
         serialNumber: string;
         price: number;
@@ -62,6 +63,21 @@ export interface GroupSumRankingResponse {
         groupName: string;
         groupImageUrl: string;
         totalPrice: number;
+      };
+    } & RankDelta
+  >;
+}
+
+export interface UserPurchaseMaxRankingResponse {
+  asOf: string;
+  snapshotInterval: number;
+  items: Array<
+    {
+      user: {
+        userId: number;
+        userName: string;
+        userProfileImageUrl: string | null;
+        totalPurchaseAmount: number;
       };
     } & RankDelta
   >;
