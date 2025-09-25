@@ -69,21 +69,21 @@ export default function ProfileEditBody({ state, actions }: { state: State; acti
           />
           <div>
             <h2 className="text-2xl font-semibold">{name}의 프로필</h2>
-            <p className="text-gray-600">프로필 정보를 수정하세요</p>
+            <p className="text-gray-600 dark:text-gray-300">프로필 정보를 수정하세요</p>
           </div>
         </div>
         <div className="flex gap-2">
           {isEditing ? (
             <>
-              <Button onClick={reset} variant="outline">
+              <Button onClick={reset} variant="outline" className='rounded-full border-gradient cursor-pointer'>
                 <X className="h-4 w-4 mr-2" /> 취소
               </Button>
-              <Button onClick={onSaveClick} disabled={!dirty}>
+              <Button onClick={onSaveClick} disabled={!dirty} className=' btn-holo-fill p-2'>
                 <Save className="h-4 w-4 mr-2" /> 저장
               </Button>
             </>
           ) : (
-            <Button onClick={() => setIsEditing(true)}>수정하기</Button>
+            <Button onClick={() => setIsEditing(true)} className='rounded-full border-gradient cursor-pointer bg-white dark:bg-black dark:text-gray-400'>수정하기</Button>
           )}
         </div>
       </div>        
