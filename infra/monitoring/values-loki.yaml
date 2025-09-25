@@ -1,0 +1,41 @@
+loki:
+  enabled: true
+  persistence:
+    enabled: true
+    size: 10Gi
+    accessModes: ["ReadWriteOnce"]
+
+promtail:
+  enabled: true
+  config:
+    clients:
+      - url: http://loki:3100/loki/api/v1/push
+    snippets:
+      pipelineStages:
+        - cri: {}
+
+grafana:
+  enabled: false
+
+promtail:
+  enabled: true
+  config:
+    clients:
+      - url: http://loki:3100/loki/api/v1/push
+    snippets:
+      pipelineStages:
+        - cri: {}   # containerd 로그 포맷 파서
+  extraVolumes:
+    - name: varlog
+      hostPath:
+        path: /var/log
+    - name: varlibrancher
+      hostPath:
+        path: /var/lib/rancher   # k3s 환경 로그/심볼릭 링크 루트
+  extraVolumeMounts:
+    - name: varlog
+      mountPath: /var/log
+      readOnly: true
+    - name: varlibrancher
+      mountPath: /var/lib/rancher
+      readOnly: true

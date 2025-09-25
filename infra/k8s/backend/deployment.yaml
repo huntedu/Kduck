@@ -22,8 +22,8 @@ spec:
     spec:
       containers:
         - name: backend
-          image: your-registry/backend:latest
-          imagePullPolicy: IfNotPresent
+          image: harbor.kduck.store/soboro/backend:latest
+          imagePullPolicy: Always
           ports:
             - containerPort: 8080
           env:
@@ -88,22 +88,58 @@ spec:
                   name: app-secrets
                   key: S3_BUCKET
 
-          readinessProbe:
-            httpGet:
-              path: /actuator/health
-              port: 8080
-            initialDelaySeconds: 10
-            periodSeconds: 10
-            timeoutSeconds: 2
-            failureThreshold: 6
-          livenessProbe:
-            httpGet:
-              path: /actuator/health
-              port: 8080
-            initialDelaySeconds: 30
-            periodSeconds: 20
-            timeoutSeconds: 2
-            failureThreshold: 3
+            - name: WEB3_PK
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: WEB3_PK
+            - name: WEB3_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: WEB3_PK
+            - name: S3_KEY_BUCKET
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: S3_KEY_BUCKET
+            - name: S3_MEDIA_BUCKET
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: S3_MEDIA_BUCKET
+            - name: S3_PROFILE_BUCKET
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: S3_PROFILE_BUCKET
+            - name: REDIRECT_URL
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: REDIRECT_URL
+            - name: KMS_MASTER_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: KMS_MASTER_KEY_ID
+            - name: STORACHA_SPACE_DID
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: STORACHA_SPACE_DID
+            - name: STORACHA_AUTHORIZATION
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: STORACHA_AUTHORIZATION
+            - name: STORACHA_AUTH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: STORACHA_AUTH_SECRET
+
+
           resources:
             requests:
               cpu: "200m"

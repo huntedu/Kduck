@@ -1,0 +1,27 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: soboro-redirect-to-www
+  namespace: soboro
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    # non-www → www 자동 리다이렉트
+    nginx.ingress.kubernetes.io/from-to-www-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - kduck.store
+      secretName: soboro-tls
+  rules:
+    - host: kduck.store
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              # 더미 백엔드 (실제 응답은 308으로 반환됨)
+              service:
+                name: frontend
+                port:
+                  number: 3000

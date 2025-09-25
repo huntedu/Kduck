@@ -78,15 +78,14 @@ export const usePurchase = create<S & A>((set, get) => ({
   // 구매 실행
   buy: async () => {
     const { status, pack, qty, lastIdemKey } = get();
-    if (status === 'processing') return; // 더블클릭 방지
-    if (!pack) return;
+    if (status === 'processing') throw new Error('처리 중입니다'); // 더블클릭 방지
+    if (!pack) throw new Error('선택된 팩이 없습니다');
 
     // 이중 가드 2: 실행 시점 재확인
     const user = useAuthStore.getState().user;
     if (!user) {
       set({ status: 'idle' });
-      window.alert('로그인이 필요합니다');
-      return;
+      throw new Error('로그인이 필요합니다');   // ← alert 대신 throw
     }
 
     // 멱등키 준비(재시도 시 재사용)
@@ -130,7 +129,10 @@ export const usePurchase = create<S & A>((set, get) => ({
         e?.message ||
         '구매에 실패했습니다';
 
-      window.alert(msg);
+      type PurchaseError = Error & { code?: number };
+      const err: PurchaseError = new Error(msg);
+      err.code = code;
+      throw err;                 // ← 여기서 던져 호출부에서 toast 처리      
       // 필요 시: 409 수신 시 lastIdemKey를 제거해 재시도 키를 새로 생성하도록 할 수도 있음.
       // if (code === 409) set({ lastIdemKey: undefined });
     }

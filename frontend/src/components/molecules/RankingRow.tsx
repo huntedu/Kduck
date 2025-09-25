@@ -58,8 +58,8 @@ export default function RankingRow({ item }: { item: RankingRowItem }) {
         </div>
 
         <div className="text-right">
-          {/* <SoboroIcon value={item.value} size={50} /> */}
-          <SoboroText value={item.value} />
+          <SoboroIcon value={item.value} size={50} />
+          {/* <SoboroText value={item.value} /> */}
         </div>
       </div>
     </Card>

@@ -1,10 +1,10 @@
 // src/components/organisms/BlockchainProcessingOverlay.tsx
 'use client';
-
 import * as React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Loader2, Link as ChainIcon } from 'lucide-react';
 import { useBackBlock } from '@/hooks/useBackBlock';
+
 
 const STEPS = ['서명 준비', '네트워크 전파', '컨펌 대기', '정산 처리'] as const;
 const SCHEDULE_MS = [0, 4000, 12000, 22000];

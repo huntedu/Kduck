@@ -16,7 +16,7 @@ import { createOfferForNft, isDuplicateOfferError } from '@/api/offer';
 import type { OfferDuration } from '@/api/offer/types';
 
 
-const DURATIONS: OfferDuration[] = [24, 48, 72];
+const DURATIONS: OfferDuration[] = [1, 2, 3] as const; // 전송용 (일 단위)
 const AFTER_URL = '/profile/my/dashboard';
 
 export default function NftOfferDialog() {
@@ -28,12 +28,12 @@ export default function NftOfferDialog() {
 
   // form state
   const [price, setPrice] = useState<string>('');
-  const [duration, setDuration] = useState<OfferDuration>(24);
+  const [duration, setDuration] = useState<OfferDuration>(1); // 일 단위
 
   useEffect(() => {
     if (!open) return;
     setPrice('');
-    setDuration(24);
+    setDuration(1);
   }, [open]);
 
   const priceValue = useMemo(() => {
@@ -47,8 +47,13 @@ export default function NftOfferDialog() {
 
   const onSubmit = async () => {
     if (!nftId) return;
+
     try {
-      await mNft.mutateAsync({ nftId, price: priceValue, duration });
+      await mNft.mutateAsync({ 
+        nftId, 
+        price: priceValue, 
+        duration: duration
+      });
       toast.success('오퍼 완료! 오퍼/대시보드 페이지로 이동합니다!');
       close();
       router.replace(AFTER_URL);
@@ -114,7 +119,7 @@ export default function NftOfferDialog() {
           </div>
         </section>
 
-        {/* 만료 시간 */}
+        {/* 만료 시간:  화면 표시는 시간(24/48/72), 값은 일(1/2/3) */}
         <section className="space-y-2">
           <Label>오퍼 만료 시간</Label>
           <Select value={String(duration)} onValueChange={(v) => setDuration(Number(v) as OfferDuration)}>
@@ -124,7 +129,7 @@ export default function NftOfferDialog() {
             <SelectContent>
               {DURATIONS.map((d) => (
                 <SelectItem key={d} value={String(d)}>
-                  {d}시간
+                  {d * 24}시간
                 </SelectItem>
               ))}
             </SelectContent>

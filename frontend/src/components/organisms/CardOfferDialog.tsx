@@ -19,7 +19,7 @@ import { getCardById } from '@/api/card';
 import type { OfferDuration, OfferTarget } from '@/api/offer/types';
 
 
-const DURATIONS: OfferDuration[] = [24, 48, 72];
+const DURATIONS: OfferDuration[] = [1, 2, 3] as const; // 전송용 (일 단위) 
 const AFTER_URL = '/profile/my/dashboard';
 
 export default function CardOfferDialog() {
@@ -30,14 +30,14 @@ export default function CardOfferDialog() {
   // form
   const [mode, setMode] = useState<'card' | 'nft'>('card');
   const [price, setPrice] = useState<string>('');
-  const [duration, setDuration] = useState<OfferDuration>(24);
+  const [duration, setDuration] = useState<OfferDuration>(1); // 일 단위
   const [nftId, setNftId] = useState<number | undefined>(undefined);
   
 
   useEffect(() => {
     if (!isOpen) return;
     setMode(storeMode ?? 'card');
-    setDuration(24);
+    setDuration(1);
     setPrice('');
     setNftId(storeNftId ?? undefined);
   }, [isOpen, storeMode, storeNftId]);
@@ -277,7 +277,7 @@ export default function CardOfferDialog() {
             <SelectContent>
               {DURATIONS.map((d) => (
                 <SelectItem key={d} value={String(d)}>
-                  {d}시간
+                  {d*24}시간
                 </SelectItem>
               ))}
             </SelectContent>
