@@ -49,7 +49,7 @@ public interface CardRepository extends JpaRepository<Card,Integer> {
     select
         c as card,
         p.title as packName,
-        count(distinct case when l.status = com.ssafy.backend.enums.ListingStatus.ACTIVE then 1 end) as sellCount,
+        count(case when l.status = com.ssafy.backend.enums.ListingStatus.ACTIVE then 1 end) as sellCount,
         count(distinct n.id) as revealCount
     from Card c
     join c.pack p
