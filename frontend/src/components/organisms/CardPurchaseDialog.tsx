@@ -75,7 +75,7 @@ export default function CardPurchaseDialog() {
                 {/* 카드 정보 */}
                 <div className="flex items-center gap-2 font-semibold">
                   <CreditCard className="w-5 h-5 text-gray-400" />
-                  {card.title} <span className="text-gray-400">#{listing.nftSerialNumber}</span>
+                  {card.title} <span className="text-gray-400 dark:text-gray-200">#{listing.nftSerialNumber}</span>
                 </div>
                 {/* 판매 종료까지 남은 시간 */}
                 <div className="flex items-center gap-2 text-sm text-gray-500">

@@ -16,7 +16,7 @@ export function PackDetailCompositionCard({ card, packStatus }: PackCompositionC
   const isDisabled = packStatus === 'UPCOMING';
   
   return (
-    <div className="flex items-center border border-gray-400 rounded-xl bg-white py-2 px-6 mb-4 last:mb-0">
+    <div className="flex items-center border-gradient rounded-xl bg-white dark:bg-black py-2 px-6 mb-4 last:mb-0">
       {isDisabled ? (
         <>
           <PackDetailCardThumbnail src={card.cardCoverImageUrl} alt={card.cardTitle} />

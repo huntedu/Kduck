@@ -17,18 +17,18 @@ export function CardNftOwnerTableSection({ nftOwners, card, searchTerm }: CardNf
   const myUserId = useMyUserId();
 
   return (
-    <section className="rounded-xl border p-0 mt-2 bg-gray-50">
+    <section className="rounded-xl border-gradient p-6 mt-8 bg-white dark:bg-black">
       <div className="rounded-xl m-1 max-h-[415px] min-h-[415px] overflow-y-auto">
         <table className="w-full text-base">
-          <thead className="sticky top-0 bg-gray-50 border-b dark:border-gray-300">
+          <thead className="sticky top-0 bg-gray-50 border-b">
             <tr>
-              <th className="py-3 text-gray-500 font-normal text-base text-center align-middle">
+            <th className="py-3 text-gray-500 dark:text-white font-normal text-center align-middle dark:bg-black">
                 <span className="inline-flex items-center justify-center gap-2 w-full">
                   <UserIcon size={16} />
                   소유자 이름
                 </span>
               </th>
-              <th className="py-3 text-gray-500 font-normal text-base text-center align-middle">
+              <th className="py-3 text-gray-500 dark:text-white font-normal text-base text-center align-middle dark:bg-black">
                 <span className="inline-flex items-center justify-center gap-2 w-full">
                   <Hash size={16} />
                   시리얼 넘버
@@ -65,9 +65,9 @@ export function CardNftOwnerTableSection({ nftOwners, card, searchTerm }: CardNf
                           className="w-12 h-12 rounded-full object-cover cursor-pointer"
                         />
                     </Link>
-                    <span className="dark:text-black">{nftOwner.ownerName}</span>
+                    <span>{nftOwner.ownerName}</span>
                   </td>
-                  <td className="py-3 text-base font-mono text-gray-700 text-center">#{nftOwner.serialNum}</td>
+                  <td className="py-3 text-base font-mono text-gray-700 text-center dark:text-gray-200">#{nftOwner.serialNum}</td>
                 </tr>
               ))
             )}

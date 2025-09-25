@@ -23,7 +23,7 @@ function formatKoreanDate(dateString: string) {
 
 export function PackPurchaseListRow({ order }: PackPurchaseListRowProps) {
   return (
-    <div className="grid grid-cols-12 items-center px-6 py-4 border-b border-gray-200 last:border-b-0">
+    <div className="grid grid-cols-12 items-center px-6 py-4 border-b dark:border-gray-700 last:border-b-0">
       {/* 프로필 썸네일 + 닉네임 */}
       <div className="col-span-4 flex items-center gap-3 justify-center dark:text-black">
         <Link href={`/profile/${order.buyerId}`}>
@@ -36,13 +36,13 @@ export function PackPurchaseListRow({ order }: PackPurchaseListRowProps) {
         </div>
       </div>
       {/* 시리얼 넘버 */}
-      <div className="col-span-4 font-mono text-lg text-gray-700 flex flex-col items-center justify-center gap-1">
+      <div className="col-span-4 font-mono text-lg text-gray-700 dark:text-gray-300 flex flex-col items-center justify-center gap-1">
         <span className="text-center">{order.nftSerialNumber[0]}</span>
         <span className="text-center">{order.nftSerialNumber[1]}</span>
         <span className="text-center">{order.nftSerialNumber[2]}</span>
       </div>
       {/* 구매일시 */}
-      <div className="col-span-4 text-lg text-gray-700 flex items-center justify-center">{formatKoreanDate(order.purchasedAt)}</div>
+      <div className="col-span-4 text-lg text-gray-700 dark:text-gray-300 flex items-center justify-center">{formatKoreanDate(order.purchasedAt)}</div>
     </div>
   );
 }

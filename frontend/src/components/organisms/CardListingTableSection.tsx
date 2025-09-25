@@ -19,31 +19,31 @@ export function CardListingTableSection({ listings, card, searchTerm }: CardList
   const myUserId = useMyUserId();
 
   return (
-    <section className="rounded-xl border p-0 mt-2 bg-gray-50 dark:border-gray-300">
+    <section className="rounded-xl border-gradient p-0 mt-2 bg-gray-50 dark:bg-black">
       <div className={`rounded-xl m-1 ${hasScroll ? "max-h-[292px] overflow-y-auto" : ""}`}>
         <table className="w-full text-base">
-          <thead className="sticky top-0 bg-gray-50 border-b dark:border-gray-300">
+          <thead className="sticky top-0 bg-gray-50 border-b dark:border-gray-300 dark:bg-black">
             <tr>
               <th className="py-3 text-gray-500 font-normal text-center align-middle">
-                <span className="inline-flex items-center justify-center gap-2 w-full">
+                <span className="inline-flex items-center justify-center gap-2 w-full dark:text-white dark:bg-black">
                   <UserIcon size={16} />
                   판매자 이름
                 </span>
               </th>
               <th className="py-3 text-gray-500 font-normal text-center align-middle">
-                <span className="inline-flex items-center justify-center gap-2 w-full">
+                <span className="inline-flex items-center justify-center gap-2 w-full dark:text-white dark:bg-black">
                   <Hash size={16} />
                   시리얼 넘버
                 </span>
               </th>
               <th className="py-3 text-gray-500 font-normal text-center align-middle">
-                <span className="inline-flex items-center justify-center gap-2 w-full">
+                <span className="inline-flex items-center justify-center gap-2 w-full dark:text-white dark:bg-black">
                   <DollarSign size={16} />
                   판매가
                 </span>
               </th>
               <th className="py-3 text-gray-500 font-normal text-center align-middle">
-                <span className="inline-flex items-center justify-center gap-2 w-full">
+                <span className="inline-flex items-center justify-center gap-2 w-full dark:text-white dark:bg-black">
                   <LinkIcon size={16} />
                   구매 버튼
                 </span>
@@ -74,10 +74,10 @@ export function CardListingTableSection({ listings, card, searchTerm }: CardList
                         className="w-12 h-12 rounded-full object-cover cursor-pointer"
                       />
                     </Link>
-                    <span className="dark:text-black">{listing.userName}</span>
+                    <span>{listing.userName}</span>
                   </td>
-                  <td className="py-4 text-lg font-mono text-gray-700 text-center">#{listing.nftSerialNumber}</td>
-                  <td className="py-4 text-lg text-gray-700 text-center">{listing.price.toLocaleString()} 소보로</td>
+                  <td className="py-4 text-lg font-mono text-gray-700 text-center dark:!text-gray-200">#{listing.nftSerialNumber}</td>
+                  <td className="py-4 text-lg text-gray-700 text-center dark:text-gray-300">{listing.price.toLocaleString()} 소보로</td>
                   <td className="py-4 text-center">
                     {myUserId === listing.sellerId ? (
                       <button
@@ -98,7 +98,7 @@ export function CardListingTableSection({ listings, card, searchTerm }: CardList
                     ) : (
                       <button
                         onClick={() => openWithListing(listing, card)}
-                        className="px-5 py-3 rounded bg-gradient-to-r from-blue-400 to-purple-500 text-white shadow hover:opacity-90 transition text-base font-medium leading-normal"
+                        className="px-5 py-3 rounded bg-gradient-to-r btn btn-holo-fill cursor-pointer text-white shadow hover:opacity-90 transition text-base font-medium leading-normal"
                       >
                         구매하기
                       </button>
