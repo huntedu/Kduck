@@ -11,13 +11,22 @@ export default function SiteNotice() {
     <Dialog open={open} onOpenChange={(v) => !v && dismiss()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>안내</DialogTitle>
+          <DialogTitle className='text-center'>크덕, 알고 보면 더! 재밌습니다!</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-2 text-sm text-gray-600 dark:text-gray-300">
-          <p>· 카드팩은 공개 시 전시됩니다.</p>
-          <p>· 거래는 상세페이지에서 진행됩니다.</p>
-          <p>· 판매 등록이 없으면 보유자에게 오퍼를 보낼 수 있습니다.</p>
+        <div className="space-y-2 text-gray-600 dark:text-gray-300">
+          <div className='py-2'>
+            <p>💜 소보로란?</p>
+            <p>크덕만의 가상화폐 단위 입니다. 가입 즉시 100만 소보로가 지급되며 팩 구매와 유저 간 거래를 위해 사용됩니다!</p>
+          </div>
+          <div className='py-2'>
+            <p>💙 꼭 가입을 해야 하나요?</p> 
+            <p>네, 가입을 해야만 계좌 생성 및 소보로 지급이 진행되어 서비스를 온전히 사용하실 수 있습니다!</p>
+          </div>
+          <div className='py-2'>
+            <p>💜 팩에서 카드가 뽑히는 기준이 뭔가요?</p>
+            <p>팩으로 뽑을 수 있는 카드의 수량이 정해져 있습니다. "완전 랜덤"으로 카드가 민팅 됩니다!  *민팅: NFT를 발행하는 행위</p>
+          </div>
         </div>
 
         <DialogFooter className="sm:justify-between">
