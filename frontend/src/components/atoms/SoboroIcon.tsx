@@ -12,7 +12,7 @@ export default function SoboroIcon({
     <span className={cn("inline-flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-200", className)}>
       <span>{formatted}</span>
       <Image
-        src="/brand/kduck-soboro-v1.svg"
+        src="/brand/kduck-soboro-coin.png"
         alt="소보로"
         width={size}
         height={size}
