@@ -4,6 +4,7 @@ import Providers from './providers';
 import './globals.css';
 import { Toaster } from '@/components/ui/sonner';
 import { Navbar } from '@/components/organisms/Navbar';
+import SiteNotice from '@/components/organisms/SiteNotice';
 
 
 const themeInitScript = `
