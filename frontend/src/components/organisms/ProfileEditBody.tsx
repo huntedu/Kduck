@@ -83,7 +83,7 @@ export default function ProfileEditBody({ state, actions }: { state: State; acti
               </Button>
             </>
           ) : (
-            <Button onClick={() => setIsEditing(true)} className='rounded-full border-gradient cursor-pointer bg-white dark:bg-black dark:text-gray-400'>수정하기</Button>
+            <Button onClick={() => setIsEditing(true)} variant="outline" className='rounded-full border-gradient cursor-pointer'>수정하기</Button>
           )}
         </div>
       </div>        
