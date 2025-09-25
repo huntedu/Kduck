@@ -320,6 +320,7 @@ import com.ssafy.backend.dto.PackPurchaseDtos.BuyRevealRequest;
 import com.ssafy.backend.repository.*;
 import com.ssafy.backend.IPFS.ExecUtils;
 import com.ssafy.backend.IPFS.IPFSService;
+import com.ssafy.backend.IPFS.IpfsProxyController;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -350,8 +351,8 @@ public class PackBuyRevealService {
     private final NftRepository nftRepo;
     private final Minting minting;
 
-    // ✅ 메타데이터 업로드에 사용
-    private final IPFSService ipfsService;
+    private final IPFSService ipfsService; // ✅ 메타데이터 업로드에 사용
+    private final IpfsProxyController ipfsProxyController;  
 
     @Transactional
     public BuyRevealResponse buyAndReveal(Integer userId, Integer packId, BuyRevealRequest req) {
@@ -448,6 +449,86 @@ public class PackBuyRevealService {
                         picked = c;
                         break;
                     }
+                    if (picked == null) throw new IllegalStateException("PICK_FAILED");
+
+                    // 시리얼 계산
+                    int totalQty = Optional.ofNullable(picked.getQuantity()).orElse(0);
+                    int remainBefore = Optional.ofNullable(picked.getCurrentQuantity()).orElse(totalQty);
+                    // 동시성 감소
+                    int updated = cardRepo.decrementCurrentQuantity(picked.getId());
+                    if (updated == 0) {
+                        k--;
+                        continue;
+                    }
+
+                    int remainAfter = remainBefore - 1;
+                    picked.setCurrentQuantity(remainAfter);
+
+                    int serial = totalQty - remainAfter;
+
+                    // ---------- (A) 메타데이터 생성 & IPFS 업로드 ----------
+                    // ipfs:// 형태의 영상/이미지 URI 조립
+                    String animationIpfs = buildIpfsUri(picked.getVideoCid(), safe(picked.getVideoFilename()));
+                    String imageIpfs = buildIpfsUri(picked.getImgCid(), safe(picked.getImgFilename()));
+
+                    String imageUrl = ipfsService.toIpfsUrl(picked.getImgCid(), picked.getImgFilename());
+                    String videoUrl = ipfsProxyController.buildProxyUrl(picked.getVideoCid(), picked.getVideoFilename());
+
+                    String metadataJson = buildMetadataJson(
+                            safe(picked.getTitle(), "Card #" + picked.getId()),
+                            safe(picked.getDescription(), ""),
+                            animationIpfs,
+                            imageIpfs,
+                            serial,                // Edition
+                            totalQty               // Total Editions
+                    );
+
+                    // 파일명 규칙: card-{cardId}-#serial.json
+                    String metaFileName = "card-" + picked.getId() + "-" + serial + ".json";
+
+                    // IPFS 업로드 → 루트 CID 반환 (디렉터리 CID)
+                    String metaRootCid = uploadJsonToIpfs(metaRoot, metadataJson, metaFileName);
+
+                    // tokenUri = ipfs://<루트CID>/<파일명>
+                    String tokenUri = "ipfs://" + metaRootCid + "/" + metaFileName;
+
+                    // 온체인 메타해시(선택): tokenUri의 keccak256
+                    String metaHash = Hash.sha3(tokenUri);
+
+                    // ---------- (B) 민팅 ----------
+                    Map<String, Object> mintResult;
+                    try {
+                        mintResult = minting.mintOne(toAddress, tokenUri, metaHash);
+                    } catch (Exception e) {
+                        throw new IllegalStateException("MINT_RPC_FAILED", e);
+                    }
+                    if (!(Boolean) mintResult.getOrDefault("ok", false)) {
+                        throw new IllegalStateException("MINT_FAILED: " + mintResult.getOrDefault("error", "unknown"));
+                    }
+                    String onchainTokenId = String.valueOf(mintResult.get("tokenId"));
+                    String txHash = String.valueOf(mintResult.get("txHash"));
+
+                    // ---------- (C) DB 반영 ----------
+                    NFT nft = NFT.builder()
+                            .tokenId(onchainTokenId)
+                            .serialNum(serial)
+                            .txHash(txHash)
+                            .price(0.0d)
+                            .createdAt(LocalDateTime.now())
+                            .cardId(picked.getId().longValue())
+                            .ownerId(userId)
+                            .build();
+                    nft = nftRepo.save(nft);
+
+                    PackRevealItem item = PackRevealItem.builder()
+                            .packOrder(order)
+                            .nft(nft)
+                            .assignedAt(LocalDateTime.now())
+                            .build();
+                    revealItemRepo.save(item);
+
+                    revealed.add(new BuyRevealResponse.RevealedCard(nft.getCardId(), nft.getId(),nft.getSerialNum(),picked.getTitle(),imageUrl,videoUrl));
+
                 }
                 if (picked == null) throw new IllegalStateException("PICK_FAILED");
 

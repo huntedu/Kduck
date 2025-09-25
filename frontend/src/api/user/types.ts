@@ -5,7 +5,7 @@ export interface Me {
   userId: number;
   name: string;
   email: string;
-  profileImageUrl: string | null;
+  profileImageUrl: string | '/brand/kduck-soboro-v1.svg';
   role: string;
   provider: 'google' | 'kakao' | 'GOOGLE' | 'KAKAO' | string;
   walletAddress: string;

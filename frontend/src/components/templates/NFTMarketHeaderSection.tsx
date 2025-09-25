@@ -2,6 +2,8 @@
 import { RankingHeading } from "@/components/atoms/RankingHeading";
 import { LandSubtext } from "@/components/atoms/LandSubtext";
 import NFTMarketNotice from "@/components/molecules/NFTMarketNotice";
+import MarketNotice from "@/components/molecules/MarketNotice";
+import { copy } from "@/lexicon";
 
 
 export default function NFTMarketHeaderSection() {
@@ -12,14 +14,19 @@ export default function NFTMarketHeaderSection() {
         as="h1"
         className="text-holo-hero break-keep"
       >
-        2차 마켓플레이스
+        {copy.SECOND_MARKET}
       </RankingHeading>
 
       <LandSubtext className="mb-4 dark:text-white/70">
-        보유 NFT를 자유롭게 거래할 수 있는 공간입니다
+        {copy.SECOND_MARKET_DESC}
       </LandSubtext>
 
-      <NFTMarketNotice />
+      {/* <NFTMarketNotice /> */}
+      <MarketNotice 
+        message={
+          copy.SECOND_MARKET_NOTICE
+        }
+      />
     </header>
   );
 }

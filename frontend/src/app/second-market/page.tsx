@@ -4,10 +4,11 @@ import NFTMarketFilterBar from "@/components/organisms/NFTMarketFilterBar";
 import NFTGrid from "@/components/organisms/NFTGrid";
 import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
 import { getAllCardsSSR } from "@/api/card/server";
+import { copy } from "@/lexicon";
 
 
 export const revalidate = 60; // 60초 재검증
-export const metadata = { title: "2차 NFT 카드 마켓" };
+export const metadata = { title: copy.SECOND_MARKET };
 
 export default async function Page() {
   const qc = new QueryClient()

@@ -18,6 +18,8 @@ export type UserWishlistResponse = {
   items: Array<{
     cardId: number;
     cardTitle: string;
+    artistName: string;
+    provider: string;
     imgUrl: string;
     videoUrl: string;
   }>;

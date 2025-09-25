@@ -19,7 +19,7 @@ import { getCardById } from '@/api/card';
 import type { OfferDuration, OfferTarget } from '@/api/offer/types';
 
 
-const DURATIONS: OfferDuration[] = [24, 48, 72];
+const DURATIONS: OfferDuration[] = [1, 2, 3] as const; // 전송용 (일 단위) 
 const AFTER_URL = '/profile/my/dashboard';
 
 export default function CardOfferDialog() {
@@ -30,14 +30,14 @@ export default function CardOfferDialog() {
   // form
   const [mode, setMode] = useState<'card' | 'nft'>('card');
   const [price, setPrice] = useState<string>('');
-  const [duration, setDuration] = useState<OfferDuration>(24);
+  const [duration, setDuration] = useState<OfferDuration>(1); // 일 단위
   const [nftId, setNftId] = useState<number | undefined>(undefined);
   
 
   useEffect(() => {
     if (!isOpen) return;
     setMode(storeMode ?? 'card');
-    setDuration(24);
+    setDuration(1);
     setPrice('');
     setNftId(storeNftId ?? undefined);
   }, [isOpen, storeMode, storeNftId]);
@@ -91,7 +91,7 @@ export default function CardOfferDialog() {
 
   const onSubmit = async () => {
     if (!user) {
-      alert('로그인 후 이용 가능합니다.');
+      toast.error('로그인 후 이용 가능합니다'); 
       close();
       return;
     }
@@ -118,22 +118,22 @@ export default function CardOfferDialog() {
         await mNft.mutateAsync({ nftId: nftId as number, price: priceValue, duration });
       }
       // alert('오퍼 완료! 오퍼/대시보드에서 상태를 확인할 수 있습니다');
-      // close();
       toast.success('오퍼 완료! 오퍼/대시보드 페이지로 이동합니다!');
-      router.replace(AFTER_URL); // 뒤로가기 시 모달로 안 돌아오게 하려면 replace
+      close();
+      router.push(AFTER_URL); 
       // router.replace(AFTER_URL); // 뒤로가기 시 모달로 안 돌아오게 하려면 replace
     } catch (e: any) {
       const s = e?.status ?? e?.response?.status;
       if (s === 401 || s === 403) {
-        alert('로그인이 필요합니다');
+        toast.error('로그인이 필요합니다');
         close();
         return;
       }
       if (isDuplicateOfferError(e)) {
-        alert('이미 보낸 오퍼가 진행 중입니다');
+        toast.error('이미 보낸 오퍼가 진행 중입니다');
         return;
       }
-      alert('오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
+      toast.error('오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
     }
   };
 
@@ -277,7 +277,7 @@ export default function CardOfferDialog() {
             <SelectContent>
               {DURATIONS.map((d) => (
                 <SelectItem key={d} value={String(d)}>
-                  {d}시간
+                  {d*24}시간
                 </SelectItem>
               ))}
             </SelectContent>

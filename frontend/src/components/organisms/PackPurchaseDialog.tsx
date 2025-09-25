@@ -7,6 +7,8 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { usePurchase } from '@/store/purchase';
 import QuantityStepper from '@/components/molecules/QuantityStepper';
 import { Loader2 } from 'lucide-react';
+import BlockchainProcessingOverlay from './BlockchainProcessingOverlay';
+
 
 const FEE_RATE = 0.01;
 
@@ -21,6 +23,7 @@ export default function PackPurchaseDialog() {
   const processing = status === 'processing';
 
   return (
+    <>
     <Dialog open={open} onOpenChange={(v) => !v && close()}>
       <DialogContent className="max-w-md">
         <DialogHeader className="text-center space-y-1 sm:text-center">
@@ -85,6 +88,8 @@ export default function PackPurchaseDialog() {
           {processing ? <span className="inline-flex items-center gap-2"><Loader2 className="size-4 animate-spin" />구매 처리 중</span> : '구매'}
         </Button>
       </DialogContent>
-    </Dialog>
+    </Dialog>    
+    {processing && <BlockchainProcessingOverlay />}  {/* ← 여기 */}
+    </>
   );
 }
