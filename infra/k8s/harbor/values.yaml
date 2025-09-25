@@ -14,18 +14,16 @@ expose:
       core: harbor.kduck.store
 
 externalURL: https://harbor.kduck.store
-harborAdminPassword: "ChangeMe_123!" # 설치 후 UI에서 즉시 변경
+harborAdminPassword: "ChangeMe_123!"  # 설치 직후 UI에서 반드시 변경
 
-# 단일 노드 환경 기본 PVC 사이즈 (필요시 증설)
 persistence:
   persistentVolumeClaim:
-    registry: { size: 20Gi }
-    chartmuseum: { size: 5Gi } # (차트 사용 안하면 무시됨)
+    registry:   { size: 20Gi }
+    database:   { size: 5Gi }
+    redis:      { size: 2Gi }
+    trivy:      { size: 5Gi }
     jobservice:
-      jobLog: { size: 2Gi }
-    database: { size: 5Gi }
-    redis: { size: 2Gi }
-    trivy: { size: 5Gi }
+      jobLog:   { size: 2Gi }
 
 notary:
   enabled: false

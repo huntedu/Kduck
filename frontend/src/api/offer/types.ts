@@ -2,7 +2,7 @@
 
 export type OfferType = 'CARD' | 'NFT';
 export type OfferStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELED' | 'EXPIRED';
-export type OfferDuration = 24 | 48 | 72;
+export type OfferDuration = 1 | 2 | 3;
 
 export interface OfferDTO {
   id: number;
@@ -38,7 +38,7 @@ export interface Offer {
 
 export interface OfferCreateCommon {
   price: number;            // 정수(소보로)
-  duration: OfferDuration;  // 시간
+  duration: OfferDuration;  // 일 단위
   // buyerId: number;          // FE의 로그인 사용자 id
 }
 

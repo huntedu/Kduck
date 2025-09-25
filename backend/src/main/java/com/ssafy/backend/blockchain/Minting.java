@@ -8,6 +8,7 @@ import org.web3j.abi.FunctionReturnDecoder;
 import org.web3j.abi.TypeReference;
 import org.web3j.abi.datatypes.Address;
 import org.web3j.abi.datatypes.Bool;
+import org.web3j.abi.datatypes.DynamicArray;
 import org.web3j.abi.datatypes.Utf8String;
 import org.web3j.abi.datatypes.generated.Bytes32;
 import org.web3j.abi.datatypes.generated.Uint256;
@@ -38,8 +39,8 @@ public class Minting {
     @Value("${web3.operator}")      private String operator;  //관리자 지갑 주소
 
     // ==== EIP-1559 기본값 ====
-    @Value("${GAS_LIMIT:500000}")     private BigInteger gasLimit;
-    @Value("${MAX_FEE_GWEI:40}")      private long maxFeeGweiDefault;      // 레거시 fallback
+    @Value("${GAS_LIMIT:5000000}")     private BigInteger gasLimit;
+    @Value("${MAX_FEE_GWEI:400}")      private long maxFeeGweiDefault;      // 레거시 fallback
     @Value("${PRIORITY_FEE_GWEI:35}") private long priorityFeeGweiDefault; // tip 바닥값(gwei)
 
     private Web3j web3j;
@@ -58,11 +59,11 @@ public class Minting {
     }
 
     /** 단일 민팅 */
-    public Map<String, Object> mintOne(String to, String uri, String metahash) {
+    public Map<String, Object> mintOne(String to, String uri) {
         try {
             String data = FunctionEncoder.encode(new org.web3j.abi.datatypes.Function(
                     "mint",
-                    List.of(new Address(to), new Utf8String(uri), new Bytes32(Numeric.hexStringToByteArray(metahash))),
+                    List.of(new Address(to), new Utf8String(uri)),
                     List.of()
         ));
 
@@ -73,22 +74,67 @@ public class Minting {
         String txHash = sent.getTransactionHash();
         TransactionReceipt r = receipt.waitForTransactionReceipt(txHash);
         String tokenId = extractTokenIdFromReceipt(r).orElse("unknown");
-        return Map.of("ok", true, "txHash", txHash, "tokenId", tokenId, "to", to, "tokenUri", uri, "tokenHash", metahash);
+        return Map.of("ok", true, "txHash", txHash, "tokenId", tokenId, "to", to, "tokenUri", uri);
         } catch (Exception e) {
                 return Map.of("ok", false, "error", "MINT_INTERNAL_ERROR: " + e.getMessage());
         }
     }    
 
-    /* 배치 민팅 
-    @PostMapping("/batch")
-    public Map<String, Object> mintBatch(@RequestParam String to, @RequestBody List<String> uris) throws Exception {
-        List<Map<String, Object>> results = new ArrayList<>();
-        for (String uri : uris) {
-            results.add(mintOne(to, uri));
-            TimeUnit.MILLISECONDS.sleep(300); // RPC rate limit 완화
+    // === 배치 민팅 (no metahash) ===
+    public Map<String, Object> mintBatch(String to, List<String> uris) {
+        try {
+            if (uris == null || uris.isEmpty()) {
+                return Map.of("ok", false, "error", "MINT_BATCH_EMPTY_URIS");
+            }
+
+            // string[] 인코딩
+            List<Utf8String> arr = uris.stream().map(Utf8String::new).toList();
+            DynamicArray<Utf8String> dataArr = new DynamicArray<>(Utf8String.class, arr);
+
+            var fn = new org.web3j.abi.datatypes.Function(
+                    "batchMint",
+                    List.of(new Address(to), dataArr),
+                    List.of()
+            );
+            String data = FunctionEncoder.encode(fn);
+
+            EthSendTransaction sent = sendWithRetry(contractAddr, data, BigInteger.ZERO);
+            if (sent.hasError()) {
+                return Map.of("ok", false, "error", "RPC_ERROR: " + sent.getError().getMessage());
+            }
+
+            String txHash = sent.getTransactionHash();
+            TransactionReceipt r = receipt.waitForTransactionReceipt(txHash);
+            if (!r.isStatusOK()) {
+                return Map.of(
+                        "ok", false,
+                        "error", "TX_FAIL status=" + r.getStatus(),
+                        "txHash", txHash,
+                        "logs", r.getLogs()
+                );
+            }
+
+            // 모든 Transfer 이벤트에서 tokenId 추출 (from=0x0 체크는 느슨/제거)
+            List<String> tokenIds = extractTokenIdsFromReceiptAllTransfers(r);
+
+            if (tokenIds.size() != uris.size()) {
+                // 디버깅을 위해 로그/토픽까지 같이 반환
+                return Map.of(
+                        "ok", false,
+                        "error", "MINT_BATCH_SIZE_MISMATCH: got=" + tokenIds.size() + " expect=" + uris.size(),
+                        "txHash", txHash,
+                        "tokenIds", tokenIds,
+                        "uris", uris,
+                        "logs", r.getLogs()
+                );
+            }
+
+            return Map.of("ok", true, "txHash", txHash, "tokenIds", tokenIds, "uris", uris, "to", to);
+
+        } catch (Exception e) {
+            return Map.of("ok", false, "error", "MINT_BATCH_INTERNAL_ERROR: " + e.getMessage());
         }
-        return Map.of("count", results.size(), "results", results);
-    } */
+    }
 
     /** 전송 (safeTransferFrom) */
     public String transfer(String from, String to, BigInteger tokenId, String ownerPkOrNull) throws Exception {
@@ -241,6 +287,28 @@ public class Minting {
             }
         }
         return Optional.empty();
+    }
+
+    /** 배치용: 모든 Transfer 이벤트에서 tokenId 수집 (from==0x0 강제 미검사; 체인별 패딩/대소문자 이슈 회피) */
+    private List<String> extractTokenIdsFromReceiptAllTransfers(TransactionReceipt r) {
+        List<String> out = new ArrayList<>();
+        if (r == null || r.getLogs() == null) return out;
+
+        for (Log log : r.getLogs()) {
+            List<String> topics = log.getTopics();
+            if (topics == null || topics.size() < 4) continue;
+            // Transfer(address,address,uint256)
+            if (!TRANSFER_SIG.equalsIgnoreCase(topics.get(0))) continue;
+
+            String tokenIdHex = topics.get(3);
+            try {
+                String id = new BigInteger(tokenIdHex.substring(2), 16).toString();
+                out.add(id);
+            } catch (Exception ignore) {
+                // 필요하면 여기서 System.out.println("TOKENID_PARSE_FAIL log="+log);로 추가 디버깅
+            }
+        }
+        return out;
     }
 
     private static BigInteger gwei(long g) {
