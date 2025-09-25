@@ -1,4 +1,16 @@
 // src/api/user/types.ts
+export type nft = {
+  nftId: number;
+  cardId: number;
+  title: string;
+  artistName: string;
+  provider: string;
+  seiralNum: number;
+  nftImageUrl: string;
+  nftVideoUrl: string;
+  status: string;
+  listingId: number | null;
+}
 
 // /api/auth/me
 export interface Me {
@@ -30,17 +42,6 @@ export interface User {
   nfts?: nft[];
 }
 
-export type nft = {
-  nftId: number;
-  cardId: number;
-  title: string;
-  artistName: string;
-  provider: string;
-  seiralNum: number;
-  nftImageUrl: string;
-  status: string;
-  listingId: number | null;
-}
 
 // /api/user/{userId}/summary (모달용)
 export type UserSummary = {
