@@ -44,6 +44,7 @@ const { data: txRes } = useQuery({
         seiralNum: cid,         // 표시는 임시로 cardId (메타 붙이면 교체)
         nftImageUrl: it.imgUrl,
         status: '',             // 상태 모르면 비움
+        listingId: null,       // 위시리스트에는 listingId 없음
       };
     }) ?? [];
   const entries: UserRecentTransactionItem[] = txRes?.items ?? [];

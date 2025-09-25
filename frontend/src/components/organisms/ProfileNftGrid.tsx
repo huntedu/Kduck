@@ -51,7 +51,7 @@ export function ProfileNftGrid({
           key={n.nftId}
           nft={n}
           showOfferButton={showOfferButton}
-          showWishlistActions={showWishlistActions}
+          showWishlistActions={false}
           showSelligButton={sellingButton}
           onView={onView}
           // onOffer={onOffer}

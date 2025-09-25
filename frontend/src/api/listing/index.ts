@@ -1,7 +1,7 @@
 // src/api/listing/index.ts
-
 import axiosInstance from '@/utils/axiosInstance';
-import { PurchaseResponse, PurchaseRequest, CancelListingRequest, Listing } from './types';
+import { PurchaseResponse, PurchaseRequest, ListingDetail } from './types';
+import { Listing } from '@/api/card/types';
 
 // 판매 취소 API
 export async function cancelListing(listingId: number, sellerId: number): Promise<void> {

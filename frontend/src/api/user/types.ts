@@ -39,6 +39,7 @@ export type nft = {
   seiralNum: number;
   nftImageUrl: string;
   status: string;
+  listingId: number | null;
 }
 
 // /api/user/{userId}/summary (모달용)
