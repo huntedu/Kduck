@@ -75,7 +75,7 @@ public class UserService {
         if (!SoboruWalletRepository.existsByUserId(saved.getId())) {
             SoboruWallets soboruwallet = SoboruWallets.builder()
                 .userId(saved.getId())
-                .balance(BigDecimal.valueOf(1000000)) // 초기 잔액 0
+                .balance(BigDecimal.valueOf(50000)) // 초기 잔액 0
                 .build();
             try {
                 SoboruWalletRepository.save(soboruwallet);
