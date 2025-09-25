@@ -1,0 +1,13 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: soboro-tls
+  namespace: soboro
+spec:
+  secretName: soboro-tls
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt-prod
+  dnsNames:
+    - www.kduck.store
+    - kduck.store

@@ -11,24 +11,32 @@ metadata:
     nginx.ingress.kubernetes.io/hsts-max-age: "31536000"
     nginx.ingress.kubernetes.io/hsts-include-subdomains: "true"
     nginx.ingress.kubernetes.io/hsts-preload: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "200m"
 spec:
+  ingressClassName: nginx
   tls:
-    - hosts: ["www.kduck.store", "kduck.store"]
+    - hosts:
+        - www.kduck.store
+        - kduck.store
       secretName: soboro-tls
   rules:
     - host: www.kduck.store
       http:
         paths:
-          # 1) 백엔드: /api → backend:8080
-          - path: /api
+          - path: /swagger-ui
             pathType: Prefix
             backend:
               service:
                 name: backend
                 port:
                   number: 8080
-
-          # 2) Jenkins: /jenkins → jenkins:8080
+          - path: /v3
+            pathType: Prefix
+            backend:
+              service:
+                name: backend
+                port:
+                  number: 8080
           - path: /jenkins
             pathType: Prefix
             backend:
@@ -36,8 +44,6 @@ spec:
                 name: jenkins
                 port:
                   number: 8080
-
-          # 3) 프런트: 나머지 전부 → frontend:3000
           - path: /
             pathType: Prefix
             backend:
