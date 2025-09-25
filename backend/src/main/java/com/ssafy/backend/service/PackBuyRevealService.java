@@ -474,9 +474,9 @@ public class PackBuyRevealService {
                 String animationIpfs = buildIpfsUri(picked.getVideoCid(), safe(picked.getVideoFilename()));
                 String imageIpfs     = buildIpfsUri(picked.getImgCid(),   safe(picked.getImgFilename()));
 
-                // 필요 시 사용: 게이트웨이 URL (현재 미사용)
-                // String imageUrl = ipfsService.toIpfsUrl(picked.getImgCid(), picked.getImgFilename());
-                // String videoUrl = ipfsService.toIpfsUrl(picked.getVideoCid(), picked.getVideoFilename());
+                String imageUrl = ipfsService.toIpfsUrl(picked.getImgCid(), picked.getImgFilename());
+                String videoUrl = ipfsProxyController.buildProxyUrl(picked.getVideoCid(), picked.getVideoFilename());
+
 
                 String metadataJson = buildMetadataJson(
                         safe(picked.getTitle(), "Card #" + picked.getId()),
@@ -502,7 +502,9 @@ public class PackBuyRevealService {
                         picked.getId().longValue(),
                         serial,
                         imageIpfs,
-                        animationIpfs
+                        animationIpfs,
+                        imageUrl,
+                        videoUrl
                 ));
             }
 
@@ -553,8 +555,8 @@ public class PackBuyRevealService {
                         nft.getId(),
                         nft.getSerialNum(),
                         null,               // title 미사용
-                        ctx.imageIpfs,
-                        ctx.animationIpfs
+                        ctx.imageUrl,
+                        ctx.videoUrl
                 ));
             }
 
@@ -678,12 +680,16 @@ public class PackBuyRevealService {
         final int serial;
         final String imageIpfs;
         final String animationIpfs;
+        final String imageUrl;
+        final String videoUrl;
 
-        MintCtx(long cardId, int serial, String imageIpfs, String animationIpfs) {
+        MintCtx(long cardId, int serial, String imageIpfs, String animationIpfs, String imageUrl, String videoUrl) {
             this.cardId = cardId;
             this.serial = serial;
             this.imageIpfs = imageIpfs;
             this.animationIpfs = animationIpfs;
+            this.imageUrl = imageUrl;
+            this.videoUrl = videoUrl;
         }
     }
 }
