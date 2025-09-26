@@ -31,7 +31,7 @@ public interface NftRepository extends JpaRepository<NFT, Long> {
     from NFT n
     join User u on u.id = n.ownerId
     where n.cardId = :cardId
-    order by n.serialNum asc
+    order by n.createdAt desc
 """)
     List<NftOwnerDto> findOwnersByCardId(@Param("cardId") Long cardId);
 
