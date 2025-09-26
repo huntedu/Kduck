@@ -5,6 +5,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/sonner';
 import { Navbar } from '@/components/organisms/Navbar';
 import SiteNotice from '@/components/organisms/SiteNotice';
+import type { Metadata } from 'next'
 
 
 const themeInitScript = `
@@ -18,6 +19,14 @@ const themeInitScript = `
   } catch (_) {}
 })();
 `;
+
+export const metadata: Metadata = {
+  title: 'Kduck | 팬덤 NFT 마켓플레이스',
+  description: '내 아이돌의 NFT를 체인 속에 저장!',
+  icons: {
+    icon: '/kduck-favicon.png',
+  },
+}
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   return (
