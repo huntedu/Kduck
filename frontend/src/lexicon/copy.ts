@@ -13,6 +13,8 @@ const lexicon = {
   PUBLIC_SECTION: "공개된 카드팩",
   PUBLIC_SECTION_DESC: "공개된 카드팩은 바로 구매 가능하며 품절·기간 종료 시 판매가 종료됩니다",
   SOBORO_DESC: "",
+  OFFER_DESC: "오퍼를 관리하는 공간입니다",
+  OFFER_NOTICE:"오퍼는 유저 간 자유로운 NFT 거래 방식입니다\n오퍼 수락 시 수수료가 차감되고 자동 정산됩니다\n거래 완료 시 수수료의 일부는 아티스트의 수익으로 귀속됩니다\n안전한 소보로로 신뢰할 수 있는 거래를 경험하세요",
 } as const
 
 export type CopyKey = keyof typeof lexicon;

@@ -143,8 +143,10 @@ export default function CardOfferDialog() {
     <Dialog open={isOpen} onOpenChange={(o) => (!o ? close() : null)}>
       <DialogContent className="max-w-md">
         <DialogHeader className="text-center space-y-1 sm:text-center">
-          <DialogTitle className='text-2xl font-bold'>오퍼 모달</DialogTitle>
-          <DialogDescription className="text-muted-foreground"> 오퍼로 원하는 카드를 획득하세요 </DialogDescription>
+          <DialogTitle className='text-2xl font-bold'>오퍼 보내기</DialogTitle>
+          <DialogDescription className="text-muted-foreground">
+            오퍼로 원하는 카드를 획득하세요
+          </DialogDescription>
         </DialogHeader>
 
         {/* 1. 오퍼 대상 카드 */}
@@ -294,7 +296,7 @@ export default function CardOfferDialog() {
         </section>
 
         {/* actions */}
-        <div className="mt-4 flex gap-2">
+        <div className="mt-4 flex gap-7">
           <Button variant="outline" className="flex-1 btn" onClick={close} disabled={loading}>
             취소
           </Button>

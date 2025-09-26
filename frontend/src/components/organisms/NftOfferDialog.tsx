@@ -76,7 +76,7 @@ export default function NftOfferDialog() {
     <Dialog open={open} onOpenChange={(o) => (!o ? close() : null)}>
       <DialogContent className="max-w-md">
         <DialogHeader className="text-center space-y-1 sm:text-center">
-          <DialogTitle className="text-2xl font-bold">오퍼 모달</DialogTitle>
+          <DialogTitle className="text-2xl font-bold">오퍼 보내기</DialogTitle>
           <DialogDescription className="text-muted-foreground">
             오퍼로 원하는 NFT를 획득하세요
           </DialogDescription>
