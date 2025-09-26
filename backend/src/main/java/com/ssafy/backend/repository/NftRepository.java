@@ -16,7 +16,7 @@ import java.util.Optional;
 
 public interface NftRepository extends JpaRepository<NFT, Long> {
 
-    List<NFT> findByOwnerId(Integer ownerId);
+    List<NFT> findByOwnerIdOrderByCreatedAtDesc(Integer ownerId);
 
     @Query("""
     select new com.ssafy.backend.dto.NftOwnerDto(
@@ -31,7 +31,7 @@ public interface NftRepository extends JpaRepository<NFT, Long> {
     from NFT n
     join User u on u.id = n.ownerId
     where n.cardId = :cardId
-    order by n.createdAt desc
+    order by n.serialNum asc
 """)
     List<NftOwnerDto> findOwnersByCardId(@Param("cardId") Long cardId);
 
