@@ -97,4 +97,13 @@ public interface OfferRepository extends JpaRepository<Offer, Integer> {
     boolean existsPendingByBuyerAndCard(@Param("buyerId") Integer buyerId,
                                         @Param("cardId") Integer cardId);
 
+    @Query("""
+        select (count(o) > 0)
+        from Offer o
+        where (o.buyer.id = :userId or o.seller.id = :userId)
+          and o.status in :status
+    """)
+    boolean existsActiveByUserId(@Param("userId") Integer userId,
+                                 @Param("status") OfferStatus status);
+
 }

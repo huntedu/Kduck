@@ -7,6 +7,7 @@ import com.ssafy.backend.service.UserService;
 import com.ssafy.backend.kms.KmsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -21,6 +22,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.time.ZoneId;
+import java.util.HashMap;
 import java.util.Map;
 
 @RestController
@@ -74,8 +76,28 @@ public class UserController {
     @DeleteMapping("/{userId}")
     @Operation(summary = "유저 삭제")
     public ResponseEntity<?> delete(@PathVariable Integer userId) {
-        userService.delete(userId);
-        return ResponseEntity.ok().build();
+        Map<String, Object> body = new HashMap<>();
+        try {
+            userService.delete(userId);
+            body.put("code", 200);
+            body.put("message", "유저가 정상적으로 삭제되었습니다.");
+            return ResponseEntity.ok(body);
+
+        } catch (EntityNotFoundException e) {
+            body.put("code", 404);
+            body.put("message", e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+
+        } catch (IllegalStateException e) {
+            body.put("code", 409);
+            body.put("message", e.getMessage());
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+
+        } catch (Exception e) {
+            body.put("code", 500);
+            body.put("message", "서버 내부 오류가 발생했습니다.");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
+        }
     }
 
     @PatchMapping(value = "/{userId}/profile-image")
