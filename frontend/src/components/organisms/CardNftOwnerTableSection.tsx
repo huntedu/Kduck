@@ -17,7 +17,7 @@ export function CardNftOwnerTableSection({ nftOwners, card, searchTerm }: CardNf
   const myUserId = useMyUserId();
 
   return (
-    <section className="rounded-xl border-gradient p-6 mt-8 bg-white dark:bg-black">
+    <section className="rounded-xl border-gradient p-6 mt-2 bg-white dark:bg-black">
       <div className="rounded-xl m-1 max-h-[415px] min-h-[415px] overflow-y-auto">
         <table className="w-full text-base">
           <thead className="sticky top-0 bg-gray-50 border-b">
