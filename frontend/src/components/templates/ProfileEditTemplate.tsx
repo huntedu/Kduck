@@ -55,6 +55,7 @@ export default function ProfileEditTemplate({ initial }: { initial: ProfileEditI
     setEmail(initial.email);
     setProfileImageUrl(initial.profileImageUrl);
     setFile(null);
+    setIsEditing(false);
   }, [initial]);
 
   // 파일 선택 시 (미리보기만 갱신, 실제 업로드는 save 시점)
