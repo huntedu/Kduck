@@ -5,7 +5,8 @@ import {
   PackDetailResponse,
   CreatePackRequest,
   CreatePackResponse,
-  PackOpenResponse
+  PackOpenResponse,
+  PackCountInfo,
 } from './types';
 
 
@@ -61,3 +62,15 @@ export async function openPack(params: {
   // }
   return data;
 }
+
+// 팩 잔여 한도 조회
+export async function getPackCount(packId: number): Promise<PackCountInfo> {
+  const { data } = await axiosInstance.get(`/pack/count/${packId}`);        
+  return {                                                                  
+    packId: Number(data.packId),
+    userId: Number(data.userId),
+    perWalletLimit: Number(data.perWalletLimit),
+    purchasedCount: Number(data.purchasedCount),
+    remainingCount: Math.max(0, Number(data.remainingCount)), // 음수 방지
+  };                                                                         
+}   
