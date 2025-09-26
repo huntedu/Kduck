@@ -62,4 +62,13 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
            where l.status = :status
            """)
     long findstatusAllcount(@Param("status") ListingStatus status);
+
+    @Query("""
+        select (count(l) > 0)
+        from Listing l
+        where l.seller.id = :userId
+          and l.status = com.ssafy.backend.enums.ListingStatus.ACTIVE
+          and l.expiresAt > CURRENT_TIMESTAMP
+    """)
+    boolean existsActiveBySellerId(@Param("userId") Integer userId);
 }
