@@ -25,6 +25,9 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -351,4 +354,22 @@ public class UserService {
 
         return new UserDtos.UserRecentTransactionsSimpleResponse(items);
     }
+
+    private static final ZoneId DEFAULT_ZONE = ZoneId.of("Asia/Seoul");
+    private static final BigDecimal DAILY_AMOUNT = new BigDecimal("10000");
+
+    @Transactional
+    public UserDtos.CheckinResponse checkin(Integer userId, ZoneId userZoneOpt) {
+        ZoneId zone = userZoneOpt != null ? userZoneOpt : DEFAULT_ZONE;
+        LocalDate today = LocalDate.now(zone);
+
+        int updated = SoboruWalletRepository.addDailyBonusIfEligible(userId, DAILY_AMOUNT, today);
+        boolean granted = (updated == 1);
+
+        ZonedDateTime nextEligibleAt = today.plusDays(1).atStartOfDay(zone);
+
+        String message = granted ? "granted" : "duplicate";
+        return new UserDtos.CheckinResponse(today, granted, message, nextEligibleAt.toOffsetDateTime().toString());
+    }
+
 }

@@ -2,11 +2,14 @@ package com.ssafy.backend.controller;
 
 import com.ssafy.backend.blockchain.WalletGenerator;
 import com.ssafy.backend.dto.UserDtos;
+import com.ssafy.backend.security.UserPrincipal;
 import com.ssafy.backend.service.UserService;
 import com.ssafy.backend.kms.KmsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import software.amazon.awssdk.services.kms.model.DecryptRequest;
 import software.amazon.awssdk.services.kms.model.DecryptResponse;
 
@@ -17,6 +20,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.time.ZoneId;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/user")
@@ -102,5 +107,27 @@ public class UserController {
     public String decrypt(@RequestBody String encryptedValue) {
         // 암호문 그대로 바디에 보내면 복호화해서 리턴
         return kmsService.decrypt(encryptedValue);
+    }
+
+    @PostMapping("/checkin")
+    public ResponseEntity<?> checkin(@AuthenticationPrincipal UserPrincipal principal, @RequestHeader(value = "X-Timezone", required = false) String tzHeader) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(java.util.Map.of("message", "Unauthenticated"));
+        }
+
+        Integer userId = Integer.valueOf(principal.getUserId());
+        ZoneId zone = tzHeader != null ? ZoneId.of(tzHeader) : null;
+        UserDtos.CheckinResponse resp = userService.checkin(userId, zone);
+
+        if (resp.granted()) {
+            return ResponseEntity.ok(resp);
+        } else {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                    "code", "CHECKIN_DUPLICATE",
+                    "message", "이미 오늘 출석 보상을 수령했습니다."
+            ));
+        }
+
     }
 }
