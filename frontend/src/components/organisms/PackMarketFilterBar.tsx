@@ -28,7 +28,7 @@ export default function PackMarketFilterBar({ packs }: PackMarketFilterBarProps)
           <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="NFT, 아티스트 검색"
+            placeholder="팩, 아티스트 이름 검색"
             className="w-full"
           />
         </div>
@@ -54,6 +54,7 @@ export default function PackMarketFilterBar({ packs }: PackMarketFilterBarProps)
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="latest">최신순</SelectItem>
+              <SelectItem value="oldest">오래된순</SelectItem>
               <SelectItem value="price_desc">가격높은순</SelectItem>
               <SelectItem value="price_asc">가격낮은순</SelectItem>
             </SelectContent>

@@ -37,7 +37,7 @@ export function CardDetailInfoCard({ card, listings, nftOwners }: CardDetailInfo
           size="sm"
           variant="icon-overlay"
         />
-        <span className="text-sm text-gray-600 select-none">{isLoading ? "..." : wishCount}</span>
+        <span className="text-sm font-semibold text-gray-600 select-none dark:text-white">{isLoading ? "..." : wishCount}</span>
       </div>
 
       <CardDetailInfoBody

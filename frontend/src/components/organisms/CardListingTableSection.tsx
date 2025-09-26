@@ -8,6 +8,7 @@ import { useCardPurchase } from "@/store/cardPurchase";
 import { cancelListing } from "@/api/listing";
 import { useMyUserId } from "@/hooks/useMyUserId";
 import { CardListingListSectionProps } from "@/types/card";
+import SoboroIcon from "@/components/atoms/SoboroIcon";
 
 interface CardListingTableSectionProps extends CardListingListSectionProps {
   searchTerm: string;
@@ -77,7 +78,10 @@ export function CardListingTableSection({ listings, card, searchTerm }: CardList
                     <span>{listing.userName}</span>
                   </td>
                   <td className="py-4 text-lg font-mono text-gray-700 text-center dark:!text-gray-200">#{listing.nftSerialNumber}</td>
-                  <td className="py-4 text-lg text-gray-700 text-center dark:text-gray-300">{listing.price.toLocaleString()} 소보로</td>
+                  <td className="py-4 text-lg text-gray-700 text-center dark:text-gray-300">
+                    <SoboroIcon value={listing.price} size={30} className="!text-gray-600 dark:!text-gray-300 !font-medium"/>
+                    {/* {listing.price.toLocaleString()} 소보로 */}
+                  </td>
                   <td className="py-4 text-center">
                     {myUserId === listing.sellerId ? (
                       <button
@@ -91,7 +95,7 @@ export function CardListingTableSection({ listings, card, searchTerm }: CardList
                             }
                           }
                         }}
-                        className="px-5 py-3 rounded bg-gray-200 text-gray-700 hover:bg-gray-300 transition text-base font-medium leading-normal"
+                        className="px-5 py-3 rounded bg-gray-200 text-gray-700 hover:bg-gray-300 transition text-base font-medium leading-normal rounded-3xl"
                       >
                         판매취소
                       </button>
