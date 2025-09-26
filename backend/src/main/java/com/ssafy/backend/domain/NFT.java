@@ -24,7 +24,7 @@ public class NFT {
     @Column(name = "serial_num")
     private Integer serialNum;
 
-    @Column(name = "txhash", nullable = false, length = 66)
+    @Column(name = "txhash", nullable=false, length = 66)
     private String txHash;
 
     @Column(name = "price")

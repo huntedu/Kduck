@@ -85,7 +85,7 @@ public class UserController {
     @PatchMapping("/{userId}/role-provider")
     @Operation(summary = "유저 ROLE 변경 (→ PROVIDER)")
     public ResponseEntity<UserDtos.UserResponse> changeRole(
-            @PathVariable Integer userId
+            @PathVariable("userId") Integer userId
     ) {
         return ResponseEntity.ok(userService.changeRole(userId));
     }
