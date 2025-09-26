@@ -2,7 +2,7 @@
 import { create } from 'zustand';
 
 
-export type SortKey='latest'|'price_desc'|'price_asc';
+export type SortKey='latest'| 'oldest' | 'price_desc'|'price_asc';
 
 export type SaleFilter='all'|'onsale'|'soldout'|'ended';
 

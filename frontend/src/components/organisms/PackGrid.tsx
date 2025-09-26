@@ -25,6 +25,7 @@ export default function PackGrid({ packs }: PackGridProps) {
       })
       .sort((a, b) => {
         if (sort === "latest") return new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime();
+        if (sort === "oldest") return new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime();
         if (sort === "price_desc") return b.price - a.price;
         if (sort === "price_asc") return a.price - b.price;
         return 0;
