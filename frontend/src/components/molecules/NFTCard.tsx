@@ -6,7 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import type { MarketCard } from '@/types/nftMarket';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Flag, Star, Tag } from 'lucide-react';
+import { Flag, Star, Tag, Eye } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from "react";
@@ -129,7 +129,10 @@ export default function NFTCard({ nft }: { nft: MarketCard }) {
             className="w-full rounded-full bg-transparent border-gradient text-muted-foreground hover:bg-transparent"
             data-gb-hover
           >
-            <Link href={`/card/detail/${nft.id}`}>상세보기</Link>
+            <Link href={`/card/detail/${nft.id}`}>
+              <Eye className="h-4 w-4 mr-1" />
+              상세보기
+            </Link>
           </Button>
         </CardContent>
       </Card>
