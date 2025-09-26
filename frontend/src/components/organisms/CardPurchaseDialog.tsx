@@ -1,6 +1,5 @@
 // src/components/organisms/CardPurchaseDialog.tsx
 'use client';
-
 import Link from 'next/link';
 import { useCardPurchase } from '@/store/cardPurchase';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -9,6 +8,8 @@ import { Loader2, CreditCard, Clock } from 'lucide-react';
 import Image from 'next/image';
 import { getRemainingTime } from '@/utils/timeUtils';
 import { useState, useEffect } from 'react';
+import CardTradeProcessingOverlay from '@/components/organisms/CardTradeProcessingOverlay';
+
 
 export default function CardPurchaseDialog() {
 
@@ -48,21 +49,25 @@ export default function CardPurchaseDialog() {
   const total = price + fee;
 
   return (
+    <>
+    {/* NFT 거래 overlay */}
+    {status === 'processing' && <CardTradeProcessingOverlay />}
+
     <Dialog open={open} onOpenChange={(v) => !v && close()}>
       <DialogContent className="max-w-md">
         {/* [헤더] 구매 성공이 아닐 때만 보여주기 */}
         {status !== 'success' && (
           <DialogHeader className="text-center space-y-1 sm:text-center">
-            <DialogTitle className="text-2xl font-bold">카드 구매 모달</DialogTitle>
+            <DialogTitle className="text-2xl font-bold">카드 구매하기</DialogTitle>
             <DialogDescription>카드 소유자와 거래하기</DialogDescription>
           </DialogHeader>
         )}
 
-        {status === 'processing' && (
+        {/* {status === 'processing' && (
           <div className="text-center py-20 text-lg font-medium">
             NFT 소유권을 이전하는 중입니다. 곧 구매가 완료됩니다.
           </div>
-        )}
+        )} */}
 
         {status !== 'success' && status !== 'processing' && (
           <>
@@ -173,6 +178,7 @@ export default function CardPurchaseDialog() {
           </div>
         )}
       </DialogContent>
-    </Dialog>
+    </Dialog>    
+    </>
   );
 }
