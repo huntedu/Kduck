@@ -26,7 +26,7 @@ public class User extends BaseTimeEntity {
     @Column(name = "name", nullable = false, columnDefinition = "text")
     private String name;
 
-    @Column(name = "email", columnDefinition = "text")
+    @Column(name = "email", nullable = false, columnDefinition = "text")
     private String email;
 
     @Enumerated(EnumType.STRING)

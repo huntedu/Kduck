@@ -6,7 +6,6 @@ import com.ssafy.backend.blockchain.*;
 import com.ssafy.backend.domain.*;
 import com.ssafy.backend.dto.UserDtos;
 import com.ssafy.backend.enums.ListingStatus;
-import com.ssafy.backend.enums.OfferStatus;
 import com.ssafy.backend.enums.Role;
 import com.ssafy.backend.repository.*;
 import com.ssafy.backend.s3.S3StorageService;
@@ -52,7 +51,6 @@ public class UserService {
 
     private static final int RECENT_LIMIT = 20;
     private final ListingRepository listingRepository;
-    private final OfferRepository offerRepository;
     private final IpfsProxyController ipfsProxyController;
 
     @Transactional
@@ -142,28 +140,10 @@ public class UserService {
     }
 
     public void delete(Integer userId) {
-        User u = userRepository.findById(userId)
-                .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
-
-        if (listingRepository.existsActiveBySellerId(userId)) {
-            throw new IllegalStateException("활성 리스팅이 있어 유저를 삭제할 수 없습니다.");
+        if (!userRepository.existsById(userId)) {
+            throw new EntityNotFoundException("User not found: " + userId);
         }
-
-        if (offerRepository.existsActiveByUserId(userId, OfferStatus.PENDING)) {
-            throw new IllegalStateException("진행 중인 오퍼가 있어 유저를 삭제할 수 없습니다.");
-        }
-        User tombstone = u.toBuilder()
-                .name(u.getName() != null ? u.getName() : "삭제된 사용자")
-                .profileImageBucket(u.getProfileImageBucket())
-                .profileImageKey(u.getProfileImageKey())
-                .email(null)
-                .provider(null)
-                .walletAddress(null)
-                .walletPrivateKey(null)
-                .role(Role.USER)
-                .build();
-
-        userRepository.save(tombstone);
+        userRepository.deleteById(userId);
     }
 
     @Transactional
