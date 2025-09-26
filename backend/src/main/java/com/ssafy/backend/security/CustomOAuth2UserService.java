@@ -1,7 +1,6 @@
 package com.ssafy.backend.security;
 
-import com.ssafy.backend.blockchain.WalletGenerator;
-import com.ssafy.backend.blockchain.WalletInfo;
+import com.ssafy.backend.blockchain.*;
 import com.ssafy.backend.domain.SoboruWallets;
 import com.ssafy.backend.domain.User;
 import com.ssafy.backend.enums.AuthProvider;
@@ -30,6 +29,7 @@ import java.util.Map;
 public class CustomOAuth2UserService extends DefaultOAuth2UserService {
     private final UserRepository userRepository;
     private final WalletGenerator walletGenerator;
+    private final PolygonTransfer polygonTransfer;
     private final SoboruWalletRepository soboruWalletRepository;
     private final KmsService kmsService;
 
@@ -93,13 +93,20 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         if (!soboruWalletRepository.existsByUserId(user.getId())) {
             SoboruWallets soboruWallet = SoboruWallets.builder()
                     .userId(user.getId())
-                    .balance(BigDecimal.valueOf(50000))
+                    .balance(BigDecimal.valueOf(100000))
                     .build();
             try {
                 soboruWalletRepository.save(soboruWallet);
             } catch (DataIntegrityViolationException dup) {
                 log.warn("Wallet already created concurrently for userId={}", user.getId(), dup);
             }
+        }
+
+        try {
+            polygonTransfer.basicFunds(user.getWalletAddress());
+        } catch (Exception e) {
+            log.error("Failed to transfer basic funds to new wallet: {}", user.getWalletAddress(), e);
+            throw new IllegalStateException("기초 자본 송금 실패", e);
         }
 
         var authorities = List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));

@@ -168,7 +168,7 @@ public class UserService {
         //         .toList();
 
         // DB기반 NFT 목록 조회
-        List<NFT> nfts = nftRepository.findByOwnerId(userId);
+        List<NFT> nfts = nftRepository.findByOwnerIdOrderByCreatedAtDesc(userId);
 
         Set<Integer> cardIds = nfts.stream()
             .map(NFT::getCardId)

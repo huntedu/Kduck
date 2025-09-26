@@ -16,7 +16,7 @@ import java.util.Optional;
 
 public interface NftRepository extends JpaRepository<NFT, Long> {
 
-    List<NFT> findByOwnerId(Integer ownerId);
+    List<NFT> findByOwnerIdOrderByCreatedAtDesc(Integer ownerId);
 
     @Query("""
     select new com.ssafy.backend.dto.NftOwnerDto(

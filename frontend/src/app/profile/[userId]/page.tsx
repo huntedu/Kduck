@@ -59,6 +59,7 @@ export default function UserProfilePage() {
         provider: it.provider,
         seiralNum: cid,
         nftImageUrl: it.imgUrl ?? '/placeholder.png',
+        nftVideoUrl: it.videoUrl,
         status: '',
         listingId: null,
       };

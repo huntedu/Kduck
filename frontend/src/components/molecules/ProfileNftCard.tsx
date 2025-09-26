@@ -1,5 +1,6 @@
 //src/components/molecules/ProfileNftCard.tsx
 "use client";
+import { useState } from "react";
 import type { nft } from "@/api/user/types";
 import OfferButton from "@/components/atoms/OfferButton";
 import SellingButton from "@/components/atoms/SellingButton";
@@ -43,7 +44,12 @@ export function ProfileNftCard({
   const provider = nft.provider || "-";
   const seiralNum = nft.seiralNum || 0;
   const imageUrl = nft.nftImageUrl;
+  const nftVideoUrl = nft.nftVideoUrl;
   const detailHref = `/card/detail/${nft.cardId}`;
+
+  const [isHovered, setIsHovered] = useState(false);
+  const [videoError, setVideoError] = useState(false);
+  const [isVideoLoading, setIsVideoLoading] = useState(true);
 
   const openWithListing = useCardPurchase(s => s.openWithListing);
 
@@ -67,6 +73,7 @@ export function ProfileNftCard({
       console.error(error);
     }
   };
+  console.log(nft);
 
   return (
     <motion.div
@@ -79,23 +86,66 @@ export function ProfileNftCard({
       <Card className="overflow-hidden p-0 rounded-xl card-holo-outline backdrop-blur-md shadow-sm hover:shadow-lg gap-2">
         {/* 이미지 영역 (상세 링크) */}
         <Link href={detailHref} className="group block" aria-label={`${title} 상세로 이동`}>
-          <div className="relative w-full aspect-[2/3] overflow-hidden rounded-t-[inherit] bg-gray-100">
-            <Image
-              src={imageUrl}
-              alt={`${title} – ${artist}`}
-              fill
-              className="object-cover"
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              loading="lazy"
-            />
-            {showWishlistActions && (
-              <div className="absolute top-2 right-2 z-50 pointer-events-auto">
-                <WishToggleButton
-                  cardId={nft.cardId}
-                  size="sm"
-                  variant="icon-overlay"
+          <div
+            className="relative w-full aspect-[2/3] overflow-hidden rounded-t-[inherit] bg-gray-100"
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+          >
+            {isHovered && nftVideoUrl && !videoError ? (
+              <>
+                {isVideoLoading && (
+                  <Image
+                    src={imageUrl}
+                    alt={`${title} – ${artist}`}
+                    fill
+                    className="object-cover absolute inset-0"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    loading="lazy"
+                  />
+                )}
+                <video
+                  src={nftVideoUrl}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="absolute inset-0 w-full h-full object-cover z-10"
+                  onError={() => {
+                    setVideoError(true);
+                    setIsVideoLoading(false);
+                  }}
+                  onCanPlay={() => setIsVideoLoading(false)}
                 />
-              </div>
+                {showWishlistActions && (
+                  <div className="absolute top-2 right-2 z-50 pointer-events-auto">
+                    <WishToggleButton
+                      cardId={nft.cardId}
+                      size="sm"
+                      variant="icon-overlay"
+                    />
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                <Image
+                  src={imageUrl}
+                  alt={`${title} – ${artist}`}
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  loading="lazy"
+                />
+                {showWishlistActions && (
+                  <div className="absolute top-2 right-2 z-50 pointer-events-auto">
+                    <WishToggleButton
+                      cardId={nft.cardId}
+                      size="sm"
+                      variant="icon-overlay"
+                    />
+                  </div>
+                )}
+              </>
             )}
           </div>
         </Link>

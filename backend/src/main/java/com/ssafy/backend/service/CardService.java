@@ -72,7 +72,6 @@ public class CardService {
                     .videoFilename(videoFilename)
                     .quantity(0)
                     .currentQuantity(0)
-                    .idolId(null)
                     .build();
 
             Card saved = cardRepository.save(card);

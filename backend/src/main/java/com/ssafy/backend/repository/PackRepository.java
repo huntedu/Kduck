@@ -27,6 +27,8 @@ public interface PackRepository extends JpaRepository<Pack,Integer> {
         String  getCoverImageBucket();
         String  getCoverImageKey();
         String  getStatus();
+        Integer getPerWalletLimit();
+        Integer getPerPackLimit();
     }
 
     @Query(value = """
@@ -41,6 +43,8 @@ public interface PackRepository extends JpaRepository<Pack,Integer> {
       p.quantity           AS quantity,
       p.cover_image_bucket AS coverImageBucket,
       p.cover_image_key    AS coverImageKey,
+      p.per_wallet_limit AS perWalletLimit,
+      p.per_pack_limit AS perPackLimit,
       CASE
         WHEN p.starts_at IS NOT NULL AND p.starts_at >  CURRENT_TIMESTAMP THEN 'UPCOMING'
         WHEN p.ends_at   IS NOT NULL AND p.ends_at   <= CURRENT_TIMESTAMP THEN 'ENDED'
