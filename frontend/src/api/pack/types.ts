@@ -6,8 +6,8 @@ export interface Pack {
   packId: number;
   title: string;
   providerName: string;
-  userLimit: number; // 1인당 최대 구매 가능 수량
-  orderLimit: number; // 1회 최대 구매 가능 수량
+  userLimit: number;       // 1인당 최대 구매 가능 수량
+  orderLimit: number;      // 1회 최대 구매 가능 수량
   price: number;
   startsAt: string;        // ISO timestamp string
   endsAt: string;          // ISO timestamp string
@@ -126,3 +126,12 @@ export interface PackOpenResponse {
   openedAt?: string | null;
   items: PackOpenItem[];
 }
+
+// 잔여 한도 조회 응답 타입
+export interface PackCountInfo {
+  packId: number;              
+  userId: number;              
+  perWalletLimit: number;      
+  purchasedCount: number;      
+  remainingCount: number;       // = max(perWalletLimit - purchasedCount, 0)
+}    
