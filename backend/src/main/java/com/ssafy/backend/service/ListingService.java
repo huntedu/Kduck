@@ -2,21 +2,14 @@ package com.ssafy.backend.service;
 
 import com.ssafy.backend.IPFS.IPFSService;
 import com.ssafy.backend.blockchain.Minting;
-import com.ssafy.backend.domain.Listing;
-import com.ssafy.backend.domain.NFT;
-import com.ssafy.backend.domain.SoboruWallets;
-import com.ssafy.backend.domain.Transaction;
-import com.ssafy.backend.domain.User;
+import com.ssafy.backend.domain.*;
 import com.ssafy.backend.dto.ListingDtos;
 import com.ssafy.backend.enums.ListingStatus;
+import com.ssafy.backend.enums.OfferStatus;
 import com.ssafy.backend.enums.TransactionStatus;
 import com.ssafy.backend.enums.TransactionType;
 import com.ssafy.backend.kms.KmsService;
-import com.ssafy.backend.repository.ListingRepository;
-import com.ssafy.backend.repository.NftRepository;
-import com.ssafy.backend.repository.SoboruWalletRepository;
-import com.ssafy.backend.repository.TransactionRepository;
-import com.ssafy.backend.repository.UserRepository;
+import com.ssafy.backend.repository.*;
 import com.ssafy.backend.s3.S3UrlService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -43,6 +36,7 @@ public class ListingService {
     private final KmsService kmsService;
     private final UserRepository userRepository;
     private final NftRepository nftRepository;
+    private final OfferRepository offerRepository;
     private final S3UrlService s3UrlService;
 
     /* ===== 조회 ===== */
@@ -223,6 +217,33 @@ public class ListingService {
         nftRepo.save(nft);
         listingRepo.save(listing);
         txRepo.save(tx); // ✅ 거래내역 저장
+
+        now = new Timestamp(System.currentTimeMillis());
+        List<Offer> pendings = offerRepository.findPendingByNft(nft.getId());
+
+        // 배치별로 한 번만 환불하도록 batchId 수집
+        java.util.Set<String> touchedBatches = new java.util.HashSet<>();
+
+        for (Offer o : pendings) {
+            o.setStatus(OfferStatus.REJECTED);
+            o.setRejectedAt(now);
+            // 배치 없는 단일 오퍼는 즉시 환불
+            if (o.getBatchId() == null) {
+                SoboruWallets bw = walletRepo.findByUserIdForUpdate(o.getBuyer().getId())
+                        .orElseThrow(() -> new IllegalArgumentException("buyer wallet not found"));
+                bw.setBalance(bw.getBalance().add(o.getPrice()));
+                walletRepo.save(bw);
+            } else {
+                touchedBatches.add(o.getBatchId());
+            }
+        }
+        offerRepository.saveAll(pendings);
+
+        // 배치 오퍼 환불: “배치 전체가 종료되었고(=대기 없음), ACCEPTED도 없다”면 1회 환불
+        for (String batchId : touchedBatches) {
+            refundBatchIfClosedWithoutAcceptance(batchId);
+        }
+
     }
 
     public ListingDtos.ListingDetailRequest getListingById(Long listingId) {
@@ -242,5 +263,21 @@ public class ListingService {
 
         );
         return response;
+    }
+
+    private void refundBatchIfClosedWithoutAcceptance(String batchId) {
+        List<Offer> all = offerRepository.findByBatchId(batchId);
+        boolean anyAccepted = all.stream().anyMatch(o -> o.getStatus() == OfferStatus.ACCEPTED);
+        if (anyAccepted) return;
+        boolean anyPending = all.stream().anyMatch(o -> o.getStatus() == OfferStatus.PENDING);
+        if (anyPending) return;
+
+        Offer sample = all.get(0);
+        Integer buyerId = sample.getBuyer().getId();
+
+        SoboruWallets wallet = walletRepo.findByUserIdForUpdate(buyerId)
+                .orElseThrow(() -> new IllegalArgumentException("buyer wallet not found"));
+        wallet.setBalance(wallet.getBalance().add(sample.getPrice()));
+        walletRepo.save(wallet);
     }
 }
