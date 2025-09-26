@@ -13,6 +13,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { prefetchPackCount, usePackCount } from '@/hooks/usePackCount';
 import { toast } from 'sonner';
 
+
 const FEE_RATE = 0.01;
 type LimitReason = 'OUT_OF_STOCK'|'OVER_TOTAL_LIMIT'|'OVER_ONCE_LIMIT'|'PACK_UPCOMING'|'PACK_ENDED'|null;
 
@@ -64,7 +65,7 @@ export default function PackPurchaseDialog() {
       <Dialog open={open} onOpenChange={(v) => !v && close()}>
         <DialogContent className="max-w-md">
           <DialogHeader className="text-center space-y-1 sm:text-center">
-            <DialogTitle className="text-2xl">구매 모달</DialogTitle>
+            <DialogTitle className="text-2xl">카드팩 구매</DialogTitle>
             <DialogDescription className="text-muted-foreground">
               카드팩을 구매해 랜덤으로 카드 획득하기
             </DialogDescription>
@@ -85,7 +86,7 @@ export default function PackPurchaseDialog() {
                     <div className="truncate font-medium">{pack.title}</div>
                     <div className="text-xs text-muted-foreground">{pack.providerName}(Seller)</div>
                   </div>
-                  <span className="ml-auto text-xs rounded-full border px-2 py-0.5">
+                  <span className="ml-auto text-xs rounded-full border px-2 py-0.5 word-break">
                     남은 구매 횟수 {isLoading ? '—' : walletLeft} / 재고 {stockLeft} 
                   </span>
                 </div>

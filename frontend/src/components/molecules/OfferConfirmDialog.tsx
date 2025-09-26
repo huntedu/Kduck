@@ -31,19 +31,19 @@ const LABELS: Record<Variant, { title: string; description: string; confirm: str
     title: '이 오퍼를 수락할까요?',
     description: '수락 시 거래가 진행되며 수수료가 차감됩니다',
     confirm: '수락',
-    cancel: '아니오',
+    cancel: '닫기',
   },
   reject: {
     title: '이 오퍼를 거절할까요?',
     description: '거절 후에는 되돌릴 수 없습니다',
     confirm: '거절',
-    cancel: '아니오',
+    cancel: '닫기',
   },
   cancel: {
     title: '이 오퍼를 취소할까요?',
     description: '취소 후에는 되돌릴 수 없습니다',
     confirm: '취소',
-    cancel: '아니오',
+    cancel: '닫기',
   },
 };
 
@@ -85,16 +85,26 @@ export default function OfferConfirmDialog({
       <AlertDialogTrigger asChild>{enhancedTrigger}</AlertDialogTrigger>
 
       <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t.title}</AlertDialogTitle>
-          <AlertDialogDescription>{description ?? t.description}</AlertDialogDescription>
+        <AlertDialogHeader className="text-center space-y-1 sm:text-center mb-4">
+          <AlertDialogTitle>
+            {t.title}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {description ?? t.description}
+          </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={isDisabled}>{cancelText ?? t.cancel}</AlertDialogCancel>
+        <AlertDialogFooter className="grid grid-cols-2 gap-9">
+          <AlertDialogCancel 
+            disabled={isDisabled}
+            className="btn cursor-pointer"
+          >
+            {cancelText ?? t.cancel}
+          </AlertDialogCancel>
           <AlertDialogAction
             disabled={isDisabled}
             onClick={() => { if (isDisabled) return; onConfirm(); }}
+            className="btn-holo-fill cursor-pointer"
           >
             {confirmText ?? t.confirm}
           </AlertDialogAction>
