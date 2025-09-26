@@ -26,12 +26,12 @@ export default function RevealCard({ pack }: { pack: Pack }) {
         </div>
       </Link>
 
-      <CardContent className="px-5 pb-5 pt-0 space-y-3">
-        <div className="text-base font-semibold leading-tight">{pack.title}</div>
-        <div className="text-xs text-muted-foreground">{pack.providerName}</div>
+      <CardContent className="px-5 pb-5 pt-1 space-y-3">
+        <div className="text-base font-semibold leading-tight mb-2">{pack.title}</div>
+        <div className="text-xs text-muted-foreground mb-4">{pack.providerName}</div>
 
         {/* 가격 */}
-        <div className="flex items-baseline justify-between">
+        <div className="flex items-baseline justify-between mb-2">
           <span className="text-sm text-muted-foreground">가격</span>
           {/* <span className="text-lg font-bold"> */}
             {/* {Number(pack.price).toLocaleString()}{" "} */}
