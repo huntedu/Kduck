@@ -115,7 +115,7 @@ export default function NFTCard({ nft }: { nft: MarketCard }) {
               <>
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-semibold">{onSaleCount} / {total}</span>
-                  <span className="text-gray-500">(판매 중인 NFT 수 / 총 NFT 수)</span>
+                  <span className="text-gray-500 text-xs">판매 중인 NFT 수 / 총 NFT 수</span>
                 </div>
                 <Progress value={pct} className="h-2 rounded-full overflow-hidden bg-muted w-full" />
               </>
