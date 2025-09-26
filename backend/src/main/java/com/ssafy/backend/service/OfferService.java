@@ -4,6 +4,7 @@ import com.ssafy.backend.IPFS.IPFSService;
 import com.ssafy.backend.blockchain.Minting;
 import com.ssafy.backend.domain.*;
 import com.ssafy.backend.dto.OfferDtos;
+import com.ssafy.backend.enums.ListingStatus;
 import com.ssafy.backend.enums.OfferStatus;
 import com.ssafy.backend.enums.TransactionStatus;
 import com.ssafy.backend.enums.TransactionType;
@@ -37,6 +38,7 @@ public class OfferService {
     private final EntityManager em;
     private final Minting minting;
     private final KmsService kmsService;
+    private final ListingRepository listingRepository;
 
     @Transactional
     public OfferDtos.OfferResponse createNftOffer(OfferDtos.CreateNftOfferRequest request) {
@@ -345,6 +347,14 @@ public class OfferService {
 
         Timestamp now = Timestamp.valueOf(LocalDateTime.now());
         offer.setStatus(OfferStatus.ACCEPTED);
+
+        List<Listing> actives = listingRepository.findActiveByNftId(
+                nft.getId(), ListingStatus.ACTIVE, now
+        );
+        for (Listing l : actives) {
+            l.cancel();
+        }
+        listingRepository.saveAll(actives);
 
         nft.setOwnerId(offer.getBuyer().getId());
         nft.setPrice(offer.getPrice().doubleValue());
