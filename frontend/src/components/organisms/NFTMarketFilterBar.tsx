@@ -37,7 +37,7 @@ export default function NFTMarketFilterBar() {
           <Input
             value={localQ}
             onChange={(e) => setLocalQ(e.target.value)}
-            placeholder="NFT, 아티스트 검색"
+            placeholder="카드, 아티스트 이름 검색"
             className="pl-9"
             aria-label="검색"
           />
