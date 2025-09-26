@@ -147,22 +147,26 @@ export default function CardPurchaseDialog() {
         )}
 
         {status === 'success' && (
-          <div className="space-y-4 text-center">
+          <div className="space-y-7 text-center">
             <p className="text-lg font-semibold">구매가 완료되었습니다.</p>
-            <div className="flex justify-center gap-4">
+            <div className="grid grid-cols-2 gap-9 max-w-[290px] mx-auto">
               <Button onClick={() => {
                 resetStatus();
                 close();
                 // 마이페이지 이동
                 window.location.href = '/profile/my';
-              }}>
+              }}
+                className="btn-holo-fill cursor-pointer"
+              >
                 마이페이지로 이동
               </Button>
               <Button variant="outline" onClick={() => {
                 resetStatus();
                 close();
                 window.location.reload();
-              }}>
+              }}
+                className ="btn cursor-pointer"
+              >
                 창 닫기
               </Button>
             </div>
