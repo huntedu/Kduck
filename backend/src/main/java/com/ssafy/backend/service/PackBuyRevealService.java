@@ -101,8 +101,17 @@ public class PackBuyRevealService {
 
         // 🔧 메타데이터 임시 작업 루트
         Path metaRoot = createTempRoot();
-        Map<Long, Integer> editionCounters = new HashMap<>();
-        List<BuyRevealResponse.RevealedCard> revealed = new ArrayList<>(perPackDraws);
+
+        // 배치 민팅을 위한 버퍼 
+        int totalDraws = perPackDraws * qty;
+        List<String> tokenUris = new ArrayList<>(totalDraws);
+        List<MintCtx> ctxList  = new ArrayList<>(totalDraws);
+
+        // 응답용
+        List<BuyRevealResponse.RevealedCard> revealed = new ArrayList<>(totalDraws);
+
+        // Map<Long, Integer> editionCounters = new HashMap<>();
+        // List<BuyRevealResponse.RevealedCard> revealed = new ArrayList<>(perPackDraws);
 
 
         try {
@@ -185,27 +194,48 @@ public class PackBuyRevealService {
                     // 온체인 메타해시(선택): tokenUri의 keccak256
                     String metaHash = Hash.sha3(tokenUri);
 
-                    // ---------- (B) 민팅 ----------
-                    Map<String, Object> mintResult;
-                    try {
-                        mintResult = minting.mintOne(toAddress, tokenUri, metaHash);
-                    } catch (Exception e) {
-                        throw new IllegalStateException("MINT_RPC_FAILED", e);
-                    }
-                    if (!(Boolean) mintResult.getOrDefault("ok", false)) {
-                        throw new IllegalStateException("MINT_FAILED: " + mintResult.getOrDefault("error", "unknown"));
-                    }
-                    String onchainTokenId = String.valueOf(mintResult.get("tokenId"));
-                    String txHash = String.valueOf(mintResult.get("txHash"));
+                    tokenUris.add(tokenUri);
+
+                    ctxList.add(new MintCtx(
+                            picked.getId().longValue(),
+                            serial,
+                            imageIpfs,
+                            animationIpfs,
+                            imageUrl,
+                            videoUrl,
+                            picked.getTitle()
+                    ));
+                }
+            // (D) 배치 민팅
+            Map<String, Object> batchResult;
+            try {
+                batchResult = minting.mintBatch(toAddress, tokenUris);
+            } catch (Exception e) {
+                throw new IllegalStateException("MINT_BATCH_RPC_FAILED", e);
+            }
+            if (!(Boolean) batchResult.getOrDefault("ok", false)) {
+                throw new IllegalStateException("MINT_BATCH_FAILED: " + batchResult.getOrDefault("error", "unknown"));
+            }
+            @SuppressWarnings("unchecked")
+            List<String> tokenIds = (List<String>) batchResult.get("tokenIds");
+            String txHash = String.valueOf(batchResult.get("txHash"));
+
+            if (tokenIds == null || tokenIds.size() != tokenUris.size()) {
+                throw new IllegalStateException("MINT_BATCH_SIZE_MISMATCH");
+            }
+
+            for (int l = 0; l < tokenIds.size(); l++) {
+                    String onchainTokenId = tokenIds.get(l);
+                    MintCtx ctx = ctxList.get(l);
 
                     // ---------- (C) DB 반영 ----------
                     NFT nft = NFT.builder()
                             .tokenId(onchainTokenId)
-                            .serialNum(serial)
+                            .serialNum(ctx.serial)
                             .txHash(txHash)
                             .price(0.0d)
                             .createdAt(LocalDateTime.now())
-                            .cardId(picked.getId().longValue())
+                            .cardId(ctx.cardId)
                             .ownerId(userId)
                             .build();
                     nft = nftRepo.save(nft);
@@ -217,22 +247,19 @@ public class PackBuyRevealService {
                             .build();
                     revealItemRepo.save(item);
 
-                    revealed.add(new BuyRevealResponse.RevealedCard(nft.getCardId(), nft.getId(),nft.getSerialNum(),picked.getTitle(),imageUrl,videoUrl));
+                    revealed.add(new BuyRevealResponse.RevealedCard(nft.getCardId(), nft.getId(),nft.getSerialNum(),ctx.title,ctx.imageUrl,ctx.videoUrl));
 
                 }
             }
-            // 5) 응답
-            return new BuyRevealResponse(
-                    packId.longValue(), userId,
-                    req.quantity(), pack.getPrice(), pack.getPrice() * req.quantity(),
-                    nowLdt, revealed
-            );
-
-        }finally {
+        } finally {
             ExecUtils.deleteTreeQuietly(metaRoot);
         }
-
-
+        // 5) 응답
+        return new BuyRevealResponse(
+                packId.longValue(), userId,
+                req.quantity(), pack.getPrice(), pack.getPrice() * req.quantity(),
+                nowLdt, revealed
+        );
     }
 
     // -------------------- 메타데이터 유틸 --------------------
@@ -332,4 +359,26 @@ public class PackBuyRevealService {
             throw new RuntimeException(e);
         }
     }
+
+    private static final class MintCtx {
+        final long cardId;
+        final int serial;
+        final String imageIpfs;
+        final String animationIpfs;
+        final String imageUrl;
+        final String videoUrl;
+        final String title;
+
+        MintCtx(long cardId, int serial, String imageIpfs, String animationIpfs,
+                String imageUrl, String videoUrl, String title) {
+            this.cardId = cardId;
+            this.serial = serial;
+            this.imageIpfs = imageIpfs;
+            this.animationIpfs = animationIpfs;
+            this.imageUrl = imageUrl;
+            this.videoUrl = videoUrl;
+            this.title = title;
+        }
+    }
+
 }
