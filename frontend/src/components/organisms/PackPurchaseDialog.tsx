@@ -62,7 +62,7 @@ export default function PackPurchaseDialog() {
         {/* 수량 */}
         <div className="space-y-2">
           <span className="text-sm">구매 수량</span>
-          <QuantityStepper value={qty} onDec={dec} onInc={() => inc()} disabled={processing} />
+          <QuantityStepper value={qty} onDec={dec} onInc={() => inc(pack.orderLimit)} disabled={processing} />
         </div>
 
         {/* 금액 */}
