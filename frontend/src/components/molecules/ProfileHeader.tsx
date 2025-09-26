@@ -20,21 +20,21 @@ type Props = {
 export function ProfileHeader({ user, showEditButton }: Props) {
   return (
     <div className="
-      rounded-2xl border border-gray-200 p-6 md:p-8
-      bg-white shadow-sm
+      rounded-2xl card-holo-outline kpi-glow p-6 md:p-8
+      bg-white shadow-sm dark:bg-black dark:text-white
     ">
       <div className="flex items-center gap-6">
         <GradientRing>
-          <div className="rounded-full bg-white p-[3px]">
+          <div className="rounded-full p-[1px]">
             <Avatar className="h-24 w-24">
-              <AvatarImage src={user.profileImageUrl || ''} alt={user.name} />
+              <AvatarImage src={user.profileImageUrl || '/brand/kduck-soboro-v1.svg'} alt={user.name} />
               <AvatarFallback>{user.name?.[0] || "U"}</AvatarFallback>
             </Avatar>
           </div>
         </GradientRing>
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl md:text-3xl font-semibold text-gray-900">
+            <h1 className="text-2xl md:text-3xl font-semibold">
               {user.name}'s 프로필
             </h1>
             {showEditButton && (
@@ -43,8 +43,7 @@ export function ProfileHeader({ user, showEditButton }: Props) {
                   variant="outline" 
                   size="sm"
                   className="
-                    border-gray-200 text-gray-600
-                    hover:bg-gray-50 hover:border-gray-300
+                    btn-holo-fill p-2
                   "
                 >
                   <Edit className="h-4 w-4 mr-2" />
@@ -53,13 +52,10 @@ export function ProfileHeader({ user, showEditButton }: Props) {
               </Link>
             )}
           </div>
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-gray-600">
-            <StatPill>{user.email}</StatPill>
-            <StatPill>{user.role}</StatPill>
-            <StatPill>지갑: {user.walletAddress ? `${user.walletAddress.slice(0, 6)}...` : "연동안됨"}</StatPill>
-            <StatPill>연동: {user.provider || "unknown"}</StatPill>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-gray-600 dark:text-white">
+            <StatPill className="text-xsm text-gray-600 dark:text-gray-300 dark:border-gray-300">{user.email}</StatPill>
             {user.createdAt && (
-              <StatPill>{dayjs(user.createdAt).format("YYYY.MM.DD 가입")}</StatPill>
+              <StatPill className="text-xsm text-gray-600 dark:text-gray-300 dark:border-gray-300">{dayjs(user.createdAt).format("YYYY.MM.DD 가입")}</StatPill>
             )}
           </div>
         </div>

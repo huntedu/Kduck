@@ -55,6 +55,11 @@ public class OfferService {
             throw new IllegalArgumentException("cannot offer to your own NFT");
         }
 
+        Card card = cardRepository.findById(nft.getCardId());
+        if (offerRepository.existsPendingByBuyerAndCard(buyer.getId(), card.getId())) {
+            throw new IllegalArgumentException("existing pending offer for this card");
+        }
+
         SoboruWallets wallet = walletRepository.findByUserIdForUpdate(buyer.getId())
                 .orElseThrow(() -> new IllegalArgumentException("wallet not found"));
         ensureEnoughBalance(wallet, request.price());
@@ -64,7 +69,6 @@ public class OfferService {
         Timestamp now = Timestamp.valueOf(LocalDateTime.now());
         Timestamp expiredAt = Timestamp.valueOf(LocalDateTime.now().plusDays(request.duration()));
 
-        Card card = cardRepository.findById(nft.getCardId());
 
         Offer offer = Offer.builder()
                 .price(request.price())
@@ -109,7 +113,9 @@ public class OfferService {
             if (request.price() == null || request.price().signum() <= 0) {
                 throw new IllegalArgumentException("price must be > 0");
             }
-
+            if (offerRepository.existsPendingByBuyerAndCard(buyer.getId(), card.getId())) {
+                throw new IllegalArgumentException("existing pending offer for this card");
+            }
             List<NFT> nfts = nftRepository.findByCardId(request.cardId().longValue());
             if (nfts.isEmpty()) return List.of();
 

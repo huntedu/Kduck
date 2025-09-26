@@ -8,15 +8,23 @@ import { PackCompositionCardListSection } from "@/components/templates/PackCompo
 import { PackDetailInfoSectionProps } from "@/types/pack";
 
 export function PackDetailInfoSection({ pack, composition }: PackDetailInfoSectionProps & { composition: any[] }) {
+  const [saleTimeLabel, setSaleTimeLabel] = useState<string>("");
   const [saleEnds, setSaleEnds] = useState<string | null>(null);
 
   useEffect(() => {
-    setSaleEnds(getRemainingTime(pack.endsAt));
+    let targetTime = pack.endsAt;
+    let label = "판매 종료까지";
+    if (pack.status === "UPCOMING") {
+      targetTime = pack.startsAt;
+      label = "판매 시작까지";
+    }
+    setSaleTimeLabel(label);
+    setSaleEnds(getRemainingTime(targetTime));
     const interval = setInterval(() => {
-      setSaleEnds(getRemainingTime(pack.endsAt));
+      setSaleEnds(getRemainingTime(targetTime));
     }, 1000);
     return () => clearInterval(interval);
-  }, [pack.endsAt]);
+  }, [pack.endsAt, pack.startsAt, pack.status]);
 
   return (
     <div className="grid lg:grid-cols-2 grid-cols-1 gap-10 items-stretch w-full">
@@ -30,10 +38,11 @@ export function PackDetailInfoSection({ pack, composition }: PackDetailInfoSecti
           providerName={pack.providerName}
           saleDate={pack.startsAt ? new Date(pack.startsAt).toLocaleDateString() : ""}
         />
-        <PackCompositionCardListSection composition={composition} />
+        <PackCompositionCardListSection composition={composition} packStatus={pack.status} />
         <PackDetailPurchaseCard
           pack={pack}
           saleEnds={saleEnds ?? ""}
+          saleTimeLabel={saleTimeLabel}
         />
       </div>
     </div>

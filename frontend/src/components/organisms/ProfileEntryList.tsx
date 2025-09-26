@@ -34,14 +34,14 @@ export function EntryList({ entries }: { entries: UserRecentTransactionItem[] })
 
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold mb-6 text-gray-900">최근 거래 중 성사내역</h3>
+      <h3 className="text-lg font-semibold mb-6 text-gray-900 dark:text-gray-50">최근 거래 중 성사내역</h3>
       <div className="max-h-96 overflow-y-auto space-y-3 pr-2">
         {entries.map((e) => (
             <div 
               key={e.transactionId} 
               className="
                 flex items-center gap-4 p-4 
-                bg-white rounded-lg border border-gray-200 
+                bg-white dark:bg-gray-800 rounded-lg border card-holo-outline kpi-glow 
                 hover:shadow-sm hover:border-gray-300 
                 transition-all duration-200
               "
@@ -61,11 +61,11 @@ export function EntryList({ entries }: { entries: UserRecentTransactionItem[] })
             <div className="min-w-0 flex-1">
               <div className="mb-1 flex items-center gap-2">
                 <h4 className="truncate text-sm font-medium">
-                  NFT 카드명: {e.cardName}
+                  {e.cardName}
                 </h4>                  
                 <CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0" />
               </div>
-              <p className="text-xs text-gray-500 mb-1">일련번호: {e.nftSerialNumber}</p>
+              <p className="text-xs text-gray-500 mb-1">#{e.nftSerialNumber}</p>
             </div>
             
             {/* 거래 타입 및 금액 */}

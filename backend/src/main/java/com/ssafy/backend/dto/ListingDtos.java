@@ -28,4 +28,16 @@ public class ListingDtos {
             Timestamp createdAt,
             Timestamp expiresAt
     ) {}
+
+    public record ListingDetailRequest(
+            Integer listingId,
+            Integer sellerId,
+            String userName,
+            String profileImageUrl,
+            String nftSerialNumber,
+            Timestamp startsAt,
+            Timestamp endsAt,
+            Integer price
+    ){}
+
 }

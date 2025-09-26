@@ -1,11 +1,23 @@
 // src/api/user/types.ts
+export type nft = {
+  nftId: number;
+  cardId: number;
+  title: string;
+  artistName: string;
+  provider: string;
+  seiralNum: number;
+  nftImageUrl: string;
+  nftVideoUrl: string;
+  status: string;
+  listingId: number | null;
+}
 
 // /api/auth/me
 export interface Me {
   userId: number;
   name: string;
   email: string;
-  profileImageUrl: string | null;
+  profileImageUrl: string | '/brand/kduck-soboro-v1.svg';
   role: string;
   provider: 'google' | 'kakao' | 'GOOGLE' | 'KAKAO' | string;
   walletAddress: string;
@@ -30,16 +42,6 @@ export interface User {
   nfts?: nft[];
 }
 
-export type nft = {
-  nftId: number;
-  cardId: number;
-  title: string;
-  artistName: string;
-  provider: string;
-  seiralNum: number;
-  nftImageUrl: string;
-  status: string;
-}
 
 // /api/user/{userId}/summary (모달용)
 export type UserSummary = {

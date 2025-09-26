@@ -55,6 +55,7 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
 
     boolean existsByNft(NFT n);
 
+    boolean existsByNftAndStatus(NFT nft, ListingStatus status);
 
     @Query("""
            select count(*) from Listing l

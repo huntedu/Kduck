@@ -83,7 +83,6 @@ export default function PackCard({ pack }: { pack: Pack }) {
             soldOut ? "bg-rose-100" : "bg-muted" // 끝. 자식 bg-* 제거
           )}
         />
-        
         {/* Button: 상태별 */}
         <Button
           onClick={onBuy}

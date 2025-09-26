@@ -7,6 +7,7 @@ import type { UserRecentTransactionItem } from '@/api/user/types';
 import { nft } from '@/api/user/types';
 import { getUserWishlist } from '@/api/wishlist/index';
 import { ProfileTemplate } from '@/components/templates/ProfileTemplate';
+import SellingDialog from '@/components/molecules/SellingDialog';
 import { useQuery } from '@tanstack/react-query';
 
 export default function ProfilePage() {
@@ -38,21 +39,26 @@ const { data: txRes } = useQuery({
         nftId: cid,             // 별도 nftId가 없다면 cardId로 채움
         cardId: cid,            // WishToggleButton은 이 값만 보면 됨
         title: it.cardTitle ?? '',
-        artistName: '',         // 정확성 우선: 모르면 빈 문자열
-        provider: '',
+        artistName: it.artistName,         // 정확성 우선: 모르면 빈 문자열
+        provider: it.provider,
         seiralNum: cid,         // 표시는 임시로 cardId (메타 붙이면 교체)
-        nftImageUrl: it.imgUrl ?? '/placeholder.png',
+        nftImageUrl: it.imgUrl,
+        nftVideoUrl: it.videoUrl,
         status: '',             // 상태 모르면 비움
+        listingId: null,       // 위시리스트에는 listingId 없음
       };
     }) ?? [];
   const entries: UserRecentTransactionItem[] = txRes?.items ?? [];
 
   return (
-    <ProfileTemplate
-      user={me}
-      entries={entries}
-      isOwner={true}
-      wishlistNfts={wishlistNfts}
-    />
+    <>
+      <ProfileTemplate
+        user={me}
+        entries={entries}
+        isOwner={true}
+        wishlistNfts={wishlistNfts}
+      />
+      <SellingDialog />
+    </>
   );
 }

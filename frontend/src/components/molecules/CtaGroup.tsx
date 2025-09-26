@@ -3,6 +3,7 @@
 import { CtaButton } from "@/components/atoms/CtaButton"
 import { useRouter } from "next/navigation"
 import { motion, useReducedMotion } from "framer-motion"
+import { copy } from "@/lexicon"
 
 
 export function CtaGroup() {
@@ -17,7 +18,7 @@ export function CtaGroup() {
         transition={{ type: 'spring', stiffness: 260, damping: 22, mass: 0.6 }}
       >
         <CtaButton onClick={() => router.push("/first-market")}>
-          1차 마켓 : 카드팩
+          {copy.FIRST_MARKET}
         </CtaButton>
       </motion.div> 
       <motion.div
@@ -26,7 +27,7 @@ export function CtaGroup() {
       transition={{ type: 'spring', stiffness: 260, damping: 22, mass: 0.6 }}
       >
         <CtaButton onClick={() => router.push("/second-market")}>
-          2차 마켓 : 카드
+          {copy.SECOND_MARKET}
         </CtaButton>
       </motion.div>
     </div>

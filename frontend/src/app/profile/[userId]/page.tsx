@@ -6,6 +6,7 @@ import type { User, UserRecentTransactionItem } from '@/api/user/types';
 import { nft } from '@/api/user/types';
 import { getUserWishlist } from '@/api/wishlist/index';
 import { ProfileTemplate } from '@/components/templates/ProfileTemplate';
+import CardPurchaseDialog from '@/components/organisms/CardPurchaseDialog';
 import { useQuery } from '@tanstack/react-query';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
@@ -54,21 +55,26 @@ export default function UserProfilePage() {
         nftId: cid,
         cardId: cid,
         title: it.cardTitle ?? '',
-        artistName: '',
-        provider: '',
+        artistName: it.artistName,
+        provider: it.provider,
         seiralNum: cid,
         nftImageUrl: it.imgUrl ?? '/placeholder.png',
+        nftVideoUrl: it.videoUrl,
         status: '',
+        listingId: null,
       };
     }) ?? [];
   
   const entries: UserRecentTransactionItem[] = txRes?.items ?? [];
 
   return (
-    <ProfileTemplate
-      user={profileUser}
-      entries={entries}
-      isOwner={false}
-      wishlistNfts={wishlistNfts}
-    />
+    <>
+      <CardPurchaseDialog />
+      <ProfileTemplate
+        user={profileUser}
+        entries={entries}
+        isOwner={false}
+        wishlistNfts={wishlistNfts}
+      />
+    </>
   );}

@@ -21,7 +21,7 @@ export function ProfileWishlistGrid({
   if (!nfts?.length) {
     return <div className="p-10 text-center text-gray-500">위시리스트가 비어 있습니다.</div>;
   }
-  const showWishlistActions = isOwner;
+  const showWishlistActions = true;
   const showOfferButton = false;
 
   return (
@@ -32,7 +32,7 @@ export function ProfileWishlistGrid({
           key={n.nftId}
           nft={n}
           showOfferButton={showOfferButton}
-          showWishlistActions={showWishlistActions}
+          showWishlistActions={true}
           onBuy={onBuy}
           onToggleWishlist={onToggleWishlist}
           wished={wishedIds.includes(n.nftId)}

@@ -5,6 +5,7 @@ import { getMe } from '@/api/user';
 import type { Me } from '@/api/user/types';
 import ProfileEditTemplate, { ProfileEditInitial } from '@/components/templates/ProfileEditTemplate';
 import { useQuery } from '@tanstack/react-query';
+import ProfileDangerZone from '@/components/molecules/ProfileDangerZone';
 
 function adapt(me: Me): ProfileEditInitial {
   return {
@@ -31,8 +32,9 @@ export default function ProfileEditPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-10 mt-8 mb-16 bg-white rounded-lg shadow-sm">
+    <div className="mx-auto max-w-4xl px-6 py-10 mt-8 mb-16 rounded-lg shadow-sm">
       <ProfileEditTemplate initial={adapt(data)} />
+      <ProfileDangerZone />
     </div>
   );
 }

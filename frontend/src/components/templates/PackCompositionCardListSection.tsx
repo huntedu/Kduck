@@ -7,12 +7,13 @@ import { PackCompositionCard } from "@/types/pack";
 
 interface PackCompositionCardListSectionTemplateProps {
   composition: PackCompositionCard[];
+  packStatus: string;
 }
 
-export function PackCompositionCardListSection({ composition }: PackCompositionCardListSectionTemplateProps) {
+export function PackCompositionCardListSection({ composition, packStatus }: PackCompositionCardListSectionTemplateProps) {
   return (
     <div className="container mx-auto">
-      <PackDetailCompositionCardListSection composition={composition} />
+      <PackDetailCompositionCardListSection composition={composition} packStatus={packStatus} />
     </div>
   );
 }

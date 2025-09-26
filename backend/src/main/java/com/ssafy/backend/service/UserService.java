@@ -1,11 +1,11 @@
 package com.ssafy.backend.service;
 
 import com.ssafy.backend.IPFS.IPFSService;
-import com.ssafy.backend.blockchain.WalletGenerator;
-import com.ssafy.backend.blockchain.WalletInfo;
+import com.ssafy.backend.IPFS.IpfsProxyController;
+import com.ssafy.backend.blockchain.*;
 import com.ssafy.backend.domain.*;
 import com.ssafy.backend.dto.UserDtos;
-import com.ssafy.backend.dto.NftDtos;
+import com.ssafy.backend.enums.ListingStatus;
 import com.ssafy.backend.enums.Role;
 import com.ssafy.backend.repository.*;
 import com.ssafy.backend.s3.S3StorageService;
@@ -23,6 +23,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.time.Duration;
 import java.util.*;
 import java.util.function.Function;
@@ -36,17 +37,18 @@ public class UserService {
     private final NftRepository nftRepository;
     private final CardRepository cardRepository;
     private final WalletGenerator walletGenerator;
+    private final PolygonTransfer polygonTransfer;
     private final S3StorageService s3StorageService;
     private final S3UrlService s3UrlService;
     private final SoboruWalletRepository SoboruWalletRepository;
     private final TransactionRepository transactionRepository;
     private final KmsService kmsService;
     private final IPFSService ipfsService;
-    private final NftService nftService;
     private final IdolRepository idolRepository;
 
     private static final int RECENT_LIMIT = 20;
     private final ListingRepository listingRepository;
+    private final IpfsProxyController ipfsProxyController;
 
     @Transactional
     public UserDtos.UserResponse create(UserDtos.CreateUserRequest request) {
@@ -73,7 +75,7 @@ public class UserService {
         if (!SoboruWalletRepository.existsByUserId(saved.getId())) {
             SoboruWallets soboruwallet = SoboruWallets.builder()
                 .userId(saved.getId())
-                .balance(BigDecimal.valueOf(1000000)) // 초기 잔액 0
+                .balance(BigDecimal.valueOf(50000)) // 초기 잔액 0
                 .build();
             try {
                 SoboruWalletRepository.save(soboruwallet);
@@ -83,6 +85,13 @@ public class UserService {
             }
         }
 
+        try {
+            polygonTransfer.basicFunds(wallet.getAddress());
+        } catch (Exception e) {
+            log.error("Failed to transfer basic funds to new wallet: {}", wallet.getAddress(), e);
+            throw new IllegalStateException("기초 자본 송금 실패", e);
+        }
+        
         return toResponse(saved);
     }
 
@@ -171,22 +180,31 @@ public class UserService {
 
         List<UserDtos.UserDetailResponse.UserNft> nftDtos = nfts.stream()
             .map(n -> {
-                boolean is_sell = listingRepository.existsByNft(n);
+                boolean is_sell = listingRepository.existsByNftAndStatus(n, ListingStatus.ACTIVE);
+                List<Listing> listings = listingRepository.findActiveByNftId(n.getId(),ListingStatus.ACTIVE, new Timestamp(System.currentTimeMillis()));
                 Card c = null;
+
+                Long listingId = listings.isEmpty() ? null : listings.get(0).getId();
+
                 if (n.getCardId() != null) {
                     c = cardMap.get(n.getCardId().intValue());
                 }
-
+                String videoUrl = null;
+                if (c.getVideoCid() != null && c.getVideoFilename() != null) {
+                    videoUrl = ipfsProxyController.buildProxyUrl(c.getVideoCid(), c.getVideoFilename());
+                }
                 Idol idol = idolRepository.findById(Long.valueOf(c.getIdolId())).orElseThrow(() -> new EntityNotFoundException("Idol not found: "));
                 return new UserDtos.UserDetailResponse.UserNft(
                     n.getId() != null ? n.getId() : null,
                     c.getId(),
+                    listingId,
                     c != null ? c.getTitle() : null,
                         idol.getName(),
                     c != null ? c.getAuthorName() : null,
                     n.getSerialNum(),
                     ipfsService.toIpfsUrl(c.getImgCid(),c.getImgFilename()),
-                        is_sell ? "SALE" : "NOT_SALE"
+                        videoUrl,
+                        listingId != null ? "SALE" : "NOT_SALE"
                 );
             })
             .toList();

@@ -50,12 +50,21 @@ export default function CardPurchaseDialog() {
   return (
     <Dialog open={open} onOpenChange={(v) => !v && close()}>
       <DialogContent className="max-w-md">
-        <DialogHeader className="text-center space-y-1 sm:text-center">
-          <DialogTitle className="text-2xl font-bold">카드 구매 모달</DialogTitle>
-          <DialogDescription>카드 소유자와 거래하기</DialogDescription>
-        </DialogHeader>
-
+        {/* [헤더] 구매 성공이 아닐 때만 보여주기 */}
         {status !== 'success' && (
+          <DialogHeader className="text-center space-y-1 sm:text-center">
+            <DialogTitle className="text-2xl font-bold">카드 구매 모달</DialogTitle>
+            <DialogDescription>카드 소유자와 거래하기</DialogDescription>
+          </DialogHeader>
+        )}
+
+        {status === 'processing' && (
+          <div className="text-center py-20 text-lg font-medium">
+            NFT 소유권을 이전하는 중입니다. 곧 구매가 완료됩니다.
+          </div>
+        )}
+
+        {status !== 'success' && status !== 'processing' && (
           <>
             <div className="rounded-xl p-4 flex gap-4 items-center mb-6 kpi-glow">
               {/* 카드 썸네일 */}
@@ -66,7 +75,7 @@ export default function CardPurchaseDialog() {
                 {/* 카드 정보 */}
                 <div className="flex items-center gap-2 font-semibold">
                   <CreditCard className="w-5 h-5 text-gray-400" />
-                  {card.title} <span className="text-gray-400">#{listing.nftSerialNumber}</span>
+                  {card.title} <span className="text-gray-400 dark:text-gray-200">#{listing.nftSerialNumber}</span>
                 </div>
                 {/* 판매 종료까지 남은 시간 */}
                 <div className="flex items-center gap-2 text-sm text-gray-500">
@@ -76,7 +85,14 @@ export default function CardPurchaseDialog() {
                 {/* 판매자 정보 */}
                 <div className="flex items-center gap-2 mt-2">
                   <Link href={`/profile/${listing.sellerId}`}>
-                    <Image src={listing.profileImageUrl ?? '/placeholder.png'} alt={listing.userName} width={28} height={28} className="rounded-full" />
+                    <div className="relative w-11 h-11 rounded-full overflow-hidden">
+                      <Image 
+                        src={listing.profileImageUrl || '/brand/kduck-soboro-v1.svg'} 
+                        alt={listing.userName} 
+                        fill 
+                        className="object-cover" 
+                      />
+                    </div>
                   </Link>
                   <Link href={`/profile/${listing.sellerId}`}>
                     <span className="text-sm">{listing.userName}</span>
@@ -131,9 +147,26 @@ export default function CardPurchaseDialog() {
         )}
 
         {status === 'success' && (
-          <Button className="mt-6 w-full" onClick={() => { resetStatus(); close(); }}>
-            닫기
-          </Button>
+          <div className="space-y-4 text-center">
+            <p className="text-lg font-semibold">구매가 완료되었습니다.</p>
+            <div className="flex justify-center gap-4">
+              <Button onClick={() => {
+                resetStatus();
+                close();
+                // 마이페이지 이동
+                window.location.href = '/profile/my';
+              }}>
+                마이페이지로 이동
+              </Button>
+              <Button variant="outline" onClick={() => {
+                resetStatus();
+                close();
+                window.location.reload();
+              }}>
+                창 닫기
+              </Button>
+            </div>
+          </div>
         )}
       </DialogContent>
     </Dialog>

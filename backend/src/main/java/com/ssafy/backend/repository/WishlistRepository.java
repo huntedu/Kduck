@@ -35,6 +35,8 @@ public interface WishlistRepository extends JpaRepository<Wishlist, Long> {
     interface ProfileRow {
         Integer getCardId();
         String getCardTitle();
+        String getArtistName();
+        String getProviderName();
         String getimgCid();
         String getimgFilename();
         String getvideoCid();
@@ -45,12 +47,16 @@ public interface WishlistRepository extends JpaRepository<Wishlist, Long> {
            select 
              c.id        as cardId,
              c.title     as cardTitle,
+             i.name      as artistName,
+             u.name      as providerName,
              c.imgCid       as imgCid,
              c.imgFilename  as imgFilename,
              c.videoCid as videoCid,
              c.videoFilename as videoFilename
            from Wishlist w
            join w.card c
+           left join Idol i on i.id = c.idolId
+           left join User u on u.id = c.authorId
            where w.user.id = :userId
            """)
     List<ProfileRow> findProfileWishlistRows(@Param("userId") Integer userId);
