@@ -1,4 +1,4 @@
-// src/components/organisms/PackOpenAnimation.tsx  ← 임시 스텁
+// src/components/organisms/PackOpenAnimation.tsx
 'use client';
 import { motion, useReducedMotion } from 'framer-motion';
 
@@ -30,13 +30,13 @@ export default function PackOpenAnimation({ items }: Props) {
     );
   }
 
-  // 임시: 정적 그리드 표시. 이후 Framer Motion으로 교체.
+  // Framer Motion 적용 카드 래퍼
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 h-full">
       {items.map((it, i) => (
         <motion.div
           key={`${it.nftId}-${it.serialNum}`}
-          className="relative rounded-lg overflow-hidden bg-black/30 kpi-glow"
+          className="relative aspect-[9/16] rounded-lg overflow-hidden bg-black/30 kpi-glow will-change-transform"
           // 카드 div 자체가 미세 점프
           animate={
             reduced

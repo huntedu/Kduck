@@ -7,7 +7,7 @@ import { useBackBlock } from '@/hooks/useBackBlock';
 
 
 const STEPS = ['거래 서명', '네트워크 전파', '체인 컨펌', '소유권 이전'] as const;
-const SCHEDULE_MS = [0, 800, 2500, 5000];
+const SCHEDULE_MS = [0, 800, 2000, 4000];
 
 export default function CardTradeProcessingOverlay() {
   useBackBlock(true, { message: '유저 간 체이닝 거래를 처리 중입니다' });
@@ -68,21 +68,22 @@ export default function CardTradeProcessingOverlay() {
   );
 }
 
-function DelayNotices() {
-  const [t20, setT20] = React.useState(false);
-  const [t60, setT60] = React.useState(false);
-  React.useEffect(() => {
-    const a = setTimeout(() => setT20(true), 1000);
-    const b = setTimeout(() => setT60(true), 4000);
-    return () => { clearTimeout(a); clearTimeout(b); };
-  }, []);
-  return (
-    <>
-      {t20 && <p>네트워크 컨펌 대기 중입니다!</p>}
-      {t60 && <p>최종 소유권 이전을 마무리 중입니다!</p>}
-    </>
-  );
-}
+// 지연 알림
+// function DelayNotices() {
+//   const [t20, setT20] = React.useState(false);
+//   const [t60, setT60] = React.useState(false);
+//   React.useEffect(() => {
+//     const a = setTimeout(() => setT20(true), 1000);
+//     const b = setTimeout(() => setT60(true), 4000);
+//     return () => { clearTimeout(a); clearTimeout(b); };
+//   }, []);
+//   return (
+//     <>
+//       {t20 && <p>네트워크 컨펌 대기 중입니다!</p>}
+//       {t60 && <p>최종 소유권 이전을 마무리 중입니다!</p>}
+//     </>
+//   );
+// }
 
 /** 좌우 유저 아이콘 사이: 체인 아이콘 5개(기본) 미세 요동 */
 function TransferTrack({ reduced, linkCount = 7 }: { reduced: boolean; linkCount?: number }) {
