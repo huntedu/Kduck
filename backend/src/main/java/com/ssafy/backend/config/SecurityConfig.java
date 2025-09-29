@@ -41,11 +41,6 @@ public class SecurityConfig {
                         .userInfoEndpoint(userInfo -> userInfo.userService(customOAuth2UserService))
 
                         .successHandler((request, response, authentication) -> {
-//                            var principal = (UserPrincipal) authentication.getPrincipal();
-//                            String uid = principal.getUserId();
-//
-//                            request.getSession(true);
-
                             response.sendRedirect("/");
                         })
 
@@ -57,10 +52,10 @@ public class SecurityConfig {
 
 
                 .logout(Customizer.withDefaults());
-        if (devHeaderAuthFilter != null) {
-            http.addFilterBefore(devHeaderAuthFilter,
-                    org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
-        }
+//        if (devHeaderAuthFilter != null) {
+//            http.addFilterBefore(devHeaderAuthFilter,
+//                    org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
+//        }
         return http.build();
     }
     @Bean
