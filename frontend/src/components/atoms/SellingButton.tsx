@@ -73,7 +73,7 @@ export default function SellingButton({ nftId, initialStatus = 'NOT_SALE', class
       router.refresh();
     },
     onError: (e) => {
-      console.error('판매 취소 실패:', e);
+      // console.error('판매 취소 실패:', e);
       toast.error('판매 취소 실패입니다. 잠시 후 다시 시도해주세요.');
       router.refresh();
     }

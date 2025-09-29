@@ -8,7 +8,7 @@ const axiosInstance = axios.create({
   withCredentials: true,
   headers: { 
     'Content-Type': 'application/json',
-    // "",
+    "X-DEV-USER": "jhyoon1528@gmail.com",
    },
   timeout: 60000,
 });
@@ -25,7 +25,7 @@ axiosInstance.interceptors.response.use(
         // zustand store 직접 접근
         useAuthStore.getState().reset();
       } catch (e) {
-        console.warn('auth reset 실패', e);
+        // console.warn('auth reset 실패', e);
       }
     }
     return Promise.reject(error);

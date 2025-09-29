@@ -65,7 +65,7 @@ export default function ProfileEditBody({ state, actions }: { state: State; acti
             editable={isEditing}
             onFileSelected={(file) => {
               if (process.env.NODE_ENV === 'development') {
-                console.log('[Body] 선택된 파일:', file);
+                // console.log('[Body] 선택된 파일:', file);
               }
               onFileSelected(file);
             }}
