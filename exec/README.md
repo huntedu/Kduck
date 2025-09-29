@@ -34,6 +34,9 @@ AWS S3: S3_REGION, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, 버킷 변수(S3_KEY_
 #
 **3) 배포 특이사항**
 
+경량쿠버네티스(k3s)기반 배포 
+/infra 폴더에 매니패스트파일들 수록
+
 *A. CI/CD 파이프라인 (Jenkins 기반)*
 
 방식: Jenkins Pipeline → Kubernetes Pod Template 실행
