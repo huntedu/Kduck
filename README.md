@@ -81,10 +81,6 @@
     
     로그인 후 아래 화면처럼 바뀌는지 확인해주세요
     
-    ![로그인 전 화면](readme_src/screen-before-login.png)
-    
-    ![로그인 후 화면](readme_src/screen-after-login.png)
-    
     <p align="center">
       <img src="readme_src/screen-before-login.png" alt="로그인 전 화면" width="45%">
       <img src="readme_src/screen-after-login.png"  alt="로그인 후 화면"  width="45%">
@@ -114,7 +110,6 @@
 ```
 
 효과: 정확한 거래 기록, 랭킹 응답 성능 유지
-
 - PostgreSQL로 거래·유저 핵심 데이터 저장
 - Redis 캐시로 랭킹 초저지연 응답
 
@@ -127,7 +122,6 @@
 ```
 
 효과: 빠르고 합리적으로, 투명한 스마트 계약
-
 - 거래 부담 및 대기 최소화
 - 모든 거래 이력 공개 검증
 
@@ -142,7 +136,6 @@
 ```
 
 효과: 재고·거래 최신화와 K-POP 팬덤 키워드 유입
-
 - 최신 거래 정보 반영을 통한 신뢰성 확보
 - 아티스트 키워드 검색 노출로 팬덤 유입 효과
     
@@ -160,10 +153,11 @@
 ```
 
 효과: 안정적 운영과 자동화된 배포
-
 - 서비스 운영 안정화
 - 배포 자동화를 통한 개발 효율성 확보
 - 지속적인 모니터링으로 안정성 보장
+
+<br/>
 
 ### ⚙️ 시스템 아키텍처
 
@@ -186,7 +180,20 @@ https://www.erdcloud.com/d/tP3jvYDYjhQa76HsC
 ![kduck-01-wallet-2.gif](readme_src/kduck-01-wallet-2.gif)
 
 - 회원가입과 동시에 블록체인 지갑이 생성됨
-- 안전하게 블록체인 지갑에 보유 NFT 관리 가
+- 안전하게 블록체인 지갑에 보유 NFT 관리 가능
+
+<h3>👛 지갑 생성</h3>
+<div style="display:flex; align-items:flex-start; gap:16px;">
+  <img src="readme_src/kduck-01-wallet-2.gif" alt="지갑 생성" style="width:45%;">
+  <div style="width:55%;">
+    <ul>
+      <li>회원가입과 동시에 블록체인 지갑이 생성됨</li>
+      <li>안전하게 블록체인 지갑에 보유 NFT 관리 가능</li>
+    </ul>
+  </div>
+</div>
+
+
 
 ### 🧾 카드팩 구매
 
