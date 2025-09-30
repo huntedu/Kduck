@@ -28,7 +28,7 @@ export default function MetaItem({
 
   return (
     <div
-       className={cn("flex w-full items-start leading-5", cls.row, className)}
+       className={cn("flex w-full items-center leading-5", cls.row, className)}
       {...rest}
     >
       {Icon ? (

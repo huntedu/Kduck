@@ -6,6 +6,7 @@ import { LoginButton } from '@/components/molecules/LoginButton'
 import { UserMenu } from '@/components/molecules/UserMenu'
 import { useIsAuthenticated } from '@/store/auth'
 import ThemeToggle from '@/components/atoms/ThemeToggle'
+import CheckinButton from '@/components/atoms/CheckinButton'
 
 
 export function Navbar() {
@@ -22,7 +23,8 @@ export function Navbar() {
           </div>
         </div>
         <div className="flex items-center gap-3">
-        <ThemeToggle /> {/* ⬅️ 여기 배치 */}
+          <ThemeToggle /> {/* ⬅️ 여기 배치 */}
+          {isAuthed && <CheckinButton />}
           {isAuthed ? <UserMenu /> : <LoginButton />}
         </div>
       </div>

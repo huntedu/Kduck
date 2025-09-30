@@ -27,7 +27,7 @@ export function ProfileWishlistGrid({
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
       {nfts.map((n) => (
-        console.log(n),
+        // console.log(n),
         <ProfileNftCard
           key={n.nftId}
           nft={n}

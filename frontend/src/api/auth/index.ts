@@ -5,7 +5,7 @@ import { AuthUser } from './types';
 
 export function loginWithProvider(provider: 'google' | 'kakao'): void {
   const url = `${axiosInstance.defaults.baseURL}/auth/login/${provider}`
-  console.log('[LOGIN] redirect →', url)
+  // console.log('[LOGIN] redirect →', url)
   window.location.assign(url)
 }
 

@@ -1,6 +1,7 @@
 // src/components/organisms/ProfileEditBody.tsx
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Save, X } from 'lucide-react';
 import FormField from '../atoms/ProfileFormField';
@@ -43,6 +44,8 @@ export default function ProfileEditBody({ state, actions }: { state: State; acti
 
   const { setName, setEmail, setIsEditing, save, reset, onFileSelected } = actions;
 
+  const router = useRouter();
+
   const onSaveClick = async () => {
     try {
       await save();
@@ -62,7 +65,7 @@ export default function ProfileEditBody({ state, actions }: { state: State; acti
             editable={isEditing}
             onFileSelected={(file) => {
               if (process.env.NODE_ENV === 'development') {
-                console.log('[Body] 선택된 파일:', file);
+                // console.log('[Body] 선택된 파일:', file);
               }
               onFileSelected(file);
             }}
@@ -78,12 +81,15 @@ export default function ProfileEditBody({ state, actions }: { state: State; acti
               <Button onClick={reset} variant="outline" className='rounded-full border-gradient cursor-pointer'>
                 <X className="h-4 w-4 mr-2" /> 취소
               </Button>
-              <Button onClick={onSaveClick} disabled={!dirty} className=' btn-holo-fill p-2'>
+              <Button onClick={onSaveClick} disabled={!dirty} className='btn-holo-fill p-2'>
                 <Save className="h-4 w-4 mr-2" /> 저장
               </Button>
             </>
           ) : (
-            <Button onClick={() => setIsEditing(true)} variant="outline" className='rounded-full border-gradient cursor-pointer'>수정하기</Button>
+            <>
+              <Button onClick={() => router.push('/profile/my')} variant="outline" className="rounded-full text-gray-500 border-gradient cursor-pointer">마이페이지로</Button>
+              <Button onClick={() => setIsEditing(true)} variant="outline" className='rounded-full btn-holo-fill cursor-pointer'>수정하기</Button>
+            </>
           )}
         </div>
       </div>        

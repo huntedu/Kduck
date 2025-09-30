@@ -9,7 +9,13 @@ import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { isExpired, formatRemain, formatKst } from '@/lib/time';
 import { Mailbox } from 'lucide-react';
+import dynamic from 'next/dynamic';
 
+
+const TradeOverlay = dynamic(
+  () => import('@/components/organisms/CardTradeProcessingOverlay'),
+  { ssr: false }   
+)
 
 const fmtNum = (v: unknown) => new Intl.NumberFormat('ko-KR').format(Number.parseFloat(String(v)));
 
@@ -50,6 +56,9 @@ export default function ReceivedOffersPanel() {
     },
     onSettled: () => setActingId(null),
   });
+
+  // 오버레이 표시 조건
+  const overlayOpen = mAccept.isPending && actingId !== null;
 
   return (
     <div>
@@ -197,6 +206,9 @@ export default function ReceivedOffersPanel() {
             </ul>
           )}
         </div>
+
+        {/* 오퍼 수락 처리 중 오버레이 */}
+        {overlayOpen ? <TradeOverlay /> : null}
       </section>
     </div>
 

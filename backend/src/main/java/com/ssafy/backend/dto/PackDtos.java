@@ -56,6 +56,8 @@ public class PackDtos {
                 Timestamp endsAt,
                 Integer currentQuantity,
                 Integer quantity,
+                Integer perWalletLimit,
+                Integer perPackLimit,
                 String coverImageUrl,
                 PackStatus status
         ) {}

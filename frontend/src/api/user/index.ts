@@ -85,3 +85,12 @@ export async function getUserNfts(userId: number): Promise<nft[]> {
   const user = await getUser(userId)
   return user?.nfts ?? []
 }
+
+// 출석체크
+export async function checkin(): Promise<void> {
+  const { data } = await axiosInstance.post('/user/checkin', null, {
+    withCredentials: true,
+    headers: { 'X-Timezone': 'Asia/Seoul' },
+  });
+  return data;
+}

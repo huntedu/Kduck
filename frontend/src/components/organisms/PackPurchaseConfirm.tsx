@@ -11,14 +11,19 @@ export default function PackPurchaseConfirm() {
   return (
     <AlertDialog open={open}>
       <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>구매 확인</AlertDialogTitle>
+        <AlertDialogHeader className="text-center space-y-1 sm:text-center">
+          <AlertDialogTitle className="text-xl">구매 확인</AlertDialogTitle>
         </AlertDialogHeader>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground text-center mb-4">
           구매하시겠습니까? 완료된 거래는 취소할 수 없습니다.
         </p>
-        <AlertDialogFooter>
-          <AlertDialogCancel onClick={() => usePurchase.setState({ status: 'idle' })}>취소</AlertDialogCancel>
+        <AlertDialogFooter className="grid grid-cols-2 gap-9">
+          <AlertDialogCancel 
+            onClick={() => usePurchase.setState({ status: 'idle' })}
+            className="btn cursor-pointer"
+          >
+            취소
+          </AlertDialogCancel>
           <AlertDialogAction
             onClick={async () => {
               try {
@@ -28,6 +33,7 @@ export default function PackPurchaseConfirm() {
                 toast.error(err?.message || '구매에 실패했습니다'); // 에러 토스트만 표시
               }
             }}
+            className="btn-holo-fill cursor-pointer"
           >
             예, 구매합니다
           </AlertDialogAction>

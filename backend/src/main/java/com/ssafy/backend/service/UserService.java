@@ -6,6 +6,7 @@ import com.ssafy.backend.blockchain.*;
 import com.ssafy.backend.domain.*;
 import com.ssafy.backend.dto.UserDtos;
 import com.ssafy.backend.enums.ListingStatus;
+import com.ssafy.backend.enums.OfferStatus;
 import com.ssafy.backend.enums.Role;
 import com.ssafy.backend.repository.*;
 import com.ssafy.backend.s3.S3StorageService;
@@ -25,6 +26,9 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -48,6 +52,7 @@ public class UserService {
 
     private static final int RECENT_LIMIT = 20;
     private final ListingRepository listingRepository;
+    private final OfferRepository offerRepository;
     private final IpfsProxyController ipfsProxyController;
 
     @Transactional
@@ -137,10 +142,25 @@ public class UserService {
     }
 
     public void delete(Integer userId) {
-        if (!userRepository.existsById(userId)) {
-            throw new EntityNotFoundException("User not found: " + userId);
+        User u = userRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
+
+        if (listingRepository.existsActiveBySellerId(userId)) {
+            throw new IllegalStateException("활성 리스팅이 있어 유저를 삭제할 수 없습니다.");
         }
-        userRepository.deleteById(userId);
+
+        if (offerRepository.existsActiveByUserId(userId, OfferStatus.PENDING)) {
+            throw new IllegalStateException("진행 중인 오퍼가 있어 유저를 삭제할 수 없습니다.");
+        }
+
+        User tombstone = u.toBuilder()
+                .name(u.getName() != null ? u.getName() : "삭제된 사용자")
+                .email(null)
+                .provider(null)
+                .walletAddress(null)
+                .walletPrivateKey(null)
+                .build();
+        userRepository.save(tombstone);
     }
 
     @Transactional
@@ -165,7 +185,7 @@ public class UserService {
         //         .toList();
 
         // DB기반 NFT 목록 조회
-        List<NFT> nfts = nftRepository.findByOwnerId(userId);
+        List<NFT> nfts = nftRepository.findByOwnerIdOrderByCreatedAtDesc(userId);
 
         Set<Integer> cardIds = nfts.stream()
             .map(NFT::getCardId)
@@ -351,4 +371,22 @@ public class UserService {
 
         return new UserDtos.UserRecentTransactionsSimpleResponse(items);
     }
+
+    private static final ZoneId DEFAULT_ZONE = ZoneId.of("Asia/Seoul");
+    private static final BigDecimal DAILY_AMOUNT = new BigDecimal("10000");
+
+    @Transactional
+    public UserDtos.CheckinResponse checkin(Integer userId, ZoneId userZoneOpt) {
+        ZoneId zone = userZoneOpt != null ? userZoneOpt : DEFAULT_ZONE;
+        LocalDate today = LocalDate.now(zone);
+
+        int updated = SoboruWalletRepository.addDailyBonusIfEligible(userId, DAILY_AMOUNT, today);
+        boolean granted = (updated == 1);
+
+        ZonedDateTime nextEligibleAt = today.plusDays(1).atStartOfDay(zone);
+
+        String message = granted ? "granted" : "duplicate";
+        return new UserDtos.CheckinResponse(today, granted, message, nextEligibleAt.toOffsetDateTime().toString());
+    }
+
 }

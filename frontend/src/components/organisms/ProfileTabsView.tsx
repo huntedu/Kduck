@@ -1,6 +1,6 @@
 // src/components/organisms/ProfileTabsView.tsx
 "use client";
-import type { UserRecentTransactionItem } from "@/api/user/types"; // 타입을 mocks에서 가져오기
+import type { UserRecentTransactionItem } from "@/api/user/types";
 import { nft } from "@/api/user/types";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProfileNftGrid } from "./ProfileNftGrid";

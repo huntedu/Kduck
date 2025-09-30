@@ -155,6 +155,8 @@
                         r.getEndsAt(),
                         r.getCurrentQuantity(),
                         r.getQuantity(),
+                        r.getPerWalletLimit(),
+                        r.getPerPackLimit(),
                         signed,
                         derived
                 );

@@ -73,7 +73,7 @@ export default function SellingButton({ nftId, initialStatus = 'NOT_SALE', class
       router.refresh();
     },
     onError: (e) => {
-      console.error('판매 취소 실패:', e);
+      // console.error('판매 취소 실패:', e);
       toast.error('판매 취소 실패입니다. 잠시 후 다시 시도해주세요.');
       router.refresh();
     }
@@ -129,7 +129,7 @@ export default function SellingButton({ nftId, initialStatus = 'NOT_SALE', class
 
       {/* 판매 정보 보기 모달 */}
       <AlertDialog open={infoOpen} onOpenChange={(open) => { if (!isPending) setInfoOpen(open); }}>
-        <AlertDialogContent className="sm:max-w-md">
+        <AlertDialogContent className="sm:max-w-md word-break">
           <AlertDialogHeader>
             <AlertDialogTitle className='text-center space-y-1 sm:text-center text-2xl font-bold'>판매 정보</AlertDialogTitle>
             <AlertDialogDescription className="mt-3 text-base space-y-1">
@@ -149,13 +149,22 @@ export default function SellingButton({ nftId, initialStatus = 'NOT_SALE', class
       {/* 판매 취소 확인 모달 */}
       <AlertDialog open={confirmOpen} onOpenChange={(open) => { if (!isPending) setConfirmOpen(open); }}>
         <AlertDialogContent>
-          <AlertDialogHeader>
+          <AlertDialogHeader className="text-center space-y-3 sm:text-center mb-4">
             <AlertDialogTitle>판매 등록을 취소할까요?</AlertDialogTitle>
             <AlertDialogDescription>취소 후에는 복구할 수 없습니다.</AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setConfirmOpen(false)} disabled={isPending}>아니오</AlertDialogCancel>
-            <AlertDialogAction onClick={() => doCancel()} disabled={isPending}>
+          <AlertDialogFooter className="grid grid-cols-2 gap-9">
+            <AlertDialogCancel 
+              onClick={() => setConfirmOpen(false)} disabled={isPending}
+              className="btn cursor-pointer"
+            >
+              아니오
+            </AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={() => doCancel()} 
+              disabled={isPending}
+              className="btn-holo-fill cursor-pointer"
+            >
               {isPending ? '취소 중…' : '취소'}
             </AlertDialogAction>
           </AlertDialogFooter>

@@ -2,11 +2,15 @@ package com.ssafy.backend.controller;
 
 import com.ssafy.backend.blockchain.WalletGenerator;
 import com.ssafy.backend.dto.UserDtos;
+import com.ssafy.backend.security.UserPrincipal;
 import com.ssafy.backend.service.UserService;
 import com.ssafy.backend.kms.KmsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import software.amazon.awssdk.services.kms.model.DecryptRequest;
 import software.amazon.awssdk.services.kms.model.DecryptResponse;
 
@@ -17,6 +21,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.time.ZoneId;
+import java.util.HashMap;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/user")
@@ -69,8 +76,28 @@ public class UserController {
     @DeleteMapping("/{userId}")
     @Operation(summary = "유저 삭제")
     public ResponseEntity<?> delete(@PathVariable Integer userId) {
-        userService.delete(userId);
-        return ResponseEntity.ok().build();
+        Map<String, Object> body = new HashMap<>();
+        try {
+            userService.delete(userId);
+            body.put("code", 200);
+            body.put("message", "유저가 정상적으로 삭제되었습니다.");
+            return ResponseEntity.ok(body);
+
+        } catch (EntityNotFoundException e) {
+            body.put("code", 404);
+            body.put("message", e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+
+        } catch (IllegalStateException e) { // 활성 리스팅/오퍼 등으로 삭제 불가
+            body.put("code", 409); // Conflict
+            body.put("message", e.getMessage());
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+
+        } catch (Exception e) { // 알 수 없는 예외
+            body.put("code", 500);
+            body.put("message", "서버 내부 오류가 발생했습니다.");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
+        }
     }
 
     @PatchMapping(value = "/{userId}/profile-image")
@@ -102,5 +129,27 @@ public class UserController {
     public String decrypt(@RequestBody String encryptedValue) {
         // 암호문 그대로 바디에 보내면 복호화해서 리턴
         return kmsService.decrypt(encryptedValue);
+    }
+
+    @PostMapping("/checkin")
+    public ResponseEntity<?> checkin(@AuthenticationPrincipal UserPrincipal principal, @RequestHeader(value = "X-Timezone", required = false) String tzHeader) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(java.util.Map.of("message", "Unauthenticated"));
+        }
+
+        Integer userId = Integer.valueOf(principal.getUserId());
+        ZoneId zone = tzHeader != null ? ZoneId.of(tzHeader) : null;
+        UserDtos.CheckinResponse resp = userService.checkin(userId, zone);
+
+        if (resp.granted()) {
+            return ResponseEntity.ok(resp);
+        } else {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                    "code", "CHECKIN_DUPLICATE",
+                    "message", "이미 오늘 출석 보상을 수령했습니다."
+            ));
+        }
+
     }
 }

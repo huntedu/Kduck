@@ -71,43 +71,35 @@ export default function RankingSection() {
 
         <Tabs defaultValue="nft" className="w-full">
           <div className="w-full flex justify-center">
-            <TabsList className="bg-transparent p-0 h-auto flex gap-4">
-              <TabsTrigger value="nft"   
-                className="btn btn-outline-glass h-10 px-6 text-sm data-[state=active]:btn-holo-fill data-[state=active]:text-white cursor-pointer 
-  rounded-md font-medium
-  bg-indigo-500 text-white shadow
-  transition-all duration-200
-  hover:-translate-y-0.5 hover:shadow-lg"
+            <TabsList 
+              className="
+                max-w-[380px] sm:max-w-[480px] mx-auto
+                !grid !w-full !h-auto bg-transparent p-0
+                gap-2 sm:gap-4
+                grid-cols-4 justify-items-center
+                data-[orientation=horizontal]:!grid data-[orientation=vertical]:!grid
+              "
+            >
+            {[
+              ["nft","개별 NFT"], ["solo","개인 아티스트"], ["group","그룹 아티스트"], ["buyer","구매자"],
+            ].map(([val,label]) => (
+              <TabsTrigger
+                key={val}
+                value={val}
+                className="
+                  w-full min-w-0 truncate
+                  btn btn-outline-glass
+                  h-10 px-6 text-xs sm:text-sm
+                  data-[state=active]:btn-holo-fill data-[state=active]:text-white
+                  cursor-pointer
+                  bg-indigo-500 text-white shadow
+                  transition-all duration-200
+                  hover:-translate-y-0.5 hover:shadow-lg
+                "
               >
-                개별 NFT
+                {label}
               </TabsTrigger>
-              <TabsTrigger value="solo"
-                className="btn btn-outline-glass h-10 px-6 text-sm data-[state=active]:btn-holo-fill data-[state=active]:text-white cursor-pointer
-  rounded-md font-medium
-  bg-indigo-500 text-white shadow
-  transition-all duration-200
-  hover:-translate-y-0.5 hover:shadow-lg"
-              >
-                개인 아티스트
-              </TabsTrigger>
-              <TabsTrigger value="group" 
-                className="btn btn-outline-glass h-10 px-6 text-sm data-[state=active]:btn-holo-fill data-[state=active]:text-white cursor-pointer
-  rounded-md font-medium
-  bg-indigo-500 text-white shadow
-  transition-all duration-200
-  hover:-translate-y-0.5 hover:shadow-lg"
-              >
-                그룹 아티스트
-              </TabsTrigger>
-              <TabsTrigger value="buyer"
-                className="btn btn-outline-glass h-10 px-6 text-sm data-[state=active]:btn-holo-fill data-[state=active]:text-white cursor-pointer
-  rounded-md font-medium
-  bg-indigo-500 text-white shadow
-  transition-all duration-200
-  hover:-translate-y-0.5 hover:shadow-lg"
-              >
-                구매자
-              </TabsTrigger>
+            ))}
             </TabsList>
           </div>
 
@@ -127,8 +119,6 @@ export default function RankingSection() {
             <RankingList headerMiddle="사용자명" headerRight="총구매" items={buyer} pageSize={5} />
           </TabsContent>
         </Tabs>
-
-    
 
         {loading && <div className="mt-4 text-sm text-muted-foreground text-center">불러오는 중…</div>}
       </div>

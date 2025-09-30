@@ -26,6 +26,13 @@ public interface OfferRepository extends JpaRepository<Offer, Integer> {
                                                       @Param("price") BigDecimal price,
                                                       @Param("nftIds") List<Long> nftIds);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+        select o from Offer o
+        where o.nft.id = :nftId
+          and o.status = com.ssafy.backend.enums.OfferStatus.PENDING
+    """)
+    List<Offer> findPendingByNft(@Param("nftId") Long nftId);
 
     @Query("""
         select o
@@ -89,4 +96,12 @@ public interface OfferRepository extends JpaRepository<Offer, Integer> {
 """)
     boolean existsPendingByBuyerAndCard(@Param("buyerId") Integer buyerId,
                                         @Param("cardId") Integer cardId);
+
+    @Query("""
+        select (count(o) > 0)
+        from Offer o
+        where (o.buyer.id = :userId or o.seller.id = :userId)
+          and o.status in :offerStatus
+    """)
+    boolean existsActiveByUserId(@Param("userId") Integer userId,@Param("offerStatus") OfferStatus offerStatus);
 }

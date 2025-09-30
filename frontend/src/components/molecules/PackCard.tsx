@@ -57,12 +57,12 @@ export default function PackCard({ pack }: { pack: Pack }) {
       </Link>
 
       {/* 본문만 패딩 적용 */}      
-      <CardContent className="px-5 pb-5 pt-0 space-y-3">
-        <div className="text-base font-semibold leading-tight">{pack.title}</div>
-        <div className="text-xs text-muted-foreground">{pack.providerName}</div>
+      <CardContent className="px-5 pb-5 pt-1 space-y-3">
+        <div className="text-base font-semibold leading-tight mb-2">{pack.title}</div>
+        <div className="text-xs text-muted-foreground mb-4">{pack.providerName}</div>
 
         {/* 가격 */}
-        <div className="flex items-baseline justify-between">
+        <div className="flex items-baseline justify-between mb-2">
           <span className="text-sm text-muted-foreground">가격</span>
           <SoboroIcon value={Number(pack.price).toLocaleString()} size={32} />
           {/* <span className="text-lg font-bold">
@@ -71,7 +71,7 @@ export default function PackCard({ pack }: { pack: Pack }) {
         </div>
 
         {/* 남은 수량 + 진행 바 */}
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between mb-1">
           <span className="text-sm text-muted-foreground">남은 수량</span>
           <span className="text-base font-semibold">{currentQuantity} / {quantity}</span>
         </div>

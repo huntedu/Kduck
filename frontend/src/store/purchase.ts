@@ -58,8 +58,8 @@ export const usePurchase = create<S & A>((set, get) => ({
         : { open: false, pack: undefined, qty: 1, status: 'idle' }
     ),
 
-  // 수량 증감(상한은 추후 per_wallet_limit 연동)
-  inc: (max) => set((s) => ({ qty: Math.min(max ?? 99, s.qty + 1) })),
+  // 수량 증감
+  inc: (max) => set((s) => ({ qty: Math.min(max ?? 3, s.qty + 1) })),
   dec: () => set((s) => ({ qty: Math.max(1, s.qty - 1) })),
 
   // 이중 가드 1: 확인 다이얼로그 진입 전 인증 확인

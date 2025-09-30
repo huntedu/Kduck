@@ -6,7 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import type { MarketCard } from '@/types/nftMarket';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Flag, Star, Tag } from 'lucide-react';
+import { Flag, Star, Tag, Eye } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from "react";
@@ -92,10 +92,10 @@ export default function NFTCard({ nft }: { nft: MarketCard }) {
           </div>
         </Link>
         <CardContent className="px-5 pb-5 pt-0 space-y-3">
-          <div className="text-xs leading-tight">
+          <div className="text-xs leading-tight mb-1">
             {nft.packName}
           </div>
-          <div className="text-base font-semibold leading-tight">
+          <div className="text-base font-semibold leading-tight mb-4">
             {nft.title}
           </div>
           
@@ -115,6 +115,7 @@ export default function NFTCard({ nft }: { nft: MarketCard }) {
               <>
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-semibold">{onSaleCount} / {total}</span>
+                  <span className="text-gray-500 text-xs">판매 중인 NFT 수 / 총 NFT 수</span>
                 </div>
                 <Progress value={pct} className="h-2 rounded-full overflow-hidden bg-muted w-full" />
               </>
@@ -129,7 +130,10 @@ export default function NFTCard({ nft }: { nft: MarketCard }) {
             className="w-full rounded-full bg-transparent border-gradient text-muted-foreground hover:bg-transparent"
             data-gb-hover
           >
-            <Link href={`/card/detail/${nft.id}`}>상세보기</Link>
+            <Link href={`/card/detail/${nft.id}`}>
+              <Eye className="h-4 w-4 mr-1" />
+              상세보기
+            </Link>
           </Button>
         </CardContent>
       </Card>

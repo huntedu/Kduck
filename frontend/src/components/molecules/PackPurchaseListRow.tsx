@@ -31,7 +31,7 @@ export function PackPurchaseListRow({ order }: PackPurchaseListRowProps) {
         </Link>
         <div className="flex flex-col gap-0 justify-center">
           <Link href={`/profile/${order.buyerId}`}>
-            <span className="text-lg font-medium">{order.buyerName}</span>
+            <span className="text-lg font-medium dark:text-white">{order.buyerName}</span>
           </Link>
         </div>
       </div>
