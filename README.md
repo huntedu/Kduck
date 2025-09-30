@@ -96,7 +96,7 @@
 
 ## 🛠️ 개발 환경 & 기술 스택
 
-### Backend
+### ☑️ Backend
 
 ```
 - Language: Java
@@ -114,7 +114,7 @@
 - Redis 캐시로 랭킹 초저지연 응답
 
 
-### Blockchain
+### ⛓️ Blockchain
 
 ```
 - Network: Polygon Amoy Testnet
@@ -127,7 +127,7 @@
 - 모든 거래 이력 공개 검증
 
 
-### Frontend
+### ☑️ Frontend
 
 ```
 - Language: TypeScript
@@ -142,7 +142,7 @@
 - 아티스트 키워드 검색 노출로 팬덤 유입 효과
     
 
-### Infra & DevOps
+### ☑️ Infra & DevOps
 
 ```
 - Cloud: AWS EC2, S3, KMS
@@ -185,7 +185,7 @@ https://www.erdcloud.com/d/tP3jvYDYjhQa76HsC
 
 <br/>
 
-### 🧾 카드팩 구매
+### 🔗 카드팩 구매
 
 ![kduck-02-pack-2.gif](readme_src/kduck-02-pack-2.gif)
 
@@ -193,7 +193,7 @@ https://www.erdcloud.com/d/tP3jvYDYjhQa76HsC
 
 <br/>
 
-### ⛓️ 오퍼 거래
+### 🔗 오퍼 거래
 
 ![kduck-03-offer-one-2.gif](readme_src/kduck-03-offer-one-2.gif)
 
@@ -202,7 +202,7 @@ https://www.erdcloud.com/d/tP3jvYDYjhQa76HsC
 
 <br/>
 
-### ⛓️ 판매 등록
+### 🔗 판매 등록
 
 ![kduck-04-sell-2.gif](readme_src/kduck-04-sell-2.gif)
 
