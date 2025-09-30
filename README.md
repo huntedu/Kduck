@@ -1,14 +1,10 @@
 # Kduck: KPOP NFT Marketplace
 
 > “내 체인 속에 저장”
-아티스트의 순간을 당신의 체이닝 속에 저장하세요
-팬을 위한 디지털 굿즈 거래 플랫폼
-> 
+>아티스트의 순간을 당신의 체이닝 속에 저장하세요
+>팬을 위한 디지털 굿즈 거래 플랫폼 
 
-| ![Kduck-logo](readme_src/kduck-side-logo.png) | <blockquote>“내 체인 속에 저장”</blockquote>
-아티스트의 순간을 당신의 체이닝 속에 저장하세요<br/>
-팬을 위한 디지털 굿즈 거래 플랫폼 |
-|:--:|--|
+![Kduck-logo](readme_src/kduck-side-logo.png)
 
 
 
