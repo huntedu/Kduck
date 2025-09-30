@@ -75,10 +75,10 @@ public class SecurityConfig {
 
 
                 .logout(Customizer.withDefaults());
-        if (devHeaderAuthFilter != null) {
-            http.addFilterBefore(devHeaderAuthFilter,
-                    org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
-        }
+//        if (devHeaderAuthFilter != null) {
+//            http.addFilterBefore(devHeaderAuthFilter,
+//                    org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
+//        }
 
         http.addFilterBefore(jwtAuthenticationFilter,
                 org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
