@@ -182,18 +182,6 @@ https://www.erdcloud.com/d/tP3jvYDYjhQa76HsC
 - 회원가입과 동시에 블록체인 지갑이 생성됨
 - 안전하게 블록체인 지갑에 보유 NFT 관리 가능
 
-<h3>👛 지갑 생성</h3>
-<div style="display:flex; align-items:flex-start; gap:16px;">
-  <img src="readme_src/kduck-01-wallet-2.gif" alt="지갑 생성" style="width:45%;">
-  <div style="width:55%;">
-    <ul>
-      <li>회원가입과 동시에 블록체인 지갑이 생성됨</li>
-      <li>안전하게 블록체인 지갑에 보유 NFT 관리 가능</li>
-    </ul>
-  </div>
-</div>
-
-
 
 ### 🧾 카드팩 구매
 
