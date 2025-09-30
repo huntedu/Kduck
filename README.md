@@ -85,6 +85,11 @@
     
     ![로그인 후 화면](readme_src/screen-after-login.png)
     
+    <p align="center">
+      <img src="readme_src/screen-before-login.png" alt="로그인 전 화면" width="45%">
+      <img src="readme_src/screen-after-login.png"  alt="로그인 후 화면"  width="45%">
+    </p>
+
 - ⚠️주의 사항
     - 현재 서비스는 **웹 기준**으로 개발 → 모바일 사용 시 디자인 깨질 수 있습니다
     - **마이페이지 NFT** 반영이 실제 지갑에 즉시 반영되지 않을 수 있습니다
