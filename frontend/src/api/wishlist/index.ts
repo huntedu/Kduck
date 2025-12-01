@@ -19,12 +19,12 @@ export async function addWishlist(req: WishlistMutateRequest): Promise<void> {
 
 // 위시 삭제
 export async function removeWishlist(req: WishlistMutateRequest): Promise<void> {
-  console.log('위시리스트 삭제 API 호출:', req);
+  // console.log('위시리스트 삭제 API 호출:', req);
   try {
     await axiosInstance.delete('/wishlist', { data: req, withCredentials: true });
-    console.log('위시리스트 삭제 API 성공');
+    // console.log('위시리스트 삭제 API 성공');
   } catch (error) {
-    console.error('위시리스트 삭제 API 실패:', error);
+    // console.error('위시리스트 삭제 API 실패:', error);
     throw error;
   }
 }

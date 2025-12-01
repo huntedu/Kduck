@@ -3,6 +3,8 @@ package com.ssafy.backend.config;
 import com.ssafy.backend.security.CustomOAuth2UserService;
 import com.ssafy.backend.security.DevHeaderAuthFilter;
 import com.ssafy.backend.security.UserPrincipal;
+import com.ssafy.backend.security.jwt.JwtAuthenticationFilter;
+import com.ssafy.backend.security.jwt.JwtTokenProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -21,7 +23,8 @@ import java.util.List;
 public class SecurityConfig {
     private final CustomOAuth2UserService customOAuth2UserService;
     private final DevHeaderAuthFilter devHeaderAuthFilter;
-
+    private final JwtTokenProvider jwtTokenProvider;
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
@@ -41,6 +44,26 @@ public class SecurityConfig {
                         .userInfoEndpoint(userInfo -> userInfo.userService(customOAuth2UserService))
 
                         .successHandler((request, response, authentication) -> {
+                            var principal = (UserPrincipal) authentication.getPrincipal();
+
+                            Integer uid = Integer.valueOf(principal.getUserId());
+
+                            String token = jwtTokenProvider.createToken(
+                                    uid,
+                                    principal.getEmail(),
+                                    principal.getRole().name(),
+                                    (String) principal.getAttributes().getOrDefault("provider", "")
+                            );
+
+                            var cookie = org.springframework.http.ResponseCookie.from("access_token", token)
+                                    .httpOnly(true)
+                                    .secure(true)
+                                    .sameSite("None")
+                                    .path("/")
+                                    .maxAge(java.time.Duration.ofMinutes(30))
+                                    .build();
+                            response.addHeader("Set-Cookie", cookie.toString());
+
                             response.sendRedirect("/");
                         })
 
@@ -56,6 +79,11 @@ public class SecurityConfig {
 //            http.addFilterBefore(devHeaderAuthFilter,
 //                    org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
 //        }
+
+        http.addFilterBefore(jwtAuthenticationFilter,
+                org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
+
+
         return http.build();
     }
     @Bean

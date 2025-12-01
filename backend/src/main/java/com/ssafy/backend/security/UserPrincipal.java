@@ -4,6 +4,7 @@ import com.ssafy.backend.enums.Role;
 import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 
 import java.io.Serializable;
@@ -12,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 @Getter
-public class UserPrincipal implements OAuth2User, Serializable {
+public class UserPrincipal implements OAuth2User, Serializable, UserDetails {
     private final String userId;                 // User.id (UUID 문자열)
     private final String email;                  // 저장된 이메일(placeholder일 수 있음)
     private final Role role;
@@ -32,4 +33,14 @@ public class UserPrincipal implements OAuth2User, Serializable {
     }
 
     @Override public String getName() { return userId; }
+
+    @Override
+    public String getPassword() {
+        return null;
+    }
+
+    @Override
+    public String getUsername() {
+        return email;
+    }
 }

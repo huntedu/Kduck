@@ -64,16 +64,16 @@ export function ProfileNftCard({
         getListingById(nft.listingId),
         getCardById(nft.cardId),
       ]);
-      console.log('listing:', listing);
-      console.log('card:', card);
+      // console.log('listing:', listing);
+      // console.log('card:', card);
 
       openWithListing(listing, card.card);
     } catch (error) {
       alert('판매 리스팅 정보를 불러오지 못했습니다.');
-      console.error(error);
+      // console.error(error);
     }
   };
-  console.log(nft);
+  // console.log(nft);
 
   return (
     <motion.div

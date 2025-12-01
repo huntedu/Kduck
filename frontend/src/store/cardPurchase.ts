@@ -61,7 +61,7 @@ export const useCardPurchase = create<CardPurchaseState & CardPurchaseActions>((
         set({ status: 'error', errorMessage: '구매자 정보가 없습니다.' });
         return;
       }
-      console.log('[구매 요청] listingId:', listing.listingId, 'buyerId:', buyerId);
+      // console.log('[구매 요청] listingId:', listing.listingId, 'buyerId:', buyerId);
       await purchaseListing(listing.listingId, buyerId);
       set({ status: 'success' });
     } catch (error) {

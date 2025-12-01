@@ -66,7 +66,7 @@ export function WishToggleButton({
       await addWishlist(req);
     },
     onError: (err) => { if ((err as Error)?.message === 'AUTH_REQUIRED') onAuthRequired?.(); },
-    onSuccess: () => { console.log('위시리스트 추가 성공'); },
+    onSuccess: () => { }, // console.log('위시리스트 추가 성공');
     onSettled: () => { qc.invalidateQueries({ queryKey: key }); },
   });
 
@@ -77,11 +77,11 @@ export function WishToggleButton({
       await removeWishlist(req);
     },
     onError: (err) => { 
-      console.error('위시리스트 삭제 실패:', err);
+      // console.error('위시리스트 삭제 실패:', err);
       if ((err as Error)?.message === 'AUTH_REQUIRED') onAuthRequired?.(); 
     },
     onSuccess: () => {
-      console.log('위시리스트 삭제 성공');
+      // console.log('위시리스트 삭제 성공');
     },
     onSettled: () => { qc.invalidateQueries({ queryKey: key }); },
   });

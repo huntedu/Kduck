@@ -74,7 +74,7 @@ function SellingDialogInner({ nftId, onClose }: { nftId: number; onClose: () => 
       // window.location.reload();
     },
     onError: (e) => {
-      console.error('판매 등록 실패:', e);
+      // console.error('판매 등록 실패:', e);
     },
   });
 

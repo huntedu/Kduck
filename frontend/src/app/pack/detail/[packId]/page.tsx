@@ -29,26 +29,8 @@ export default function Page() {
   if (error) return <div>오류가 발생했습니다.</div>;
   if (!data) return <div>데이터가 없습니다.</div>;
 
-  // PackDetail API 응답 데이터를 하위 컴포넌트용 props로 가공
-  // const packData = {
-  //   coverImageUrl: data.pack.coverImageUrl,
-  //   title: data.pack.title,
-  //   description: data.pack.description,
-  //   providerName: data.pack.providerName,
-  //   startsAt: data.pack.startsAt,
-  //   price: data.pack.price,
-  //   currentQuantity: data.pack.currentQuantity,
-  //   quantity: data.pack.quantity,
-  //   endsAt: data.pack.endsAt,
-  //   purchaseLimit: data.pack.purchaseLimit,
-  //   status: data.pack.status,
-  // };
-
   return (
     <div className="container mx-auto px-8 py-8">
-      {/* <PackDetailInfoSection {...packData} /> */}
-      {/* <PackDetailInfoSection pack={data.pack} />
-      <PackCompositionCardListSection composition={data.composition} /> */}
       <PackDetailInfoSection pack={data.pack} composition={data.composition}/>
       {data.pack.status !== "UPCOMING" && <PackPurchaseListSection orders={data.orders.items} />}
     

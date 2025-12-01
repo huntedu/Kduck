@@ -30,5 +30,5 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     """)
     String findWalletAddressById(Integer userId);
 
-    User findByEmail(String email);
+    Optional<User> findByEmail(String email);
 }

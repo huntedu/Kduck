@@ -32,7 +32,8 @@ public class DevHeaderAuthFilter extends OncePerRequestFilter {
             String email = req.getHeader("X-DEV-USER");
             if (email != null && !email.isBlank()) {
                 // DB에서 실제 User 찾기
-                User user = userRepository.findByEmail(email);
+                User user = userRepository.findByEmail(email)
+                        .orElseThrow();
 
                 if (user != null) {
                     // User -> UserPrincipal 변환 (생성자에 맞춰 조정)
